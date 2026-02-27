@@ -393,6 +393,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'Você está a $distance metros do equipamento. O máximo permitido é 50 metros.';
+  }
+
+  @override
   String get save => 'Salvar';
 
   @override
@@ -426,6 +431,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get statusPending => 'Pendente';
+
+  @override
+  String get myOrders => 'Minhas OS';
 
   @override
   String get statusCancelled => 'Cancelada';

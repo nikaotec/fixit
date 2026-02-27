@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +16,9 @@ class UserProvider with ChangeNotifier {
     'zh',
     'ko',
     'ja',
+    'hi',
+    'fil',
+    'th',
   ];
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -35,10 +37,14 @@ class UserProvider with ChangeNotifier {
   String? get photoURL => _auth.currentUser?.photoURL;
   String? get companyId => _companyId;
 
+  bool get isAdmin => _role == 'ADMIN';
+  bool get isTechnician => _role == 'TECHNICIAN' || _role == 'TECNICO';
+  bool get isClient => _role == 'CLIENT' || _role == 'CLIENTE';
+
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
-  Locale _locale = const Locale('en');
-  Locale get locale => _locale;
+  Locale? _locale;
+  Locale get locale => _locale ?? const Locale('en');
 
   Future<void> loadPreferences() async {
     final prefs = await SharedPreferences.getInstance();

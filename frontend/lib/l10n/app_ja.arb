@@ -301,23 +301,23 @@
   "continueButton": "続行",
   "equipmentCodeValue": "設備コード: {code}",
   "qrCodeValue": "QRコード: {code}",
-  "loginFailed": "Login failed. Check your credentials.",
-  "appTagline": "Professional maintenance and service\nmanagement for global teams.",
-  "continueWithGoogle": "Continue with Google",
+  "loginFailed": "ログインに失敗しました。認証情報を確認してください。",
+  "appTagline": "グローバルチームのための\nプロフェッショナルな保守・サービス管理。",
+  "continueWithGoogle": "Google で続ける",
   "emailHintLogin": "name@company.com",
-  "percentOfTotal": "{percent} of total",
+  "percentOfTotal": "合計の {percent}",
   "@percentOfTotal": {
     "placeholders": {
       "percent": {}
     }
   },
-  "noItemsFound": "No items found",
-  "noEquipmentYet": "No equipment registered yet",
-  "noEquipmentMessage": "Tap the + button to register your first piece of equipment.",
-  "searchingLocation": "Searching location...",
-  "locationUnavailable": "Location unavailable",
-  "locationFetchError": "Error fetching location",
-  "daysAgo": "{count} days",
+  "noItemsFound": "アイテムが見つかりません",
+  "noEquipmentYet": "登録された設備はありません",
+  "noEquipmentMessage": "+ ボタンをタップして最初の設備を登録してください。",
+  "searchingLocation": "場所を検索中...",
+  "locationUnavailable": "場所を利用できません",
+  "locationFetchError": "場所の取得中にエラーが発生しました",
+  "daysAgo": "{count} 日",
   "@daysAgo": {
     "placeholders": {
       "count": {
@@ -325,7 +325,7 @@
       }
     }
   },
-  "hoursAgo": "{count} h",
+  "hoursAgo": "{count} 時間",
   "@hoursAgo": {
     "placeholders": {
       "count": {
@@ -333,7 +333,7 @@
       }
     }
   },
-  "minutesAgo": "{count} min",
+  "minutesAgo": "{count} 分",
   "@minutesAgo": {
     "placeholders": {
       "count": {
@@ -341,19 +341,23 @@
       }
     }
   },
-  "locationCaptured": "Location captured",
-  "locationNotCaptured": "No location set",
-  "noClientSelected": "None (no client)",
-  "basicInfoSection": "BASIC INFORMATION",
-  "clientSection": "CLIENT",
-  "locationSectionLabel": "LOCATION",
-  "capturingLocation": "Capturing location...",
-  "locationMethodGps": "Current GPS",
-  "locationMethodAddress": "Type address",
-  "addressSearchHint": "e.g. 1600 Amphitheatre Parkway, Mountain View",
-  "searchingAddress": "Searching address...",
-  "addressNotFound": "Address not found. Try being more specific.",
-  "selectAddress": "Select the address",
-  "addressSearchError": "Error searching address",
-  "assignToMe": "Assign to me"
+  "locationCaptured": "場所を取得しました",
+  "locationNotCaptured": "場所が設定されていません",
+  "noClientSelected": "なし（顧客なし）",
+  "basicInfoSection": "基本情報",
+  "clientSection": "顧客",
+  "locationSectionLabel": "場所",
+  "capturingLocation": "場所を取得中...",
+  "locationMethodGps": "現在の GPS",
+  "locationMethodAddress": "住所を入力",
+  "addressSearchHint": "例：東京都渋谷区1-1",
+  "searchingAddress": "住所を検索中...",
+  "addressNotFound": "住所が見つかりません。より具体的に入力してください。",
+  "selectAddress": "住所を選択",
+  "addressSearchError": "住所の検索中にエラーが発生しました",
+  "assignToMe": "自分に割り当て",
+  "deleteConfirmation": "アイテムを削除しますか？",
+  "deleteMessage": "このアイテムを削除してもよろしいですか？この操作は元に戻せません。",
+  "delete": "削除",
+  "itemDeleted": "アイテムを正常に削除しました"
 }

@@ -5,6 +5,9 @@ import '../providers/user_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'package:go_router/go_router.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_input.dart';
+import '../widgets/neumorphic_button.dart';
 import 'registration_screen.dart';
 
 /// Fixit Login Screen
@@ -139,33 +142,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Main content
                       Expanded(
                         child: Center(
-                          child: Container(
-                            constraints: const BoxConstraints(maxWidth: 480),
+                          child: NeumorphicContainer(
+                            width: 480,
                             padding: EdgeInsets.symmetric(
                               horizontal: isSmallScreen ? 24 : 32,
+                              vertical: 32,
                             ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.surfaceDarkTheme
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.borderDefaultDark
-                                    : AppColors.borderLight,
-                              ),
-                              boxShadow: isDark
-                                  ? []
-                                  : [
-                                      BoxShadow(
-                                        color: AppColors.shadow.withOpacity(
-                                          0.08,
-                                        ),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 8),
-                                      ),
-                                    ],
-                            ),
+                            borderRadius: 24,
+                            color: isDark
+                                ? AppColors.surfaceDarkTheme
+                                : AppColors.surfaceLight,
                             child: Form(
                               key: _formKey,
                               child: Column(
@@ -230,22 +216,13 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       children: [
         // Logo container
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.primaryDarkTheme : AppColors.primary,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: (isDark ? AppColors.primaryDarkTheme : AppColors.primary)
-                    .withValues(alpha: 0.2),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: const Icon(Icons.build, size: 40, color: Colors.white),
+        NeumorphicContainer(
+          width: 72,
+          height: 72,
+          padding: EdgeInsets.zero,
+          borderRadius: 20,
+          color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+          child: Icon(Icons.build, size: 40, color: AppColors.primary),
         ),
 
         const SizedBox(height: 16),
@@ -286,17 +263,9 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        TextFormField(
+        NeumorphicInput(
+          hintText: l10n.emailHintLogin,
           controller: _emailController,
-          keyboardType: TextInputType.emailAddress,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: l10n.emailHintLogin,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
-          ),
           validator: (value) {
             if (value == null || value.isEmpty) {
               return l10n.emailRequired;
@@ -348,30 +317,22 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        TextFormField(
+        NeumorphicInput(
+          hintText: '••••••••',
           controller: _passwordController,
           obscureText: _obscurePassword,
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            hintText: '••••••••',
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
+          suffixIcon: IconButton(
+            icon: Icon(
+              _obscurePassword ? Icons.visibility : Icons.visibility_off,
+              color: isDark
+                  ? AppColors.textSecondaryDark
+                  : AppColors.textSecondary,
             ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword ? Icons.visibility : Icons.visibility_off,
-                color: isDark
-                    ? AppColors.textSecondaryDark
-                    : AppColors.textSecondary,
-              ),
-              onPressed: () {
-                setState(() {
-                  _obscurePassword = !_obscurePassword;
-                });
-              },
-            ),
+            onPressed: () {
+              setState(() {
+                _obscurePassword = !_obscurePassword;
+              });
+            },
           ),
           validator: (value) {
             if (value == null || value.isEmpty) {
@@ -390,13 +351,10 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildLoginButton(AppLocalizations l10n) {
     return SizedBox(
       height: 56,
-      child: ElevatedButton(
-        onPressed: _isLoading ? null : _submit,
-        style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
+      child: NeumorphicButton(
+        onPressed: _isLoading ? () {} : _submit,
+        isPrimary: true,
+        borderRadius: 12,
         child: _isLoading
             ? const SizedBox(
                 width: 24,
@@ -456,19 +414,9 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildGoogleButton(bool isDark) {
     return SizedBox(
       height: 56,
-      child: OutlinedButton(
-        onPressed: _isGoogleLoading || _isLoading ? null : _handleGoogleSignIn,
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(
-            color: isDark
-                ? AppColors.borderDefaultDark
-                : AppColors.borderDefault,
-            width: 1.5,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
+      child: NeumorphicButton(
+        onPressed: _isGoogleLoading || _isLoading ? () {} : _handleGoogleSignIn,
+        borderRadius: 12,
         child: _isGoogleLoading
             ? SizedBox(
                 width: 24,

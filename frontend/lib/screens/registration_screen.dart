@@ -5,6 +5,9 @@ import '../providers/user_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
+import '../widgets/neumorphic_input.dart';
 
 /// Fixit User Registration Screen
 /// Responsive registration screen that adapts to all screen sizes
@@ -144,34 +147,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
                         // Form
                         Expanded(
-                          child: Container(
+                          child: NeumorphicContainer(
                             padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.surfaceDarkTheme
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.borderDefaultDark
-                                    : AppColors.borderLight,
-                              ),
-                              boxShadow: isDark
-                                  ? []
-                                  : [
-                                      BoxShadow(
-                                        color:
-                                            AppColors.shadow.withOpacity(0.08),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 8),
-                                      ),
-                                    ],
-                            ),
+                            color: isDark
+                                ? AppColors.surfaceDarkTheme
+                                : AppColors.surfaceLight,
+                            borderRadius: 20,
                             child: Form(
                               key: _formKey,
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.stretch,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   // Full Name
                                   _buildTextField(
@@ -359,27 +344,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     TextInputAction? textInputAction,
     String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.label.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction ?? TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: hint,
-            contentPadding: const EdgeInsets.all(15),
-          ),
-          validator: validator,
-        ),
-      ],
+    return NeumorphicInput(
+      controller: controller,
+      labelText: label,
+      hintText: hint,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction ?? TextInputAction.next,
+      validator: validator,
     );
   }
 
@@ -446,50 +417,31 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     void Function(String)? onFieldSubmitted,
     String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.label.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
-          ),
+    return NeumorphicInput(
+      controller: controller,
+      labelText: label,
+      hintText: hint,
+      obscureText: obscureText,
+      textInputAction: textInputAction ?? TextInputAction.next,
+      onFieldSubmitted: onFieldSubmitted,
+      validator: validator,
+      suffixIcon: IconButton(
+        icon: Icon(
+          obscureText ? Icons.visibility : Icons.visibility_off,
+          color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondary,
         ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          obscureText: obscureText,
-          textInputAction: textInputAction ?? TextInputAction.next,
-          onFieldSubmitted: onFieldSubmitted,
-          decoration: InputDecoration(
-            hintText: hint,
-            contentPadding: const EdgeInsets.all(15),
-            suffixIcon: IconButton(
-              icon: Icon(
-                obscureText ? Icons.visibility : Icons.visibility_off,
-                color: isDark
-                    ? AppColors.textSecondaryDark
-                    : AppColors.textSecondary,
-              ),
-              onPressed: onToggleVisibility,
-            ),
-          ),
-          validator: validator,
-        ),
-      ],
+        onPressed: onToggleVisibility,
+      ),
     );
   }
 
   Widget _buildSubmitButton(AppLocalizations l10n) {
     return SizedBox(
       height: 56,
-      child: ElevatedButton(
-        onPressed: _isLoading ? null : _submit,
-        style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
+      child: NeumorphicButton(
+        onPressed: _isLoading ? () {} : _submit,
+        isPrimary: true,
+        borderRadius: 12,
         child: _isLoading
             ? const SizedBox(
                 width: 24,
@@ -504,6 +456,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 style: AppTypography.button.copyWith(
                   fontSize: 18,
                   letterSpacing: 0.5,
+                  color: Colors.white,
                 ),
               ),
       ),

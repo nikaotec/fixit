@@ -13,6 +13,9 @@ import '../services/voice_preferences.dart';
 import '../models/order.dart';
 import '../models/technician.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
+import '../widgets/neumorphic_input.dart';
 
 class CreateServiceOrderScreen extends StatefulWidget {
   const CreateServiceOrderScreen({super.key});
@@ -51,6 +54,20 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
   void initState() {
     super.initState();
     _selectedTechnicianId = 'none';
+
+    _speechService.onStatusCallback = (status) {
+      if (status == 'notListening' || status == 'done') {
+        if (mounted) setState(() => _listeningProblem = false);
+      }
+    };
+
+    _speechService.onErrorCallback = (error) {
+      if (mounted) {
+        setState(() => _listeningProblem = false);
+        _showSnack('Erro no reconhecimento de voz: $error');
+      }
+    };
+
     _loadVoiceLocale();
     _checkSpeechAvailability();
     _loadData();
@@ -417,30 +434,15 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     final textColor = isSelected
         ? Colors.white
         : (isDark ? AppColors.slate300 : AppColors.slate700);
-    final borderColor = isSelected
-        ? AppColors.primary
-        : (isDark ? AppColors.borderDefaultDark : AppColors.borderLight);
 
     return Expanded(
       child: GestureDetector(
         onTap: () => onSelected(value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+        child: NeumorphicContainer(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: borderColor, width: 2),
-            boxShadow: !isSelected && !isDark
-                ? [
-                    BoxShadow(
-                      color: AppColors.shadow.withOpacity(0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : [],
-          ),
+          color: color,
+          borderRadius: 12,
+          isDebossed: isSelected,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -672,6 +674,7 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     }
   }
 
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
@@ -737,52 +740,112 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
 
                       if (needsChecklist) ...[
                         _buildSectionHeader(l10n.equipmentLabel, isDark),
-                        DropdownButtonFormField<Equipamento>(
-                          initialValue: _selectedEquipment,
-                          decoration: InputDecoration(
-                            hintText: l10n.equipmentLabel,
-                            prefixIcon: const Icon(Icons.qr_code_scanner),
+                        NeumorphicContainer(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          color: isDark ? AppColors.slate900 : Colors.white,
+                          borderRadius: 8,
+                          isDebossed: true,
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<Equipamento>(
+                              value: _selectedEquipment,
+                              hint: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.qr_code_scanner,
+                                    color: AppColors.slate500,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    l10n.equipmentLabel,
+                                    style: TextStyle(color: AppColors.slate400),
+                                  ),
+                                ],
+                              ),
+                              isExpanded: true,
+                              dropdownColor: isDark
+                                  ? AppColors.surfaceDarkTheme
+                                  : Colors.white,
+                              style: AppTypography.bodyText.copyWith(
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                              icon: const Icon(
+                                Icons.unfold_more,
+                                color: AppColors.slate500,
+                              ),
+                              items: _equipments
+                                  .map(
+                                    (e) => DropdownMenuItem(
+                                      value: e,
+                                      child: Text(e.nome),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (value) {
+                                setState(() => _selectedEquipment = value);
+                              },
+                            ),
                           ),
-                          items: _equipments
-                              .map(
-                                (e) => DropdownMenuItem(
-                                  value: e,
-                                  child: Text(e.nome),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (value) {
-                            setState(() => _selectedEquipment = value);
-                          },
                         ),
                         const SizedBox(height: 12),
-                        DropdownButtonFormField<Checklist>(
-                          value: _selectedChecklist,
-                          decoration: InputDecoration(
-                            hintText: l10n.checklistTitle,
-                            prefixIcon: const Icon(Icons.checklist),
+                        NeumorphicContainer(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          color: isDark ? AppColors.slate900 : Colors.white,
+                          borderRadius: 8,
+                          isDebossed: true,
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<Checklist>(
+                              value: _selectedChecklist,
+                              hint: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.checklist,
+                                    color: AppColors.slate500,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    l10n.checklistTitle,
+                                    style: TextStyle(color: AppColors.slate400),
+                                  ),
+                                ],
+                              ),
+                              isExpanded: true,
+                              dropdownColor: isDark
+                                  ? AppColors.surfaceDarkTheme
+                                  : Colors.white,
+                              style: AppTypography.bodyText.copyWith(
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                              icon: const Icon(
+                                Icons.unfold_more,
+                                color: AppColors.slate500,
+                              ),
+                              items: _checklists
+                                  .map(
+                                    (c) => DropdownMenuItem(
+                                      value: c,
+                                      child: Text(c.nome),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (value) {
+                                setState(() => _selectedChecklist = value);
+                              },
+                            ),
                           ),
-                          items: _checklists
-                              .map(
-                                (c) => DropdownMenuItem(
-                                  value: c,
-                                  child: Text(c.nome),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (value) {
-                            setState(() => _selectedChecklist = value);
-                          },
                         ),
                       ] else ...[
                         _buildSectionHeader(l10n.orderDetailsHeading, isDark),
-                        TextField(
+                        NeumorphicInput(
                           controller: _problemDescriptionController,
                           maxLines: 3,
-                          decoration: InputDecoration(
-                            labelText: l10n.problemDescriptionLabel,
-                            hintText: l10n.problemDescriptionHint,
-                          ),
+                          labelText: l10n.problemDescriptionLabel,
+                          hintText: l10n.problemDescriptionHint,
                         ),
                         const SizedBox(height: 8),
                         _buildVoiceInputRow(l10n, isDark),
@@ -790,20 +853,18 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: TextField(
+                              child: NeumorphicInput(
                                 controller: _brandController,
-                                decoration: InputDecoration(
-                                  labelText: l10n.brandLabel,
-                                ),
+                                labelText: l10n.brandLabel,
+                                hintText: '', // Or any specific hint
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: TextField(
+                              child: NeumorphicInput(
                                 controller: _modelController,
-                                decoration: InputDecoration(
-                                  labelText: l10n.modelLabel,
-                                ),
+                                labelText: l10n.modelLabel,
+                                hintText: '',
                               ),
                             ),
                           ],
@@ -855,19 +916,12 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                             child: InkWell(
                               onTap: _pickDate,
                               borderRadius: BorderRadius.circular(12),
-                              child: Container(
+                              child: NeumorphicContainer(
                                 padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.surfaceDarkTheme
-                                      : Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? AppColors.borderDefaultDark
-                                        : AppColors.borderLight,
-                                  ),
-                                ),
+                                color: isDark
+                                    ? AppColors.surfaceDarkTheme
+                                    : AppColors.surfaceLight,
+                                borderRadius: 12,
                                 child: Row(
                                   children: [
                                     Icon(
@@ -896,19 +950,12 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                             child: InkWell(
                               onTap: _pickTime,
                               borderRadius: BorderRadius.circular(12),
-                              child: Container(
+                              child: NeumorphicContainer(
                                 padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.surfaceDarkTheme
-                                      : Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? AppColors.borderDefaultDark
-                                        : AppColors.borderLight,
-                                  ),
-                                ),
+                                color: isDark
+                                    ? AppColors.surfaceDarkTheme
+                                    : AppColors.surfaceLight,
+                                borderRadius: 12,
                                 child: Row(
                                   children: [
                                     Icon(
@@ -1038,16 +1085,40 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
           ),
           const SizedBox(height: 12),
         ],
-        DropdownButtonFormField<String>(
-          initialValue: _selectedTechnicianId,
-          decoration: InputDecoration(
-            hintText: l10n.responsibleTechnician,
-            prefixIcon: const Icon(Icons.person_outline),
+        NeumorphicContainer(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          color: isDark ? AppColors.slate900 : Colors.white,
+          borderRadius: 8,
+          isDebossed: true,
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: _selectedTechnicianId,
+              hint: Row(
+                children: [
+                  const Icon(
+                    Icons.person_outline,
+                    color: AppColors.slate500,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    l10n.responsibleTechnician,
+                    style: TextStyle(color: AppColors.slate400),
+                  ),
+                ],
+              ),
+              isExpanded: true,
+              dropdownColor: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+              style: AppTypography.bodyText.copyWith(
+                color: isDark ? Colors.white : AppColors.textPrimary,
+              ),
+              icon: const Icon(Icons.unfold_more, color: AppColors.slate500),
+              items: _buildTechnicianItems(),
+              onChanged: (value) {
+                setState(() => _selectedTechnicianId = value);
+              },
+            ),
           ),
-          items: _buildTechnicianItems(),
-          onChanged: (value) {
-            setState(() => _selectedTechnicianId = value);
-          },
         ),
       ],
     );
@@ -1114,7 +1185,7 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.backgroundDarkTheme : Colors.white,
+        color: isDark ? AppColors.backgroundDarkTheme : AppColors.surfaceLight,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -1123,14 +1194,10 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
           ),
         ],
       ),
-      child: ElevatedButton(
-        onPressed: _isSaving ? null : _saveOrder,
-        style: ElevatedButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
+      child: NeumorphicButton(
+        onPressed: _isSaving ? () {} : _saveOrder,
+        isPrimary: true,
+        borderRadius: 16,
         child: _isSaving
             ? const SizedBox(
                 height: 24,
@@ -1140,7 +1207,10 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                   strokeWidth: 2,
                 ),
               )
-            : Text(l10n.createOrder, style: AppTypography.button),
+            : Text(
+                l10n.createOrder,
+                style: AppTypography.button.copyWith(color: Colors.white),
+              ),
       ),
     );
   }

@@ -385,6 +385,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => '保存';
 
   @override
@@ -418,6 +423,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get statusPending => '待处理';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => '已取消';
@@ -648,7 +656,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get responsibleTechnician => '负责人技师';
 
   @override
-  String get assignToMe => 'Assign to me';
+  String get assignToMe => '分配给我';
 
   @override
   String get priorityLabel => '优先级';
@@ -792,110 +800,106 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get loginFailed => 'Login failed. Check your credentials.';
+  String get loginFailed => '登录失败，请检查您的凭据。';
 
   @override
-  String get appTagline =>
-      'Professional maintenance and service\nmanagement for global teams.';
+  String get appTagline => '面向全球团队的\n专业维护和服务管理。';
 
   @override
-  String get continueWithGoogle => 'Continue with Google';
+  String get continueWithGoogle => '使用 Google 继续';
 
   @override
   String get emailHintLogin => 'name@company.com';
 
   @override
   String percentOfTotal(Object percent) {
-    return '$percent of total';
+    return '占总数的 $percent';
   }
 
   @override
-  String get noItemsFound => 'No items found';
+  String get noItemsFound => '未找到任何项目';
 
   @override
-  String get noEquipmentYet => 'No equipment registered yet';
+  String get noEquipmentYet => '暂无已注册的设备';
 
   @override
-  String get noEquipmentMessage =>
-      'Tap the + button to register your first piece of equipment.';
+  String get noEquipmentMessage => '点击 + 按钮注册您的第一台设备。';
 
   @override
-  String get searchingLocation => 'Searching location...';
+  String get searchingLocation => '正在搜索位置...';
 
   @override
-  String get locationUnavailable => 'Location unavailable';
+  String get locationUnavailable => '位置不可用';
 
   @override
-  String get locationFetchError => 'Error fetching location';
+  String get locationFetchError => '获取位置时出错';
 
   @override
   String daysAgo(int count) {
-    return '$count days';
+    return '$count 天';
   }
 
   @override
   String hoursAgo(int count) {
-    return '$count h';
+    return '$count 小时';
   }
 
   @override
   String minutesAgo(int count) {
-    return '$count min';
+    return '$count 分钟';
   }
 
   @override
-  String get locationCaptured => 'Location captured';
+  String get locationCaptured => '已获取位置';
 
   @override
-  String get locationNotCaptured => 'No location set';
+  String get locationNotCaptured => '未设置位置';
 
   @override
-  String get noClientSelected => 'None (no client)';
+  String get noClientSelected => '无（没有客户）';
 
   @override
-  String get basicInfoSection => 'BASIC INFORMATION';
+  String get basicInfoSection => '基本信息';
 
   @override
-  String get clientSection => 'CLIENT';
+  String get clientSection => '客户';
 
   @override
-  String get locationSectionLabel => 'LOCATION';
+  String get locationSectionLabel => '位置';
 
   @override
-  String get capturingLocation => 'Capturing location...';
+  String get capturingLocation => '正在获取位置...';
 
   @override
-  String get locationMethodGps => 'Current GPS';
+  String get locationMethodGps => '当前 GPS';
 
   @override
-  String get locationMethodAddress => 'Type address';
+  String get locationMethodAddress => '输入地址';
 
   @override
-  String get addressSearchHint =>
-      'e.g. 1600 Amphitheatre Parkway, Mountain View';
+  String get addressSearchHint => '例如：北京市朝阳区建国路1号';
 
   @override
-  String get searchingAddress => 'Searching address...';
+  String get searchingAddress => '正在搜索地址...';
 
   @override
-  String get addressNotFound => 'Address not found. Try being more specific.';
+  String get addressNotFound => '未找到地址，请尝试更具体地描述。';
 
   @override
-  String get selectAddress => 'Select the address';
+  String get selectAddress => '选择地址';
 
   @override
-  String get addressSearchError => 'Error searching address';
+  String get addressSearchError => '搜索地址时出错';
 
   @override
-  String get deleteConfirmation => 'Delete Item?';
+  String get deleteConfirmation => '删除项目？';
 
   @override
-  String get deleteMessage =>
-      'Are you sure you want to delete this item? This action cannot be undone.';
+  String get deleteMessage => '确定要删除此项目吗？此操作无法撤销。';
 
   @override
-  String get delete => 'Delete';
+  String get delete => '删除';
 
   @override
-  String get itemDeleted => 'Item deleted successfully';
+  String get itemDeleted => '项目已成功删除';
 }

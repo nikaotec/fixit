@@ -42,7 +42,6 @@ class EquipmentQrDialog extends StatelessWidget {
       version: QrVersions.auto,
       gapless: true,
       color: const Color(0xFF111827),
-      emptyColor: Colors.white,
     );
     final image = await painter.toImage(512);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -244,7 +243,7 @@ class EquipmentQrDialog extends StatelessWidget {
                         side: BorderSide(
                           color: isDark
                               ? AppColors.borderDefaultDark
-                              : AppColors.primary.withOpacity(0.6),
+                              : AppColors.primary.withValues(alpha: 0.6),
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(

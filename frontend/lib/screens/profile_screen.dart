@@ -5,9 +5,11 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../providers/user_provider.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,9 +19,6 @@ class ProfileScreen extends StatelessWidget {
     final backgroundColor = isDark
         ? AppColors.backgroundDarkTheme
         : AppColors.backgroundLight;
-    final surfaceColor = isDark
-        ? AppColors.surfaceDarkTheme
-        : AppColors.surfaceLight;
     final borderColor = isDark
         ? AppColors.borderDefaultDark
         : AppColors.borderLight;
@@ -67,23 +66,13 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             // Profile Header
-            Container(
+            NeumorphicContainer(
               padding: const EdgeInsets.all(24),
               margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: borderColor),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
+              color: isDark
+                  ? AppColors.surfaceDarkTheme
+                  : AppColors.surfaceLight,
+              borderRadius: 16,
               child: Column(
                 children: [
                   Container(
@@ -166,22 +155,13 @@ class ProfileScreen extends StatelessWidget {
 
             // Account Settings Section
             _buildSectionHeader(l10n.accountSettings, textSecondaryColor),
-            Container(
+            NeumorphicContainer(
               margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: surfaceColor,
-                border: Border.all(color: borderColor),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
+              color: isDark
+                  ? AppColors.surfaceDarkTheme
+                  : AppColors.surfaceLight,
+              padding: EdgeInsets.zero,
+              borderRadius: 16,
               child: Column(
                 children: [
                   _buildListTile(
@@ -207,22 +187,13 @@ class ProfileScreen extends StatelessWidget {
 
             // Preferences Section
             _buildSectionHeader(l10n.preferences, textSecondaryColor),
-            Container(
+            NeumorphicContainer(
               margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: surfaceColor,
-                border: Border.all(color: borderColor),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
+              color: isDark
+                  ? AppColors.surfaceDarkTheme
+                  : AppColors.surfaceLight,
+              padding: EdgeInsets.zero,
+              borderRadius: 16,
               child: Column(
                 children: [
                   _buildListTile(
@@ -265,7 +236,7 @@ class ProfileScreen extends StatelessWidget {
                       onChanged: (bool value) {
                         userProvider.toggleTheme(value);
                       },
-                      activeColor: Colors.white,
+                      activeThumbColor: Colors.white,
                       activeTrackColor: AppColors.primary,
                     ),
                   ),
@@ -280,28 +251,26 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton(
+                    child: NeumorphicButton(
                       onPressed: () {
                         userProvider.logout();
                         context.go('/');
                       },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: AppColors.danger.withOpacity(0.3),
-                        ),
-                        foregroundColor: AppColors.danger,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        textStyle: AppTypography.button,
-                      ),
+                      color: isDark
+                          ? AppColors.surfaceDarkTheme
+                          : AppColors.surfaceLight,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.logout, size: 20),
-                          SizedBox(width: 8),
-                          Text(l10n.logoutButton),
+                          Icon(Icons.logout, size: 20, color: AppColors.danger),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.logoutButton,
+                            style: TextStyle(
+                              color: AppColors.danger,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ],
                       ),
                     ),

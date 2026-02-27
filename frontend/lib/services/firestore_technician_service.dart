@@ -149,4 +149,59 @@ class FirestoreTechnicianService {
       });
     });
   }
+
+  static Future<void> awardExecutionXP(
+    String technicianId,
+    bool isOnTime,
+  ) async {
+    final userRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(technicianId);
+
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final doc = await transaction.get(userRef);
+      if (!doc.exists) return;
+
+      final data = doc.data() as Map<String, dynamic>;
+      int currentXp = (data['xp'] as num?)?.toInt() ?? 0;
+      List<String> currentBadges = List<String>.from(data['badges'] ?? []);
+      int onTimeExecutions = (data['onTimeExecutions'] as num?)?.toInt() ?? 0;
+      int completed = (data['completed'] as num?)?.toInt() ?? 0;
+
+      // Logic: 50 XP for completion, extra 50 XP if on time
+      int earnedXp = 50;
+      if (isOnTime) {
+        earnedXp += 50;
+        onTimeExecutions++;
+      }
+
+      currentXp += earnedXp;
+      completed++;
+
+      // Level calculation: Each level requires 1000 * level XP
+      // This is a simple progression, e.g., Level 2 needs 1000 XP, Level 3 needs 3000 XP total.
+      // Easiest is just dividing and seeing if it levels up. Let's do Level = (XP / 500) + 1
+      int newLevel = (currentXp / 500).floor() + 1;
+
+      // Badges
+      if (onTimeExecutions >= 10 &&
+          !currentBadges.contains('first_10_ontime')) {
+        currentBadges.add('first_10_ontime');
+      }
+      if (completed >= 50 && !currentBadges.contains('50_completed')) {
+        currentBadges.add('50_completed');
+      }
+      if (newLevel >= 5 && !currentBadges.contains('level_5_veteran')) {
+        currentBadges.add('level_5_veteran');
+      }
+
+      transaction.update(userRef, {
+        'xp': currentXp,
+        'level': newLevel,
+        'badges': currentBadges,
+        'onTimeExecutions': onTimeExecutions,
+        'completed': completed,
+      });
+    });
+  }
 }

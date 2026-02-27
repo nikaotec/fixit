@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "39134475239-4rardohmcgamtm91396p6vch4t96sm9n.apps.googleusercontent.com",
+          "client_id": "39134475239-qvs1i457v0p1iqfiplnv3dcmpesite79.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "avs.com.fixit",
-            "certificate_hash": "9850383f1f2bbcf8c2b74c999d540e4a9a7dbcee"
+            "certificate_hash": "c5d256be6e63ae820313026345bb4fc4da570329"
           }
         },
         {
@@ -37,6 +37,13 @@
             {
               "client_id": "39134475239-bido0j15qnjppu5o4hidtibe9skp90jh.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "39134475239-urmj772f47qg89bq13ses2qr0h5cpthd.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "avs.com.fixit"
+              }
             }
           ]
         }

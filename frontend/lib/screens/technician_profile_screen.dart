@@ -4,6 +4,8 @@ import '../models/technician.dart';
 import '../services/firestore_technician_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
 
 class TechnicianProfileScreen extends StatefulWidget {
   final Technician technician;
@@ -52,22 +54,10 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
+            NeumorphicContainer(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: border),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 16,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-              ),
+              color: surface,
+              borderRadius: 20,
               child: Column(
                 children: [
                   CircleAvatar(
@@ -120,6 +110,13 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
               isDark: isDark,
               subtitle: subtitle,
             ),
+            const SizedBox(height: 16),
+            _buildGamificationSection(
+              surface: surface,
+              isDark: isDark,
+              text: text,
+              subtitle: subtitle,
+            ),
             const SizedBox(height: 12),
             Text(
               '${_tech.reviewCount} avaliações registradas',
@@ -164,22 +161,10 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
     required bool isDark,
     required Color subtitle,
   }) {
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: border),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.06),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: surface,
+      borderRadius: 16,
       child: Row(
         children: [
           _StatItem(
@@ -310,6 +295,125 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
       if (mounted) setState(() => _isRefreshing = false);
     }
   }
+
+  Widget _buildGamificationSection({
+    required Color surface,
+    required bool isDark,
+    required Color text,
+    required Color subtitle,
+  }) {
+    final xpForNextLevel = 500;
+    final currentLevelXp = _tech.xp % xpForNextLevel;
+    final progress = currentLevelXp / xpForNextLevel;
+
+    return NeumorphicContainer(
+      padding: const EdgeInsets.all(20),
+      color: surface,
+      borderRadius: 16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Nível ${_tech.level}',
+                style: AppTypography.headline3.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                '$_tech.xp XP',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              backgroundColor: isDark
+                  ? AppColors.backgroundDarkTheme
+                  : Colors.grey[300],
+              color: AppColors.primary,
+              minHeight: 10,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$currentLevelXp / $xpForNextLevel XP para o próximo nível',
+            style: AppTypography.captionSmall.copyWith(color: subtitle),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Conquistas (${_tech.badges.length})',
+            style: AppTypography.bodyText.copyWith(
+              color: text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_tech.badges.isEmpty)
+            Text(
+              'Ainda não possui conquistas.',
+              style: AppTypography.caption.copyWith(color: subtitle),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _tech.badges.map((badge) {
+                IconData icon;
+                Color color;
+                String label;
+                switch (badge) {
+                  case 'first_10_ontime':
+                    icon = Icons.timer;
+                    color = AppColors.success;
+                    label = 'Pontual';
+                    break;
+                  case '50_completed':
+                    icon = Icons.check_circle;
+                    color = AppColors.primary;
+                    label = '+50 OS';
+                    break;
+                  case 'level_5_veteran':
+                    icon = Icons.star;
+                    color = AppColors.warning;
+                    label = 'Nível 5+';
+                    break;
+                  default:
+                    icon = Icons.emoji_events;
+                    color = AppColors.slate400;
+                    label = badge;
+                }
+                return Chip(
+                  avatar: Icon(icon, color: Colors.white, size: 16),
+                  label: Text(
+                    label,
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                  backgroundColor: color,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                );
+              }).toList(),
+            ),
+          const SizedBox(height: 16),
+          _StatItem(
+            label: 'OS Entregues no Prazo',
+            value: _tech.onTimeExecutions.toString(),
+            valueColor: AppColors.success,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ActionButton extends StatelessWidget {
@@ -327,19 +431,23 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 48,
-      child: ElevatedButton.icon(
+      child: NeumorphicButton(
         onPressed: onTap,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: AppTypography.bodyText.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+        isPrimary: true,
+        borderRadius: 14,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: Colors.white),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: AppTypography.bodyText.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
     );

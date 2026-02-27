@@ -10,12 +10,15 @@ class Order {
   final String? equipmentModel;
   final Equipamento equipamento;
   final Checklist checklist;
+  final List<ChecklistItemInstanciado> checklistInstanciado;
   final Cliente? cliente;
   final UserSummary? criador;
   final UserSummary? responsavel;
   final DateTime? dataPrevista;
   final DateTime? dataCriacao;
   final DateTime? dataFinalizacao;
+  final DateTime? dataInicioExecucao;
+  final int? tempoExecucaoMinutos;
 
   Order({
     required this.id,
@@ -27,15 +30,22 @@ class Order {
     this.equipmentModel,
     required this.equipamento,
     required this.checklist,
+    this.checklistInstanciado = const [],
     this.cliente,
     this.criador,
     this.responsavel,
     this.dataPrevista,
     this.dataCriacao,
     this.dataFinalizacao,
+    this.dataInicioExecucao,
+    this.tempoExecucaoMinutos,
   });
 
   factory Order.fromMap(Map<String, dynamic> map, String docId) {
+    final instanciado = (map['checklistInstanciado'] as List<dynamic>? ?? [])
+        .map((i) => ChecklistItemInstanciado.fromMap(i as Map<String, dynamic>))
+        .toList();
+
     return Order(
       id: docId,
       status: map['status'] ?? 'ABERTA',
@@ -52,6 +62,7 @@ class Order {
         map['checklist'] ?? {},
         map['checklistId'] ?? '',
       ),
+      checklistInstanciado: instanciado,
       cliente: map['cliente'] != null
           ? Cliente.fromMap(map['cliente'], map['clienteId'] ?? '')
           : null,
@@ -64,6 +75,8 @@ class Order {
       dataPrevista: _parseTimestamp(map['dataPrevista']),
       dataCriacao: _parseTimestamp(map['dataCriacao']),
       dataFinalizacao: _parseTimestamp(map['dataFinalizacao']),
+      dataInicioExecucao: _parseTimestamp(map['dataInicioExecucao']),
+      tempoExecucaoMinutos: map['tempoExecucaoMinutos'] as int?,
     );
   }
 
@@ -79,6 +92,9 @@ class Order {
       'equipamentoId': equipamento.id,
       'checklist': checklist.toMap(),
       'checklistId': checklist.id,
+      'checklistInstanciado': checklistInstanciado
+          .map((i) => i.toMap())
+          .toList(),
       if (cliente != null) 'cliente': cliente!.toMap(),
       if (cliente != null) 'clienteId': cliente!.id,
       if (criador != null) 'criador': criador!.toMap(),
@@ -90,6 +106,10 @@ class Order {
           : FieldValue.serverTimestamp(),
       if (dataFinalizacao != null)
         'dataFinalizacao': Timestamp.fromDate(dataFinalizacao!),
+      if (dataInicioExecucao != null)
+        'dataInicioExecucao': Timestamp.fromDate(dataInicioExecucao!),
+      if (tempoExecucaoMinutos != null)
+        'tempoExecucaoMinutos': tempoExecucaoMinutos,
     };
   }
 }
@@ -104,6 +124,7 @@ class Equipamento {
   final double? longitude;
   final String? imageUrl;
   final Cliente? cliente;
+  final num? healthScore;
 
   Equipamento({
     required this.id,
@@ -115,6 +136,7 @@ class Equipamento {
     this.longitude,
     this.imageUrl,
     this.cliente,
+    this.healthScore,
   });
 
   factory Equipamento.fromMap(Map<String, dynamic> map, String docId) {
@@ -130,6 +152,7 @@ class Equipamento {
       cliente: map['cliente'] != null
           ? Cliente.fromMap(map['cliente'], map['clienteId'] ?? '')
           : null,
+      healthScore: map['healthScore'] as num?,
     );
   }
 
@@ -144,6 +167,7 @@ class Equipamento {
       if (imageUrl != null) 'imageUrl': imageUrl,
       if (cliente != null) 'cliente': cliente!.toMap(),
       if (cliente != null) 'clienteId': cliente!.id,
+      if (healthScore != null) 'healthScore': healthScore,
     };
   }
 }
@@ -345,4 +369,96 @@ DateTime? _parseTimestamp(dynamic value) {
     }
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------
+// ChecklistItemInstanciado — cópia do template com estado de execução
+// ---------------------------------------------------------------------------
+
+class ChecklistItemInstanciado {
+  final String id;
+  final String descricao;
+  final bool obrigatorio;
+  final bool obrigatorioFoto;
+  final bool critico;
+  final bool completed;
+  final String? fotoUrl;
+  final String? observacao;
+  final DateTime? completedAt;
+  final String? completedBy;
+
+  ChecklistItemInstanciado({
+    required this.id,
+    required this.descricao,
+    required this.obrigatorio,
+    required this.obrigatorioFoto,
+    required this.critico,
+    this.completed = false,
+    this.fotoUrl,
+    this.observacao,
+    this.completedAt,
+    this.completedBy,
+  });
+
+  /// Cria um item instanciado a partir de um ChecklistItem de template.
+  factory ChecklistItemInstanciado.fromTemplate(ChecklistItem item) {
+    return ChecklistItemInstanciado(
+      id: item.id,
+      descricao: item.descricao,
+      obrigatorio: item.critico,
+      obrigatorioFoto: item.obrigatorioFoto,
+      critico: item.critico,
+    );
+  }
+
+  factory ChecklistItemInstanciado.fromMap(Map<String, dynamic> map) {
+    return ChecklistItemInstanciado(
+      id: map['id']?.toString() ?? '',
+      descricao: map['descricao'] ?? '',
+      obrigatorio: map['obrigatorio'] ?? map['critico'] ?? false,
+      obrigatorioFoto: map['obrigatorioFoto'] ?? false,
+      critico: map['critico'] ?? false,
+      completed: map['completed'] ?? false,
+      fotoUrl: map['fotoUrl'],
+      observacao: map['observacao'],
+      completedAt: _parseTimestamp(map['completedAt']),
+      completedBy: map['completedBy'],
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'descricao': descricao,
+      'obrigatorio': obrigatorio,
+      'obrigatorioFoto': obrigatorioFoto,
+      'critico': critico,
+      'completed': completed,
+      if (fotoUrl != null) 'fotoUrl': fotoUrl,
+      if (observacao != null) 'observacao': observacao,
+      if (completedAt != null) 'completedAt': Timestamp.fromDate(completedAt!),
+      if (completedBy != null) 'completedBy': completedBy,
+    };
+  }
+
+  ChecklistItemInstanciado copyWith({
+    bool? completed,
+    String? fotoUrl,
+    String? observacao,
+    DateTime? completedAt,
+    String? completedBy,
+  }) {
+    return ChecklistItemInstanciado(
+      id: id,
+      descricao: descricao,
+      obrigatorio: obrigatorio,
+      obrigatorioFoto: obrigatorioFoto,
+      critico: critico,
+      completed: completed ?? this.completed,
+      fotoUrl: fotoUrl ?? this.fotoUrl,
+      observacao: observacao ?? this.observacao,
+      completedAt: completedAt ?? this.completedAt,
+      completedBy: completedBy ?? this.completedBy,
+    );
+  }
 }

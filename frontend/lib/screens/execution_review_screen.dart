@@ -1,18 +1,25 @@
-import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:signature/signature.dart';
 import '../models/execution_models.dart';
 import '../models/local_photo.dart';
+import '../models/inventory_item.dart';
+import '../widgets/signature_pad_widget.dart';
 import '../l10n/app_localizations.dart';
 
+import '../services/analytics_service.dart';
 import '../services/firestore_execution_service.dart';
+import '../services/pdf_generator_service.dart';
 import '../services/speech_service.dart';
 import '../services/voice_preferences.dart';
 import '../theme/app_colors.dart';
+import 'package:printing/printing.dart';
 import '../theme/app_typography.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_input.dart';
+import '../widgets/neumorphic_button.dart';
 
 class ExecutionReviewScreen extends StatefulWidget {
   final String orderId;
@@ -21,6 +28,7 @@ class ExecutionReviewScreen extends StatefulWidget {
   final Map<String, bool> itemStatus;
   final Map<String, TextEditingController> observations;
   final Map<String, List<LocalPhoto>> pendingEvidence;
+  final Map<String, List<InventoryItem>> selectedParts;
   final String orderType;
   final TextEditingController? serviceDescriptionController;
 
@@ -32,6 +40,7 @@ class ExecutionReviewScreen extends StatefulWidget {
     required this.itemStatus,
     required this.observations,
     required this.pendingEvidence,
+    this.selectedParts = const {},
     required this.orderType,
     this.serviceDescriptionController,
   });
@@ -50,11 +59,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   String _observationLocale = 'pt_BR';
   String _observationPartial = '';
   bool _loadedLocale = false;
-  final _signatureController = SignatureController(
-    penStrokeWidth: 4,
-    penColor: Colors.black,
-    exportBackgroundColor: Colors.white,
-  );
+  Uint8List? _signatureBytes;
   final List<LocalPhoto> _executionPhotos = [];
   bool _isSaving = false;
 
@@ -65,6 +70,20 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
         widget.serviceDescriptionController == null;
     _finalObservationController =
         widget.serviceDescriptionController ?? TextEditingController();
+
+    _speechService.onStatusCallback = (status) {
+      if (status == 'notListening' || status == 'done') {
+        if (mounted) setState(() {});
+      }
+    };
+
+    _speechService.onErrorCallback = (error) {
+      if (mounted) {
+        setState(() {});
+        _showSnack('Erro no reconhecimento de voz: $error');
+      }
+    };
+
     _loadVoiceLocale();
     _checkSpeechAvailability();
   }
@@ -92,7 +111,6 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     if (_ownsFinalObservationController) {
       _finalObservationController.dispose();
     }
-    _signatureController.dispose();
     super.dispose();
   }
 
@@ -110,6 +128,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     }
     _observationBaseText = _finalObservationController.text.trim();
     if (mounted) setState(() => _listeningObservation = true);
+    AnalyticsService.logVoiceDictationUsed(context: 'final_observation');
     await _speechService.start(
       localeId: _observationLocale,
       onResult: (words, isFinal) {
@@ -216,17 +235,56 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             _buildExecutionPhotos(isDark),
             const SizedBox(height: 16),
             _buildSignatureSection(isDark),
+            const SizedBox(height: 32),
+            NeumorphicButton(
+              onPressed: _isSaving ? () {} : _sharePdf,
+              isPrimary: false,
+              isSolid: false,
+              isDisabled: _isSaving,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.picture_as_pdf, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Visualizar PDF da OS',
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _isSaving ? null : _finalizeExecution,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.check_circle_outline),
-              label: Text(_isSaving ? 'Salvando...' : 'Confirmar e finalizar'),
+            NeumorphicButton(
+              onPressed: _isSaving ? () {} : _finalizeExecution,
+              isPrimary: true,
+              isSolid: true,
+              isDisabled: _isSaving,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _isSaving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.check_circle_outline,
+                          color: Colors.white,
+                        ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _isSaving ? 'Salvando...' : 'Confirmar e finalizar',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -235,24 +293,10 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildSummaryCard(bool isDark) {
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -275,16 +319,12 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     final observation = widget.observations[item.id]?.text ?? '';
     final evidenceCount = widget.pendingEvidence[item.id]?.length ?? 0;
     final subtitle = isDark ? AppColors.slate300 : AppColors.slate600;
-    return Container(
+    return NeumorphicContainer(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.slate800 : AppColors.slate50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isDark ? AppColors.slate700 : AppColors.slate200,
-        ),
-      ),
+      isDebossed: true,
+      color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
+      borderRadius: 10,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -314,6 +354,14 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             'Evidências: $evidenceCount',
             style: AppTypography.caption.copyWith(color: subtitle),
           ),
+          if (widget.selectedParts.containsKey(item.id) &&
+              widget.selectedParts[item.id]!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Peças: ${widget.selectedParts[item.id]!.length}',
+              style: AppTypography.caption.copyWith(color: subtitle),
+            ),
+          ],
         ],
       ),
     );
@@ -322,15 +370,10 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   Widget _buildFinalObservation(bool isDark) {
     final isMaintenance = _isMaintenance();
     final l10n = AppLocalizations.of(context);
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -344,14 +387,16 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
+          NeumorphicInput(
             controller: _finalObservationController,
             maxLines: 3,
-            decoration: InputDecoration(
-              hintText: isMaintenance
-                  ? 'Descreva o que foi feito...'
-                  : 'Detalhe o serviço realizado...',
-            ),
+            isSolid: true,
+            hintText: isMaintenance
+                ? 'Descreva o que foi feito...'
+                : 'Detalhe o serviço realizado...',
+            labelText: isMaintenance
+                ? 'Descreva o que foi feito...'
+                : 'Detalhe o serviço realizado...',
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -416,15 +461,10 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildExecutionPhotos(bool isDark) {
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -517,15 +557,10 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildSignatureSection(bool isDark) {
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -537,26 +572,12 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Container(
-            height: 160,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.slate200),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Signature(
-              controller: _signatureController,
-              backgroundColor: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => _signatureController.clear(),
-              icon: const Icon(Icons.clear),
-              label: const Text('Limpar'),
-            ),
+          SignaturePadWidget(
+            onSaved: (bytes) {
+              setState(() {
+                _signatureBytes = bytes;
+              });
+            },
           ),
         ],
       ),
@@ -567,13 +588,26 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     final picker = ImagePicker();
     final photo = await picker.pickImage(
       source: ImageSource.camera,
-      imageQuality: 85,
+      imageQuality: 100,
     );
     if (photo == null) return;
     final bytes = await photo.readAsBytes();
+
+    // Client-side compression
+    final compressedBytes = await FlutterImageCompress.compressWithList(
+      bytes,
+      minWidth: 1280,
+      minHeight: 1280,
+      quality: 75,
+    );
+
     setState(() {
       _executionPhotos.add(
-        LocalPhoto(bytes: bytes, name: photo.name, mimeType: 'image/jpeg'),
+        LocalPhoto(
+          bytes: compressedBytes,
+          name: photo.name,
+          mimeType: 'image/jpeg',
+        ),
       );
     });
   }
@@ -594,8 +628,8 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Future<void> _finalizeExecution() async {
-    if (_signatureController.isEmpty) {
-      _showSnack('Assinatura obrigatória');
+    if (_signatureBytes == null) {
+      _showSnack('Assinatura obrigatória. Toque em Confirmar.');
       return;
     }
 
@@ -623,12 +657,16 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
         for (final item in widget.items) {
           final status = widget.itemStatus[item.id] ?? false;
           final observation = widget.observations[item.id]?.text;
+          final parts = widget.selectedParts[item.id]
+              ?.map((p) => p.toMap())
+              .toList();
           final response = await FirestoreExecutionService.recordItem(
             orderId: widget.orderId,
             executionId: widget.executionId,
             checklistItemId: item.id,
             status: status,
             observation: observation,
+            parts: parts,
           );
           execItemIds[item.id] = response.id;
         }
@@ -659,23 +697,63 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
         );
       }
 
-      final signatureBytes = await _signatureController.toPngBytes();
-      if (signatureBytes == null) {
-        _showSnack('Falha ao gerar assinatura');
-        return;
-      }
-      final base64Signature = base64Encode(signatureBytes);
       await FirestoreExecutionService.finalizeExecution(
         orderId: widget.orderId,
         executionId: widget.executionId,
-        signatureBase64: base64Signature,
+        signatureBytes: _signatureBytes,
         finalObservation: _finalObservationController.text.trim(),
+      );
+
+      AnalyticsService.logExecutionFinalized(
+        withSignature: _signatureBytes != null && _signatureBytes!.isNotEmpty,
       );
 
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
-      _showSnack('Erro ao finalizar: $e');
+      debugPrint('Finalization error: $e');
+      final msg = e
+          .toString()
+          .replaceAll('Exception: ', '')
+          .replaceAll('Instance of ', '');
+      _showSnack('Erro ao finalizar: $msg');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _sharePdf() async {
+    if (_signatureBytes == null) {
+      _showSnack('Assinatura obrigatória para exibir o relatório.');
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final pdfBytes = await PdfGeneratorService.generateExecutionReport(
+        orderId: widget.orderId,
+        executionId: widget.executionId,
+        items: widget.items,
+        itemStatus: widget.itemStatus,
+        observations: widget.observations,
+        pendingEvidence: widget.pendingEvidence,
+        executionPhotos: _executionPhotos,
+        signatureBytes: _signatureBytes,
+        finalObservation: _finalObservationController.text.trim(),
+        orderType: widget.orderType,
+      );
+
+      await Printing.sharePdf(
+        bytes: pdfBytes,
+        filename: 'Fixit_OS_${widget.orderId}.pdf',
+      );
+    } catch (e) {
+      debugPrint('Share PDF error: $e');
+      final msg = e
+          .toString()
+          .replaceAll('Exception: ', '')
+          .replaceAll('Instance of ', '');
+      _showSnack('Erro ao gerar PDF: $msg');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

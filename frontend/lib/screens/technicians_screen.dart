@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
@@ -5,6 +7,7 @@ import '../theme/app_typography.dart';
 import '../providers/user_provider.dart';
 import '../services/firestore_technician_service.dart';
 import '../models/technician.dart';
+import '../widgets/neumorphic_container.dart';
 import 'technician_profile_screen.dart';
 
 class TechniciansScreen extends StatefulWidget {
@@ -26,6 +29,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
   List<Technician> _cachedFavorites = [];
   Set<String> _favoriteIds = {};
   bool _isSearching = false;
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -36,6 +40,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -87,15 +92,14 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
                     ],
                   ),
                 ),
-                Container(
+                NeumorphicContainer(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 6,
                   ),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.slate800 : AppColors.slate100,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
+                  color: isDark ? AppColors.slate900 : AppColors.surfaceLight,
+                  borderRadius: 20,
+                  isDebossed: true,
                   child: Text(
                     '${_technicians.length} técnicos',
                     style: AppTypography.captionSmall.copyWith(
@@ -113,10 +117,24 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
               controller: _searchController,
               onChanged: (value) {
                 setState(() => _inputQuery = value);
-                if (value.trim().isEmpty && _query.isNotEmpty) {
-                  setState(() => _query = '');
-                  _loadTechnicians();
-                }
+                final raw = value.trim();
+
+                if (_debounce?.isActive ?? false) _debounce!.cancel();
+                _debounce = Timer(const Duration(milliseconds: 500), () {
+                  if (raw.isEmpty && _query.isNotEmpty) {
+                    setState(() {
+                      _query = '';
+                      _isSearching = false;
+                    });
+                    _loadTechnicians();
+                  } else if (raw.length >= 3 || raw.contains('@')) {
+                    setState(() {
+                      _query = raw;
+                      _isSearching = true;
+                    });
+                    _searchTechnicians(raw);
+                  }
+                });
               },
               onSubmitted: (_) => _applySearch(),
               decoration: InputDecoration(
@@ -502,22 +520,10 @@ class _TechnicianCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onProfile,
-        child: Container(
+        child: NeumorphicContainer(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border),
-            boxShadow: isDark
-                ? []
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-          ),
+          color: surface,
+          borderRadius: 16,
           child: Column(
             children: [
               Row(

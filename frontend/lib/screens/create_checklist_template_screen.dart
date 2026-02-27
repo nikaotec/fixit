@@ -4,6 +4,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../services/firestore_checklist_service.dart';
 import '../models/order.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_input.dart';
+import '../widgets/neumorphic_button.dart';
 
 class CreateChecklistTemplateScreen extends StatefulWidget {
   final Checklist? checklist;
@@ -55,26 +58,10 @@ class _CreateChecklistTemplateScreenState
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        child: Container(
+        child: NeumorphicContainer(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark
-                  ? AppColors.borderDefaultDark
-                  : AppColors.borderLight,
-            ),
-            boxShadow: isDark
-                ? []
-                : [
-                    BoxShadow(
-                      color: AppColors.shadow.withOpacity(0.08),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-          ),
+          color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+          borderRadius: 20,
           child: Form(
             key: _formKey,
             child: Column(
@@ -99,16 +86,16 @@ class _CreateChecklistTemplateScreenState
                 const SizedBox(height: 20),
                 _buildSectionTitle('Checklist Details', isDark),
                 const SizedBox(height: 12),
-                TextFormField(
+                NeumorphicInput(
                   controller: _titleController,
-                  decoration: const InputDecoration(labelText: 'Template name'),
+                  hintText: 'Template name',
                   validator: (val) =>
                       val == null || val.isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                NeumorphicInput(
                   controller: _categoryController,
-                  decoration: const InputDecoration(labelText: 'Category'),
+                  hintText: 'Category',
                 ),
                 const SizedBox(height: 20),
                 _buildSectionTitle('Checklist Items', isDark),
@@ -121,8 +108,9 @@ class _CreateChecklistTemplateScreenState
                   label: const Text('Add item'),
                 ),
                 const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: _isSaving ? null : _saveTemplate,
+                NeumorphicButton(
+                  onPressed: _isSaving ? () {} : _saveTemplate,
+                  isPrimary: true,
                   child: Text(
                     _isSaving ? 'Saving...' : 'Save Checklist Template',
                   ),
@@ -149,93 +137,78 @@ class _CreateChecklistTemplateScreenState
     final fields = <Widget>[];
     for (var i = 0; i < _itemControllers.length; i++) {
       fields.add(
-        Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: NeumorphicContainer(
+            padding: const EdgeInsets.all(16),
             color: Theme.of(context).brightness == Brightness.dark
                 ? AppColors.slate800
                 : AppColors.slate50,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? AppColors.borderDefaultDark
-                  : AppColors.borderLight,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Item ${i + 1}',
-                      style: AppTypography.subtitle2.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+            borderRadius: 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Item ${i + 1}',
+                        style: AppTypography.subtitle2.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => _removeItem(i),
-                    icon: const Icon(Icons.delete_outline, size: 20),
-                    tooltip: 'Excluir item',
-                    color: AppColors.danger,
-                    padding: EdgeInsets.zero,
-                    constraints: BoxConstraints(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _itemControllers[i],
-                decoration: InputDecoration(
-                  hintText: 'Describe the task...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: Theme.of(context).brightness == Brightness.dark
-                      ? AppColors.slate900
-                      : Colors.white,
+                    IconButton(
+                      onPressed: () => _removeItem(i),
+                      icon: const Icon(Icons.delete_outline, size: 20),
+                      tooltip: 'Excluir item',
+                      color: AppColors.danger,
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints(),
+                    ),
+                  ],
                 ),
-                maxLines: 2,
-                minLines: 1,
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildToggle(
-                      label: 'Require Photo',
-                      value: _itemRequiredPhoto[i],
-                      icon: Icons.camera_alt_outlined,
-                      activeColor: AppColors.primary,
-                      onChanged: (val) {
-                        setState(() {
-                          _itemRequiredPhoto[i] = val;
-                        });
-                      },
+                const SizedBox(height: 8),
+                NeumorphicInput(
+                  controller: _itemControllers[i],
+                  hintText: 'Describe the task...',
+                  maxLines: 2,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildToggle(
+                        label: 'Require Photo',
+                        value: _itemRequiredPhoto[i],
+                        icon: Icons.camera_alt_outlined,
+                        activeColor: AppColors.primary,
+                        onChanged: (val) {
+                          setState(() {
+                            _itemRequiredPhoto[i] = val;
+                          });
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildToggle(
-                      label: 'Critical Item',
-                      value: _itemCritical[i],
-                      icon: Icons.warning_amber_rounded,
-                      activeColor: AppColors.danger,
-                      onChanged: (val) {
-                        setState(() {
-                          _itemCritical[i] = val;
-                        });
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildToggle(
+                        label: 'Critical Item',
+                        value: _itemCritical[i],
+                        icon: Icons.warning_amber_rounded,
+                        activeColor: AppColors.danger,
+                        onChanged: (val) {
+                          setState(() {
+                            _itemCritical[i] = val;
+                          });
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );

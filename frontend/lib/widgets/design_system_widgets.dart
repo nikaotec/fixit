@@ -2,34 +2,69 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
-/// Status Badge Widget
-/// Displays status with semantic colors matching the design system
+/// Status Badge Widget — Cobalt Enterprise Design System
+/// Pendente: Outline Amber + clock icon
+/// Em Progresso: Solid Cobalt + settings icon
+/// Concluída: Solid Emerald Green + check icon
+/// Atrasada/Failed: Solid Alert Red + warning icon
 class StatusBadge extends StatelessWidget {
   final String label;
   final StatusType type;
+  final bool showIcon;
 
-  const StatusBadge({super.key, required this.label, required this.type});
+  const StatusBadge({
+    super.key,
+    required this.label,
+    required this.type,
+    this.showIcon = true,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = _getColors(isDark);
+    final icon = _getIcon();
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: colors.background,
         borderRadius: BorderRadius.circular(999),
-        border: isDark ? Border.all(color: colors.border!, width: 1) : null,
-      ),
-      child: Text(
-        label.toUpperCase(),
-        style: AppTypography.badge.copyWith(
-          color: colors.text,
-          letterSpacing: 0.5,
+        border: Border.all(
+          color: colors.border ?? Colors.transparent,
+          width: type == StatusType.pending ? 1.5 : (isDark ? 1 : 0),
         ),
       ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showIcon) ...[
+            Icon(icon, size: 14, color: colors.text),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label.toUpperCase(),
+            style: AppTypography.badge.copyWith(
+              color: colors.text,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  IconData _getIcon() {
+    switch (type) {
+      case StatusType.pending:
+        return Icons.schedule;
+      case StatusType.inProgress:
+        return Icons.settings;
+      case StatusType.completed:
+        return Icons.check_circle_outline;
+      case StatusType.failed:
+        return Icons.warning_amber_rounded;
+    }
   }
 
   _BadgeColors _getColors(bool isDark) {
@@ -71,6 +106,7 @@ class StatusBadge extends StatelessWidget {
           return const _BadgeColors(
             background: AppColors.statusPendingBg,
             text: AppColors.statusPendingText,
+            border: AppColors.statusPendingBorder,
           );
         case StatusType.inProgress:
           return const _BadgeColors(
@@ -111,6 +147,7 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
@@ -119,7 +156,7 @@ class SectionHeader extends StatelessWidget {
           Text(
             title,
             style: AppTypography.headline2.copyWith(
-              color: AppColors.textPrimary,
+              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
             ),
           ),
           if (subtitle != null) ...[
@@ -127,7 +164,9 @@ class SectionHeader extends StatelessWidget {
             Text(
               subtitle!,
               style: AppTypography.caption.copyWith(
-                color: AppColors.textTertiary,
+                color: isDark
+                    ? AppColors.textTertiaryDark
+                    : AppColors.textTertiary,
               ),
             ),
           ],
@@ -170,11 +209,15 @@ class DescriptionListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
         border: showDivider
-            ? const Border(
-                bottom: BorderSide(color: AppColors.divider, width: 1),
+            ? Border(
+                bottom: BorderSide(
+                  color: isDark ? AppColors.dividerDark : AppColors.divider,
+                  width: 1,
+                ),
               )
             : null,
       ),
@@ -187,7 +230,9 @@ class DescriptionListItem extends StatelessWidget {
             child: Text(
               label,
               style: AppTypography.bodyTextSmall.copyWith(
-                color: AppColors.textSecondary,
+                color: isDark
+                    ? AppColors.textSecondaryDark
+                    : AppColors.textSecondary,
                 fontWeight: AppTypography.medium,
               ),
             ),
@@ -197,7 +242,9 @@ class DescriptionListItem extends StatelessWidget {
             child: Text(
               value,
               style: AppTypography.bodyTextSmall.copyWith(
-                color: AppColors.textPrimary,
+                color: isDark
+                    ? AppColors.textPrimaryDark
+                    : AppColors.textPrimary,
                 fontFamily: 'monospace',
               ),
               textAlign: TextAlign.right,

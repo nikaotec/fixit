@@ -5,8 +5,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:geolocator/geolocator.dart';
 import '../models/execution_models.dart';
 import 'firestore_helper.dart';
+import 'firestore_technician_service.dart';
 
 class FirestoreExecutionService {
   static Future<CollectionReference> _executionsCollection(
@@ -39,6 +41,22 @@ class FirestoreExecutionService {
     if (!orderDoc.exists) throw Exception('Service order not found');
     final orderData = orderDoc.data() as Map<String, dynamic>;
 
+    final eqLat = orderData['equipamento']?['latitude'];
+    final eqLon = orderData['equipamento']?['longitude'];
+    if (eqLat != null && eqLon != null) {
+      final distance = Geolocator.distanceBetween(
+        latitude,
+        longitude,
+        (eqLat as num).toDouble(),
+        (eqLon as num).toDouble(),
+      );
+      if (distance > 50.0) {
+        throw Exception(
+          'Você está a ${distance.toInt()} metros do equipamento. O máximo permitido é 50 metros.',
+        );
+      }
+    }
+
     // Extract checklist items from the order
     final checklistData = orderData['checklist'] as Map<String, dynamic>? ?? {};
     final items = (checklistData['itens'] as List? ?? [])
@@ -64,9 +82,22 @@ class FirestoreExecutionService {
     final docRef = await col.add(data);
 
     // Update order status
-    await companyRef.collection('serviceOrders').doc(maintenanceOrderId).update(
-      {'status': 'EM_EXECUCAO', 'updatedAt': FieldValue.serverTimestamp()},
-    );
+    final orderRef = companyRef
+        .collection('serviceOrders')
+        .doc(maintenanceOrderId);
+    await orderRef.update({
+      'status': 'EM_EXECUCAO',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    // Create audit log
+    await orderRef.collection('events').add({
+      'type': 'STATUS_CHANGE',
+      'oldStatus': orderData['status'] ?? 'AGUARDANDO',
+      'newStatus': 'EM_EXECUCAO',
+      'timestamp': FieldValue.serverTimestamp(),
+      'userId': FirestoreHelper.uid,
+    });
 
     final snap = await docRef.get();
     return ExecutionStartResponse.fromMap(
@@ -125,6 +156,8 @@ class FirestoreExecutionService {
       'clientName': data['cliente']?['nome'],
       'scheduledFor': data['dataPrevista']?.toString(),
       'qrCodePayload': data['equipamento']?['qrCode'] ?? '',
+      'equipmentLatitude': data['equipamento']?['latitude'],
+      'equipmentLongitude': data['equipamento']?['longitude'],
     });
   }
 
@@ -134,6 +167,7 @@ class FirestoreExecutionService {
     required String checklistItemId,
     required bool status,
     String? observation,
+    List<Map<String, dynamic>>? parts,
   }) async {
     final col = await _executionsCollection(orderId);
     final itemsCol = col.doc(executionId).collection('items');
@@ -142,6 +176,7 @@ class FirestoreExecutionService {
       'checklistItemId': checklistItemId,
       'status': status,
       if (observation != null) 'observation': observation,
+      if (parts != null && parts.isNotEmpty) 'parts': parts,
       'recordedAt': FieldValue.serverTimestamp(),
     });
 
@@ -157,10 +192,29 @@ class FirestoreExecutionService {
     required String mimeType,
   }) async {
     // Upload to Firebase Storage
-    final storagePath = 'evidences/$orderId/$executionId/$fileName';
+    final sOrderId = _sanitizePath(orderId);
+    final sExecutionId = _sanitizePath(executionId);
+    final sFileName = _sanitizePath(fileName);
+
+    final storagePath = 'evidences/$sOrderId/$sExecutionId/$sFileName';
+    print('[STORAGE] Uploading evidence: $storagePath (Mime: $mimeType)');
+
     final ref = FirebaseStorage.instance.ref(storagePath);
-    await ref.putData(fileBytes, SettableMetadata(contentType: mimeType));
-    final url = await ref.getDownloadURL();
+    final uploadTask = ref.putData(
+      fileBytes,
+      SettableMetadata(contentType: mimeType),
+    );
+
+    final snapshot = await uploadTask;
+    print('[STORAGE] Evidence upload complete: ${snapshot.state}');
+
+    if (snapshot.state != TaskState.success) {
+      throw Exception('Falha no upload da evidência: ${snapshot.state}');
+    }
+
+    // Retry URL retrieval due to potential propagation delay
+    final url = await _getDownloadURLWithRetry(ref);
+    print('[STORAGE] Evidence URL obtained: $url');
 
     // Save reference in Firestore
     final col = await _executionsCollection(orderId);
@@ -184,10 +238,27 @@ class FirestoreExecutionService {
     required String fileName,
     required String mimeType,
   }) async {
-    final storagePath = 'execution_photos/$orderId/$executionId/$fileName';
+    final sOrderId = _sanitizePath(orderId);
+    final sExecutionId = _sanitizePath(executionId);
+    final sFileName = _sanitizePath(fileName);
+
+    final storagePath = 'execution_photos/$sOrderId/$sExecutionId/$sFileName';
+    print('[STORAGE] Uploading execution photo: $storagePath');
+
     final ref = FirebaseStorage.instance.ref(storagePath);
-    await ref.putData(fileBytes, SettableMetadata(contentType: mimeType));
-    final url = await ref.getDownloadURL();
+    final uploadTask = ref.putData(
+      fileBytes,
+      SettableMetadata(contentType: mimeType),
+    );
+
+    final snapshot = await uploadTask;
+    print('[STORAGE] Photo upload complete: ${snapshot.state}');
+
+    if (snapshot.state != TaskState.success) {
+      throw Exception('Falha no upload da foto: ${snapshot.state}');
+    }
+
+    final url = await _getDownloadURLWithRetry(ref);
 
     final col = await _executionsCollection(orderId);
     await col.doc(executionId).update({
@@ -204,13 +275,41 @@ class FirestoreExecutionService {
   static Future<void> finalizeExecution({
     required String orderId,
     required String executionId,
-    required String signatureBase64,
+    required Uint8List? signatureBytes,
     String? finalObservation,
   }) async {
+    String? signatureUrl;
+    if (signatureBytes != null && signatureBytes.isNotEmpty) {
+      final sOrderId = _sanitizePath(orderId);
+      final sExecutionId = _sanitizePath(executionId);
+
+      final storagePath = 'signatures/$sOrderId/$sExecutionId.png';
+      print(
+        '[STORAGE] Uploading signature: $storagePath (Size: ${signatureBytes.length} bytes)',
+      );
+
+      final ref = FirebaseStorage.instance.ref(storagePath);
+
+      final uploadTask = ref.putData(
+        signatureBytes,
+        SettableMetadata(contentType: 'image/png'),
+      );
+
+      final snapshot = await uploadTask;
+      print('[STORAGE] Signature upload complete: ${snapshot.state}');
+
+      if (snapshot.state != TaskState.success) {
+        throw Exception('Falha no upload da assinatura: ${snapshot.state}');
+      }
+
+      signatureUrl = await _getDownloadURLWithRetry(ref);
+      print('[STORAGE] Signature URL obtained: $signatureUrl');
+    }
+
     final col = await _executionsCollection(orderId);
     await col.doc(executionId).update({
       'status': 'COMPLETED',
-      'signatureBase64': signatureBase64,
+      if (signatureUrl != null) 'signature_url': signatureUrl,
       if (finalObservation != null && finalObservation.isNotEmpty)
         'finalObservation': finalObservation,
       'completedAt': FieldValue.serverTimestamp(),
@@ -218,10 +317,40 @@ class FirestoreExecutionService {
 
     // Update order status
     final companyRef = await FirestoreHelper.companyRef();
-    await companyRef.collection('serviceOrders').doc(orderId).update({
+    final orderRef = companyRef.collection('serviceOrders').doc(orderId);
+
+    final orderDoc = await orderRef.get();
+    final orderData = orderDoc.data() ?? {};
+
+    await orderRef.update({
       'status': 'FINALIZADA',
+      if (signatureUrl != null) 'signature_url': signatureUrl,
       'dataFinalizacao': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    // Award XP
+    bool isOnTime = true;
+    if (orderData['dataPrevista'] != null) {
+      if (orderData['dataPrevista'] is Timestamp) {
+        final dueDate = (orderData['dataPrevista'] as Timestamp).toDate();
+        if (DateTime.now().isAfter(dueDate)) {
+          isOnTime = false;
+        }
+      }
+    }
+    await FirestoreTechnicianService.awardExecutionXP(
+      FirestoreHelper.uid,
+      isOnTime,
+    );
+
+    // Create audit log
+    await orderRef.collection('events').add({
+      'type': 'STATUS_CHANGE',
+      'oldStatus': orderData['status'] ?? 'EM_EXECUCAO',
+      'newStatus': 'FINALIZADA',
+      'timestamp': FieldValue.serverTimestamp(),
+      'userId': FirestoreHelper.uid,
     });
   }
 
@@ -392,8 +521,9 @@ class FirestoreExecutionService {
 
   static String _formatDate(dynamic timestamp) {
     if (timestamp == null) return '-';
-    if (timestamp is Timestamp)
+    if (timestamp is Timestamp) {
       return DateFormat('dd/MM/yyyy HH:mm').format(timestamp.toDate());
+    }
     return timestamp.toString();
   }
 
@@ -422,5 +552,31 @@ class FirestoreExecutionService {
       if (found != null) return found['titulo'] ?? found['item'] ?? id;
     }
     return id;
+  }
+
+  static String _sanitizePath(String path) {
+    return path.replaceAll(RegExp(r'[^\w\s\.\-\/]'), '_').replaceAll(' ', '_');
+  }
+
+  static Future<String> _getDownloadURLWithRetry(
+    Reference ref, {
+    int maxAttempts = 3,
+  }) async {
+    int attempts = 0;
+    while (attempts < maxAttempts) {
+      try {
+        return await ref.getDownloadURL();
+      } catch (e) {
+        attempts++;
+        if (attempts >= maxAttempts) {
+          print('Error getting download URL after $attempts attempts: $e');
+          rethrow;
+        }
+        await Future.delayed(Duration(milliseconds: 500 * attempts));
+      }
+    }
+    throw Exception(
+      'Falha ao obter URL de download após $maxAttempts tentativas',
+    );
   }
 }

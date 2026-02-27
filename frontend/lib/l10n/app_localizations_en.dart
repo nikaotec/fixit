@@ -390,6 +390,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => 'Save';
 
   @override
@@ -423,6 +428,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusPending => 'Pending';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => 'Cancelled';

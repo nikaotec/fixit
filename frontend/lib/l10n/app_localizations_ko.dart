@@ -387,6 +387,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => '저장';
 
   @override
@@ -420,6 +425,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get statusPending => '대기';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => '취소됨';
@@ -651,7 +659,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get responsibleTechnician => '담당 기술자';
 
   @override
-  String get assignToMe => 'Assign to me';
+  String get assignToMe => '나에게 할당';
 
   @override
   String get priorityLabel => '우선순위';
@@ -796,110 +804,106 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get loginFailed => 'Login failed. Check your credentials.';
+  String get loginFailed => '로그인 실패. 자격 증명을 확인하세요.';
 
   @override
-  String get appTagline =>
-      'Professional maintenance and service\nmanagement for global teams.';
+  String get appTagline => '글로벌 팀을 위한\n전문 유지 보수 및 서비스 관리.';
 
   @override
-  String get continueWithGoogle => 'Continue with Google';
+  String get continueWithGoogle => 'Google로 계속하기';
 
   @override
   String get emailHintLogin => 'name@company.com';
 
   @override
   String percentOfTotal(Object percent) {
-    return '$percent of total';
+    return '전체의 $percent';
   }
 
   @override
-  String get noItemsFound => 'No items found';
+  String get noItemsFound => '항목을 찾을 수 없음';
 
   @override
-  String get noEquipmentYet => 'No equipment registered yet';
+  String get noEquipmentYet => '등록된 장비 없음';
 
   @override
-  String get noEquipmentMessage =>
-      'Tap the + button to register your first piece of equipment.';
+  String get noEquipmentMessage => '+ 버튼을 눌러 첫 장비를 등록하세요.';
 
   @override
-  String get searchingLocation => 'Searching location...';
+  String get searchingLocation => '위치 검색 중...';
 
   @override
-  String get locationUnavailable => 'Location unavailable';
+  String get locationUnavailable => '위치를 사용할 수 없음';
 
   @override
-  String get locationFetchError => 'Error fetching location';
+  String get locationFetchError => '위치를 가져오는 중 오류';
 
   @override
   String daysAgo(int count) {
-    return '$count days';
+    return '$count일';
   }
 
   @override
   String hoursAgo(int count) {
-    return '$count h';
+    return '$count시간';
   }
 
   @override
   String minutesAgo(int count) {
-    return '$count min';
+    return '$count분';
   }
 
   @override
-  String get locationCaptured => 'Location captured';
+  String get locationCaptured => '위치 캡처됨';
 
   @override
-  String get locationNotCaptured => 'No location set';
+  String get locationNotCaptured => '위치가 설정되지 않음';
 
   @override
-  String get noClientSelected => 'None (no client)';
+  String get noClientSelected => '없음 (고객 없음)';
 
   @override
-  String get basicInfoSection => 'BASIC INFORMATION';
+  String get basicInfoSection => '기본 정보';
 
   @override
-  String get clientSection => 'CLIENT';
+  String get clientSection => '고객';
 
   @override
-  String get locationSectionLabel => 'LOCATION';
+  String get locationSectionLabel => '위치';
 
   @override
-  String get capturingLocation => 'Capturing location...';
+  String get capturingLocation => '위치 캡처 중...';
 
   @override
-  String get locationMethodGps => 'Current GPS';
+  String get locationMethodGps => '현재 GPS';
 
   @override
-  String get locationMethodAddress => 'Type address';
+  String get locationMethodAddress => '주소 입력';
 
   @override
-  String get addressSearchHint =>
-      'e.g. 1600 Amphitheatre Parkway, Mountain View';
+  String get addressSearchHint => '예: 서울 강남구 테헤란로 1';
 
   @override
-  String get searchingAddress => 'Searching address...';
+  String get searchingAddress => '주소 검색 중...';
 
   @override
-  String get addressNotFound => 'Address not found. Try being more specific.';
+  String get addressNotFound => '주소를 찾을 수 없음. 더 구체적으로 입력해 보세요.';
 
   @override
-  String get selectAddress => 'Select the address';
+  String get selectAddress => '주소 선택';
 
   @override
-  String get addressSearchError => 'Error searching address';
+  String get addressSearchError => '주소 검색 중 오류';
 
   @override
-  String get deleteConfirmation => 'Delete Item?';
+  String get deleteConfirmation => '항목을 삭제하시겠습니까?';
 
   @override
-  String get deleteMessage =>
-      'Are you sure you want to delete this item? This action cannot be undone.';
+  String get deleteMessage => '이 항목을 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.';
 
   @override
-  String get delete => 'Delete';
+  String get delete => '삭제';
 
   @override
-  String get itemDeleted => 'Item deleted successfully';
+  String get itemDeleted => '항목이 성공적으로 삭제되었습니다';
 }

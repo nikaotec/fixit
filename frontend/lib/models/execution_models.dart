@@ -58,6 +58,8 @@ class ExecutionLookupResponse {
   final String? clientName;
   final String? scheduledFor;
   final String qrCodePayload;
+  final double? equipmentLatitude;
+  final double? equipmentLongitude;
 
   ExecutionLookupResponse({
     required this.maintenanceOrderId,
@@ -68,6 +70,8 @@ class ExecutionLookupResponse {
     required this.clientName,
     required this.scheduledFor,
     required this.qrCodePayload,
+    this.equipmentLatitude,
+    this.equipmentLongitude,
   });
 
   factory ExecutionLookupResponse.fromMap(Map<String, dynamic> map) {
@@ -80,6 +84,8 @@ class ExecutionLookupResponse {
       clientName: map['clientName'],
       scheduledFor: map['scheduledFor'],
       qrCodePayload: map['qrCodePayload'] ?? '',
+      equipmentLatitude: (map['equipmentLatitude'] as num?)?.toDouble(),
+      equipmentLongitude: (map['equipmentLongitude'] as num?)?.toDouble(),
     );
   }
 }
@@ -89,12 +95,16 @@ class ExecutionChecklistItem {
   final String descricao;
   final bool obrigatorioFoto;
   final bool critico;
+  final String type;
+  final String? commentVoice;
 
   ExecutionChecklistItem({
     required this.id,
     required this.descricao,
     required this.obrigatorioFoto,
     required this.critico,
+    this.type = 'boolean',
+    this.commentVoice,
   });
 
   factory ExecutionChecklistItem.fromMap(Map<String, dynamic> map) {
@@ -103,6 +113,8 @@ class ExecutionChecklistItem {
       descricao: map['descricao'] ?? '',
       obrigatorioFoto: map['obrigatorioFoto'] ?? false,
       critico: map['critico'] ?? false,
+      type: map['type'] ?? 'boolean',
+      commentVoice: map['comment_voice'],
     );
   }
 
@@ -112,6 +124,8 @@ class ExecutionChecklistItem {
       'descricao': descricao,
       'obrigatorioFoto': obrigatorioFoto,
       'critico': critico,
+      'type': type,
+      if (commentVoice != null) 'comment_voice': commentVoice,
     };
   }
 }

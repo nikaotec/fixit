@@ -8,11 +8,14 @@ import 'package:intl/intl.dart' as intl;
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
+import 'app_localizations_fil.dart';
 import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
 import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_ko.dart';
 import 'app_localizations_pt.dart';
+import 'app_localizations_th.dart';
 import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -104,11 +107,14 @@ abstract class AppLocalizations {
     Locale('de'),
     Locale('en'),
     Locale('es'),
+    Locale('fil'),
     Locale('fr'),
+    Locale('hi'),
     Locale('it'),
     Locale('ja'),
     Locale('ko'),
     Locale('pt'),
+    Locale('th'),
     Locale('zh'),
   ];
 
@@ -844,6 +850,12 @@ abstract class AppLocalizations {
   /// **'Error deleting: {error}'**
   String errorDeletingEquipment(Object error);
 
+  /// No description provided for @distanceExceededError.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {distance} meters away from the equipment. The maximum allowed is 50 meters.'**
+  String distanceExceededError(int distance);
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -909,6 +921,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pending'**
   String get statusPending;
+
+  /// No description provided for @myOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My Orders'**
+  String get myOrders;
 
   /// No description provided for @statusCancelled.
   ///
@@ -1825,11 +1843,14 @@ class _AppLocalizationsDelegate
     'de',
     'en',
     'es',
+    'fil',
     'fr',
+    'hi',
     'it',
     'ja',
     'ko',
     'pt',
+    'th',
     'zh',
   ].contains(locale.languageCode);
 
@@ -1846,8 +1867,12 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
+    case 'fil':
+      return AppLocalizationsFil();
     case 'fr':
       return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
     case 'it':
       return AppLocalizationsIt();
     case 'ja':
@@ -1856,6 +1881,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsKo();
     case 'pt':
       return AppLocalizationsPt();
+    case 'th':
+      return AppLocalizationsTh();
     case 'zh':
       return AppLocalizationsZh();
   }

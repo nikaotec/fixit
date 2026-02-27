@@ -391,6 +391,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => 'Speichern';
 
   @override
@@ -425,6 +430,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get statusPending => 'Ausstehend';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => 'Storniert';
@@ -659,7 +667,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get responsibleTechnician => 'Verantwortlicher Techniker';
 
   @override
-  String get assignToMe => 'Assign to me';
+  String get assignToMe => 'Mir zuweisen';
 
   @override
   String get priorityLabel => 'Priorität';
@@ -806,99 +814,100 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get loginFailed => 'Login failed. Check your credentials.';
+  String get loginFailed =>
+      'Anmeldung fehlgeschlagen. Überprüfen Sie Ihre Zugangsdaten.';
 
   @override
   String get appTagline =>
-      'Professional maintenance and service\nmanagement for global teams.';
+      'Professionelles Wartungs- und Service-\nManagement für globale Teams.';
 
   @override
-  String get continueWithGoogle => 'Continue with Google';
+  String get continueWithGoogle => 'Mit Google fortfahren';
 
   @override
-  String get emailHintLogin => 'name@company.com';
+  String get emailHintLogin => 'name@unternehmen.com';
 
   @override
   String percentOfTotal(Object percent) {
-    return '$percent of total';
+    return '$percent des Gesamten';
   }
 
   @override
-  String get noItemsFound => 'No items found';
+  String get noItemsFound => 'Keine Elemente gefunden';
 
   @override
-  String get noEquipmentYet => 'No equipment registered yet';
+  String get noEquipmentYet => 'Noch keine Ausrüstung registriert';
 
   @override
   String get noEquipmentMessage =>
-      'Tap the + button to register your first piece of equipment.';
+      'Tippen Sie auf die + Schaltfläche, um Ihre erste Ausrüstung zu registrieren.';
 
   @override
-  String get searchingLocation => 'Searching location...';
+  String get searchingLocation => 'Standort wird gesucht...';
 
   @override
-  String get locationUnavailable => 'Location unavailable';
+  String get locationUnavailable => 'Standort nicht verfügbar';
 
   @override
-  String get locationFetchError => 'Error fetching location';
+  String get locationFetchError => 'Fehler beim Abrufen des Standorts';
 
   @override
   String daysAgo(int count) {
-    return '$count days';
+    return '$count Tage';
   }
 
   @override
   String hoursAgo(int count) {
-    return '$count h';
+    return '$count Std';
   }
 
   @override
   String minutesAgo(int count) {
-    return '$count min';
+    return '$count Min';
   }
 
   @override
-  String get locationCaptured => 'Location captured';
+  String get locationCaptured => 'Standort erfasst';
 
   @override
-  String get locationNotCaptured => 'No location set';
+  String get locationNotCaptured => 'Kein Standort festgelegt';
 
   @override
-  String get noClientSelected => 'None (no client)';
+  String get noClientSelected => 'Keiner (ohne Kunde)';
 
   @override
-  String get basicInfoSection => 'BASIC INFORMATION';
+  String get basicInfoSection => 'GRUNDINFORMATIONEN';
 
   @override
-  String get clientSection => 'CLIENT';
+  String get clientSection => 'KUNDE';
 
   @override
-  String get locationSectionLabel => 'LOCATION';
+  String get locationSectionLabel => 'STANDORT';
 
   @override
-  String get capturingLocation => 'Capturing location...';
+  String get capturingLocation => 'Standort wird erfasst...';
 
   @override
-  String get locationMethodGps => 'Current GPS';
+  String get locationMethodGps => 'Aktuelles GPS';
 
   @override
-  String get locationMethodAddress => 'Type address';
+  String get locationMethodAddress => 'Adresse eingeben';
 
   @override
-  String get addressSearchHint =>
-      'e.g. 1600 Amphitheatre Parkway, Mountain View';
+  String get addressSearchHint => 'z. B. Musterstraße 1, Berlin';
 
   @override
-  String get searchingAddress => 'Searching address...';
+  String get searchingAddress => 'Adresse wird gesucht...';
 
   @override
-  String get addressNotFound => 'Address not found. Try being more specific.';
+  String get addressNotFound =>
+      'Adresse nicht gefunden. Versuchen Sie es genauer.';
 
   @override
-  String get selectAddress => 'Select the address';
+  String get selectAddress => 'Adresse auswählen';
 
   @override
-  String get addressSearchError => 'Error searching address';
+  String get addressSearchError => 'Fehler bei der Adresssuche';
 
   @override
   String get deleteConfirmation => 'Element löschen?';

@@ -12,6 +12,10 @@ class Technician {
   final int reviewCount;
   final String? avatarUrl;
   bool isFavorite;
+  final int xp;
+  final int level;
+  final List<String> badges;
+  final int onTimeExecutions;
 
   Technician({
     required this.id,
@@ -24,6 +28,10 @@ class Technician {
     required this.reviewCount,
     this.avatarUrl,
     this.isFavorite = false,
+    this.xp = 0,
+    this.level = 1,
+    this.badges = const [],
+    this.onTimeExecutions = 0,
   });
 
   factory Technician.fromMap(Map<String, dynamic> map, String docId) {
@@ -37,6 +45,10 @@ class Technician {
       completed: (map['completed'] as num?)?.toInt() ?? 0,
       reviewCount: (map['reviewCount'] as num?)?.toInt() ?? 0,
       avatarUrl: map['avatarUrl'] ?? map['avatar'],
+      xp: (map['xp'] as num?)?.toInt() ?? 0,
+      level: (map['level'] as num?)?.toInt() ?? 1,
+      badges: List<String>.from(map['badges'] ?? []),
+      onTimeExecutions: (map['onTimeExecutions'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -50,6 +62,10 @@ class Technician {
       'completed': completed,
       'reviewCount': reviewCount,
       if (avatarUrl != null) 'avatarUrl': avatarUrl,
+      'xp': xp,
+      'level': level,
+      'badges': badges,
+      'onTimeExecutions': onTimeExecutions,
     };
   }
 

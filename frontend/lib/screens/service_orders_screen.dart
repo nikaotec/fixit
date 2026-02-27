@@ -5,11 +5,14 @@ import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_input.dart';
 import '../models/order.dart';
 import '../providers/user_provider.dart';
 import '../services/firestore_order_service.dart';
 import 'order_details_screen.dart';
 import 'create_service_order_screen.dart';
+import '../widgets/adaptive_scaffold.dart';
 
 class ServiceOrdersScreen extends StatefulWidget {
   const ServiceOrdersScreen({super.key, this.isActive = false});
@@ -27,6 +30,7 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
   String? _error;
   List<Order> _orders = [];
   StreamSubscription? _ordersSub;
+  Order? _selectedOrder;
 
   @override
   void initState() {
@@ -98,8 +102,9 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
         ? AppColors.backgroundDarkTheme
         : AppColors.backgroundLight;
     final orders = _filteredOrders();
+    final isTablet = AdaptiveScaffold.isTablet(context);
 
-    return Scaffold(
+    final masterContent = Scaffold(
       backgroundColor: background,
       appBar: AppBar(title: Text(l10n.ordersTitle)),
       body: SafeArea(
@@ -134,14 +139,26 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
           });
         },
         backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.qr_code_scanner, color: Colors.white),
       ),
+    );
+
+    if (!isTablet) return masterContent;
+
+    return AdaptiveScaffold(
+      masterPane: masterContent,
+      detailPane: _selectedOrder != null
+          ? OrderDetailsScreen(order: _selectedOrder!)
+          : null,
     );
   }
 
   List<Order> _filteredOrders() {
+    final currentUserId = Provider.of<UserProvider>(context, listen: false).id;
     return _orders.where((order) {
-      if (_selectedFilter != 'all') {
+      if (_selectedFilter == 'minhas') {
+        if (order.responsavel?.id != currentUserId) return false;
+      } else if (_selectedFilter != 'all') {
         final status = _statusKey(order.status);
         if (status != _selectedFilter) return false;
       }
@@ -197,12 +214,16 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
           locationNotSpecified: l10n.locationNotSpecified,
           noScheduleLabel: l10n.noSchedule,
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => OrderDetailsScreen(order: order),
-              ),
-            );
+            if (AdaptiveScaffold.isTablet(context)) {
+              setState(() => _selectedOrder = order);
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => OrderDetailsScreen(order: order),
+                ),
+              );
+            }
           },
         );
       },
@@ -226,14 +247,10 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
   Widget _buildSearchBar(bool isDark, AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: TextField(
+      child: NeumorphicInput(
         onChanged: (value) => setState(() => _searchQuery = value),
-        decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search),
-          hintText: l10n.searchOrdersPlaceholder,
-          filled: true,
-          fillColor: isDark ? AppColors.slate800 : AppColors.slate50,
-        ),
+        prefixIcon: Icons.search,
+        hintText: l10n.searchOrdersPlaceholder,
       ),
     );
   }
@@ -241,6 +258,7 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
   Widget _buildFilters(bool isDark, AppLocalizations l10n) {
     final chips = [
       _FilterItem(label: l10n.all, value: 'all'),
+      _FilterItem(label: l10n.myOrders, value: 'minhas'),
       _FilterItem(label: l10n.statusPending, value: 'pending'),
       _FilterItem(label: l10n.statusInProgress, value: 'in_progress'),
       _FilterItem(label: l10n.statusOverdue, value: 'overdue'),
@@ -386,24 +404,10 @@ class _OrderCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
-      child: Container(
+      child: NeumorphicContainer(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: statusColor.withOpacity(isDark ? 0.35 : 0.25),
-          ),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: statusColor.withOpacity(0.25),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-        ),
+        color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+        borderRadius: 16,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -517,7 +521,7 @@ class _OrderCard extends StatelessWidget {
       if (client.numero != null) client.numero,
       if (client.bairro != null) client.bairro,
       if (client.cidade != null) client.cidade,
-    ].where((e) => e != null && e!.isNotEmpty).map((e) => e!).toList();
+    ].where((e) => e != null && e.isNotEmpty).map((e) => e!).toList();
     if (parts.isEmpty) return locationNotSpecified;
     return parts.join(' • ');
   }
@@ -558,35 +562,66 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     Color bg;
     Color text;
+    Color? border;
+    IconData icon;
     final normalized = status.toLowerCase();
-    if (normalized.contains('atras')) {
-      bg = AppColors.statusFailedBg;
-      text = AppColors.statusFailedText;
+    if (normalized.contains('atras') || normalized.contains('cancel')) {
+      bg = isDark ? AppColors.statusFailedBgDark : AppColors.statusFailedBg;
+      text = isDark
+          ? AppColors.statusFailedTextDark
+          : AppColors.statusFailedText;
+      border = isDark ? AppColors.statusFailedBorderDark : null;
+      icon = Icons.warning_amber_rounded;
     } else if (normalized.contains('andamento')) {
-      bg = AppColors.statusInProgressBg;
-      text = AppColors.statusInProgressText;
+      bg = isDark
+          ? AppColors.statusInProgressBgDark
+          : AppColors.statusInProgressBg;
+      text = isDark
+          ? AppColors.statusInProgressTextDark
+          : AppColors.statusInProgressText;
+      border = isDark ? AppColors.statusInProgressBorderDark : null;
+      icon = Icons.settings;
     } else if (normalized.contains('conclu') ||
         normalized.contains('finaliz')) {
-      bg = AppColors.statusCompletedBg;
-      text = AppColors.statusCompletedText;
+      bg = isDark
+          ? AppColors.statusCompletedBgDark
+          : AppColors.statusCompletedBg;
+      text = isDark
+          ? AppColors.statusCompletedTextDark
+          : AppColors.statusCompletedText;
+      border = isDark ? AppColors.statusCompletedBorderDark : null;
+      icon = Icons.check_circle_outline;
     } else {
-      bg = AppColors.statusPendingBg;
-      text = AppColors.statusPendingText;
+      bg = isDark ? AppColors.statusPendingBgDark : AppColors.statusPendingBg;
+      text = isDark
+          ? AppColors.statusPendingTextDark
+          : AppColors.statusPendingText;
+      border = AppColors.statusPendingBorder;
+      icon = Icons.schedule;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(12),
+        border: border != null ? Border.all(color: border, width: 1.5) : null,
       ),
-      child: Text(
-        status,
-        style: AppTypography.captionSmall.copyWith(
-          color: text,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: text),
+          const SizedBox(width: 4),
+          Text(
+            status,
+            style: AppTypography.captionSmall.copyWith(
+              color: text,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

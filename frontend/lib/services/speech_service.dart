@@ -5,6 +5,9 @@ class SpeechService {
   final SpeechToText _speech = SpeechToText();
   bool _initialized = false;
 
+  Function(String)? onStatusCallback;
+  Function(String)? onErrorCallback;
+
   bool get isListening => _speech.isListening;
 
   Future<bool> ensureInitialized() async {
@@ -12,7 +15,18 @@ class SpeechService {
     try {
       _initialized = await _speech.initialize(
         debugLogging: true,
-        onError: (error) => print('Speech error: $error'),
+        onError: (error) {
+          print('Speech error: ${error.errorMsg}');
+          if (onErrorCallback != null) {
+            onErrorCallback!(error.errorMsg);
+          }
+        },
+        onStatus: (status) {
+          print('Speech status: $status');
+          if (onStatusCallback != null) {
+            onStatusCallback!(status);
+          }
+        },
       );
     } on PlatformException catch (e) {
       print('Speech initialization failed: $e');

@@ -386,6 +386,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => '保存';
 
   @override
@@ -419,6 +424,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statusPending => '保留';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => 'キャンセル';
@@ -650,7 +658,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get responsibleTechnician => '担当技術者';
 
   @override
-  String get assignToMe => 'Assign to me';
+  String get assignToMe => '自分に割り当て';
 
   @override
   String get priorityLabel => '優先度';
@@ -796,110 +804,106 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get loginFailed => 'Login failed. Check your credentials.';
+  String get loginFailed => 'ログインに失敗しました。認証情報を確認してください。';
 
   @override
-  String get appTagline =>
-      'Professional maintenance and service\nmanagement for global teams.';
+  String get appTagline => 'グローバルチームのための\nプロフェッショナルな保守・サービス管理。';
 
   @override
-  String get continueWithGoogle => 'Continue with Google';
+  String get continueWithGoogle => 'Google で続ける';
 
   @override
   String get emailHintLogin => 'name@company.com';
 
   @override
   String percentOfTotal(Object percent) {
-    return '$percent of total';
+    return '合計の $percent';
   }
 
   @override
-  String get noItemsFound => 'No items found';
+  String get noItemsFound => 'アイテムが見つかりません';
 
   @override
-  String get noEquipmentYet => 'No equipment registered yet';
+  String get noEquipmentYet => '登録された設備はありません';
 
   @override
-  String get noEquipmentMessage =>
-      'Tap the + button to register your first piece of equipment.';
+  String get noEquipmentMessage => '+ ボタンをタップして最初の設備を登録してください。';
 
   @override
-  String get searchingLocation => 'Searching location...';
+  String get searchingLocation => '場所を検索中...';
 
   @override
-  String get locationUnavailable => 'Location unavailable';
+  String get locationUnavailable => '場所を利用できません';
 
   @override
-  String get locationFetchError => 'Error fetching location';
+  String get locationFetchError => '場所の取得中にエラーが発生しました';
 
   @override
   String daysAgo(int count) {
-    return '$count days';
+    return '$count 日';
   }
 
   @override
   String hoursAgo(int count) {
-    return '$count h';
+    return '$count 時間';
   }
 
   @override
   String minutesAgo(int count) {
-    return '$count min';
+    return '$count 分';
   }
 
   @override
-  String get locationCaptured => 'Location captured';
+  String get locationCaptured => '場所を取得しました';
 
   @override
-  String get locationNotCaptured => 'No location set';
+  String get locationNotCaptured => '場所が設定されていません';
 
   @override
-  String get noClientSelected => 'None (no client)';
+  String get noClientSelected => 'なし（顧客なし）';
 
   @override
-  String get basicInfoSection => 'BASIC INFORMATION';
+  String get basicInfoSection => '基本情報';
 
   @override
-  String get clientSection => 'CLIENT';
+  String get clientSection => '顧客';
 
   @override
-  String get locationSectionLabel => 'LOCATION';
+  String get locationSectionLabel => '場所';
 
   @override
-  String get capturingLocation => 'Capturing location...';
+  String get capturingLocation => '場所を取得中...';
 
   @override
-  String get locationMethodGps => 'Current GPS';
+  String get locationMethodGps => '現在の GPS';
 
   @override
-  String get locationMethodAddress => 'Type address';
+  String get locationMethodAddress => '住所を入力';
 
   @override
-  String get addressSearchHint =>
-      'e.g. 1600 Amphitheatre Parkway, Mountain View';
+  String get addressSearchHint => '例：東京都渋谷区1-1';
 
   @override
-  String get searchingAddress => 'Searching address...';
+  String get searchingAddress => '住所を検索中...';
 
   @override
-  String get addressNotFound => 'Address not found. Try being more specific.';
+  String get addressNotFound => '住所が見つかりません。より具体的に入力してください。';
 
   @override
-  String get selectAddress => 'Select the address';
+  String get selectAddress => '住所を選択';
 
   @override
-  String get addressSearchError => 'Error searching address';
+  String get addressSearchError => '住所の検索中にエラーが発生しました';
 
   @override
-  String get deleteConfirmation => 'Delete Item?';
+  String get deleteConfirmation => 'アイテムを削除しますか？';
 
   @override
-  String get deleteMessage =>
-      'Are you sure you want to delete this item? This action cannot be undone.';
+  String get deleteMessage => 'このアイテムを削除してもよろしいですか？この操作は元に戻せません。';
 
   @override
-  String get delete => 'Delete';
+  String get delete => '削除';
 
   @override
-  String get itemDeleted => 'Item deleted successfully';
+  String get itemDeleted => 'アイテムを正常に削除しました';
 }

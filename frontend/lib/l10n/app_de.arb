@@ -301,23 +301,23 @@
   "continueButton": "Weiter",
   "equipmentCodeValue": "Gerätecode: {code}",
   "qrCodeValue": "QR-Code: {code}",
-  "loginFailed": "Login failed. Check your credentials.",
-  "appTagline": "Professional maintenance and service\nmanagement for global teams.",
-  "continueWithGoogle": "Continue with Google",
-  "emailHintLogin": "name@company.com",
-  "percentOfTotal": "{percent} of total",
+  "loginFailed": "Anmeldung fehlgeschlagen. Überprüfen Sie Ihre Zugangsdaten.",
+  "appTagline": "Professionelles Wartungs- und Service-\nManagement für globale Teams.",
+  "continueWithGoogle": "Mit Google fortfahren",
+  "emailHintLogin": "name@unternehmen.com",
+  "percentOfTotal": "{percent} des Gesamten",
   "@percentOfTotal": {
     "placeholders": {
       "percent": {}
     }
   },
-  "noItemsFound": "No items found",
-  "noEquipmentYet": "No equipment registered yet",
-  "noEquipmentMessage": "Tap the + button to register your first piece of equipment.",
-  "searchingLocation": "Searching location...",
-  "locationUnavailable": "Location unavailable",
-  "locationFetchError": "Error fetching location",
-  "daysAgo": "{count} days",
+  "noItemsFound": "Keine Elemente gefunden",
+  "noEquipmentYet": "Noch keine Ausrüstung registriert",
+  "noEquipmentMessage": "Tippen Sie auf die + Schaltfläche, um Ihre erste Ausrüstung zu registrieren.",
+  "searchingLocation": "Standort wird gesucht...",
+  "locationUnavailable": "Standort nicht verfügbar",
+  "locationFetchError": "Fehler beim Abrufen des Standorts",
+  "daysAgo": "{count} Tage",
   "@daysAgo": {
     "placeholders": {
       "count": {
@@ -325,7 +325,7 @@
       }
     }
   },
-  "hoursAgo": "{count} h",
+  "hoursAgo": "{count} Std",
   "@hoursAgo": {
     "placeholders": {
       "count": {
@@ -333,7 +333,7 @@
       }
     }
   },
-  "minutesAgo": "{count} min",
+  "minutesAgo": "{count} Min",
   "@minutesAgo": {
     "placeholders": {
       "count": {
@@ -341,20 +341,21 @@
       }
     }
   },
-  "locationCaptured": "Location captured",
-  "locationNotCaptured": "No location set",
-  "noClientSelected": "None (no client)",
-  "basicInfoSection": "BASIC INFORMATION",
-  "clientSection": "CLIENT",
-  "locationSectionLabel": "LOCATION",
-  "capturingLocation": "Capturing location...",
-  "locationMethodGps": "Current GPS",
-  "locationMethodAddress": "Type address",
-  "addressSearchHint": "e.g. 1600 Amphitheatre Parkway, Mountain View",
-  "searchingAddress": "Searching address...",
-  "addressNotFound": "Address not found. Try being more specific.",
-  "selectAddress": "Select the address",
-  "addressSearchError": "Error searching address",
+  "locationCaptured": "Standort erfasst",
+  "locationNotCaptured": "Kein Standort festgelegt",
+  "noClientSelected": "Keiner (ohne Kunde)",
+  "basicInfoSection": "GRUNDINFORMATIONEN",
+  "clientSection": "KUNDE",
+  "locationSectionLabel": "STANDORT",
+  "capturingLocation": "Standort wird erfasst...",
+  "locationMethodGps": "Aktuelles GPS",
+  "locationMethodAddress": "Adresse eingeben",
+  "addressSearchHint": "z. B. Musterstraße 1, Berlin",
+  "searchingAddress": "Adresse wird gesucht...",
+  "addressNotFound": "Adresse nicht gefunden. Versuchen Sie es genauer.",
+  "selectAddress": "Adresse auswählen",
+  "addressSearchError": "Fehler bei der Adresssuche",
+  "assignToMe": "Mir zuweisen",
   "deleteConfirmation": "Element löschen?",
   "deleteMessage": "Möchten Sie dieses Element wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
   "delete": "Löschen",

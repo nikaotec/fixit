@@ -11,6 +11,9 @@ import '../services/geocoding_service.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:country_picker/country_picker.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
+import '../widgets/neumorphic_input.dart';
 
 /// Screen for creating a new client (individual or corporate)
 /// Follows the Fixit design system with premium mobile UI
@@ -626,15 +629,10 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
   }
 
   Widget _buildClientTypeSelector(AppLocalizations l10n, bool isDark) {
-    return Container(
+    return NeumorphicContainer(
       height: 48,
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.slate900 : AppColors.slate100,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      color: isDark ? AppColors.slate900 : AppColors.surfaceLight,
+      borderRadius: 12,
       padding: const EdgeInsets.all(4),
       child: Row(
         children: [
@@ -667,30 +665,22 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
   }) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.slate800 : Colors.white)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: isSelected && !isDark
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: AppTypography.button.copyWith(
-            color: isSelected
-                ? AppColors.primary
-                : (isDark ? AppColors.slate400 : AppColors.slate500),
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      child: NeumorphicContainer(
+        color: isSelected
+            ? (isDark ? AppColors.slate800 : Colors.white)
+            : Colors.transparent,
+        borderRadius: 8,
+        isDebossed: isSelected,
+        padding: EdgeInsets.zero,
+        child: Center(
+          child: Text(
+            label,
+            style: AppTypography.button.copyWith(
+              color: isSelected
+                  ? AppColors.primary
+                  : (isDark ? AppColors.slate400 : AppColors.slate500),
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
           ),
         ),
       ),
@@ -720,35 +710,15 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
     int maxLines = 1,
     void Function(String)? onChanged,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.bodyTextSmall.copyWith(
-            color: isDark ? AppColors.slate200 : AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          validator: validator,
-          onChanged: onChanged,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          keyboardType: keyboardType,
-          maxLines: maxLines,
-          style: AppTypography.bodyText.copyWith(
-            color: isDark ? Colors.white : AppColors.textPrimary,
-          ),
-          decoration: _inputDecoration(
-            hint: hint,
-            isDark: isDark,
-            suffixIcon: suffixIcon,
-            prefixIcon: prefixIcon,
-          ),
-        ),
-      ],
+    return NeumorphicInput(
+      controller: controller,
+      labelText: label,
+      hintText: hint,
+      validator: validator,
+      onChanged: onChanged,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      suffixIcon: suffixIcon,
     );
   }
 
@@ -761,22 +731,20 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
           child: SizedBox(
             height: 52,
             width: 52,
-            child: OutlinedButton(
-              onPressed: _isCapturingLocation ? null : _useCurrentLocation,
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.zero,
-                side: const BorderSide(color: AppColors.primary),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+            child: NeumorphicButton(
+              onPressed: _isCapturingLocation ? () {} : _useCurrentLocation,
+              isPrimary: true,
+              borderRadius: 8,
               child: _isCapturingLocation
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
-                  : const Icon(Icons.my_location),
+                  : const Icon(Icons.my_location, color: Colors.white),
             ),
           ),
         ),
@@ -862,15 +830,10 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
             child: SizedBox(
               width: double.infinity,
               height: 52,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _saveClient,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+              child: NeumorphicButton(
+                onPressed: _isLoading ? () {} : _saveClient,
+                isPrimary: true,
+                borderRadius: 12,
                 child: _isLoading
                     ? const SizedBox(
                         width: 22,
@@ -883,6 +846,7 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
                     : Text(
                         widget.client != null ? 'Atualizar' : l10n.saveClient,
                         style: const TextStyle(
+                          color: Colors.white,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -892,42 +856,6 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required bool isDark,
-    Widget? suffixIcon,
-    Widget? prefixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      filled: true,
-      fillColor: isDark ? AppColors.slate900 : Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(
-          color: isDark ? AppColors.borderDefaultDark : const Color(0xFFCFDBE7),
-        ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(
-          color: isDark ? AppColors.borderDefaultDark : const Color(0xFFCFDBE7),
-        ),
-      ),
-      focusedBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-        borderSide: BorderSide(color: AppColors.primary, width: 2),
-      ),
-      errorBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-        borderSide: BorderSide(color: AppColors.danger, width: 1),
-      ),
-      contentPadding: const EdgeInsets.all(16),
-      suffixIcon: suffixIcon,
-      prefixIcon: prefixIcon,
     );
   }
 

@@ -146,6 +146,14 @@
       "error": {}
     }
   },
+  "distanceExceededError": "You are {distance} meters away from the equipment. The maximum allowed is 50 meters.",
+  "@distanceExceededError": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
   "save": "Save",
   "equipmentInventory": "Equipment Inventory",
   "searchEquipmentPlaceholder": "Search by name or serial...",
@@ -164,6 +172,7 @@
   "serviceOrdersTitle": "Service Orders",
   "searchOrdersPlaceholder": "Search orders",
   "statusPending": "Pending",
+  "myOrders": "My Orders",
   "statusCancelled": "Cancelled",
   "locationNotSpecified": "Location not specified",
   "noSchedule": "No schedule",

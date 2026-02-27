@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../services/firestore_notification_service.dart';
 import '../theme/app_typography.dart';
 import '../theme/app_colors.dart';
+import '../widgets/neumorphic_container.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -99,20 +100,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
                 direction: DismissDirection.endToStart,
                 onDismissed: (_) => _deleteNotification(notificationId),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: isRead
-                        ? (isDark ? AppColors.surfaceDarkTheme : Colors.white)
-                        : (isDark
-                              ? AppColors.primary.withOpacity(0.1)
-                              : AppColors.primary.withOpacity(0.05)),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark
-                          ? AppColors.borderDefaultDark
-                          : AppColors.borderLight,
-                    ),
-                  ),
+                child: NeumorphicContainer(
+                  padding: EdgeInsets.zero,
+                  borderRadius: 16,
+                  color: isRead
+                      ? (isDark
+                            ? AppColors.surfaceDarkTheme
+                            : AppColors.surfaceLight)
+                      : (isDark
+                            ? AppColors.primary.withValues(alpha: 0.1)
+                            : AppColors.primary.withValues(alpha: 0.05)),
                   child: ListTile(
                     contentPadding: const EdgeInsets.all(16),
                     leading: CircleAvatar(

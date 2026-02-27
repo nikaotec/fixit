@@ -392,6 +392,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => 'Salva';
 
   @override
@@ -425,6 +430,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get statusPending => 'In attesa';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => 'Annullata';
@@ -658,7 +666,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get responsibleTechnician => 'Tecnico responsabile';
 
   @override
-  String get assignToMe => 'Assign to me';
+  String get assignToMe => 'Assegna a me';
 
   @override
   String get priorityLabel => 'Priorità';
@@ -807,45 +815,46 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get loginFailed => 'Login failed. Check your credentials.';
+  String get loginFailed =>
+      'Accesso non riuscito. Controlla le tue credenziali.';
 
   @override
   String get appTagline =>
-      'Professional maintenance and service\nmanagement for global teams.';
+      'Gestione professionale della manutenzione\ne dei servizi per team globali.';
 
   @override
-  String get continueWithGoogle => 'Continue with Google';
+  String get continueWithGoogle => 'Continua con Google';
 
   @override
-  String get emailHintLogin => 'name@company.com';
+  String get emailHintLogin => 'nome@azienda.com';
 
   @override
   String percentOfTotal(Object percent) {
-    return '$percent of total';
+    return '$percent del totale';
   }
 
   @override
-  String get noItemsFound => 'No items found';
+  String get noItemsFound => 'Nessun elemento trovato';
 
   @override
-  String get noEquipmentYet => 'No equipment registered yet';
+  String get noEquipmentYet => 'Nessuna attrezzatura registrata';
 
   @override
   String get noEquipmentMessage =>
-      'Tap the + button to register your first piece of equipment.';
+      'Tocca il pulsante + per registrare la tua prima attrezzatura.';
 
   @override
-  String get searchingLocation => 'Searching location...';
+  String get searchingLocation => 'Ricerca posizione...';
 
   @override
-  String get locationUnavailable => 'Location unavailable';
+  String get locationUnavailable => 'Posizione non disponibile';
 
   @override
-  String get locationFetchError => 'Error fetching location';
+  String get locationFetchError => 'Errore nel recupero della posizione';
 
   @override
   String daysAgo(int count) {
-    return '$count days';
+    return '$count giorni';
   }
 
   @override
@@ -859,58 +868,58 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get locationCaptured => 'Location captured';
+  String get locationCaptured => 'Posizione acquisita';
 
   @override
-  String get locationNotCaptured => 'No location set';
+  String get locationNotCaptured => 'Nessuna posizione impostata';
 
   @override
-  String get noClientSelected => 'None (no client)';
+  String get noClientSelected => 'Nessuno (senza cliente)';
 
   @override
-  String get basicInfoSection => 'BASIC INFORMATION';
+  String get basicInfoSection => 'INFORMAZIONI DI BASE';
 
   @override
-  String get clientSection => 'CLIENT';
+  String get clientSection => 'CLIENTE';
 
   @override
-  String get locationSectionLabel => 'LOCATION';
+  String get locationSectionLabel => 'POSIZIONE';
 
   @override
-  String get capturingLocation => 'Capturing location...';
+  String get capturingLocation => 'Acquisizione posizione...';
 
   @override
-  String get locationMethodGps => 'Current GPS';
+  String get locationMethodGps => 'GPS attuale';
 
   @override
-  String get locationMethodAddress => 'Type address';
+  String get locationMethodAddress => 'Digita l\'indirizzo';
 
   @override
-  String get addressSearchHint =>
-      'e.g. 1600 Amphitheatre Parkway, Mountain View';
+  String get addressSearchHint => 'es. Via Roma 1, Milano';
 
   @override
-  String get searchingAddress => 'Searching address...';
+  String get searchingAddress => 'Ricerca indirizzo...';
 
   @override
-  String get addressNotFound => 'Address not found. Try being more specific.';
+  String get addressNotFound =>
+      'Indirizzo non trovato. Prova ad essere più specifico.';
 
   @override
-  String get selectAddress => 'Select the address';
+  String get selectAddress => 'Seleziona l\'indirizzo';
 
   @override
-  String get addressSearchError => 'Error searching address';
+  String get addressSearchError => 'Errore nella ricerca dell\'indirizzo';
 
   @override
-  String get deleteConfirmation => 'Delete Item?';
+  String get deleteConfirmation => 'Eliminare l\'elemento?';
 
   @override
   String get deleteMessage =>
-      'Are you sure you want to delete this item? This action cannot be undone.';
+      'Sei sicuro di voler eliminare questo elemento? Questa azione non può essere annullata.';
 
   @override
-  String get delete => 'Delete';
+  String get delete => 'Elimina';
 
   @override
-  String get itemDeleted => 'Item deleted successfully';
+  String get itemDeleted => 'Elemento eliminato con successo';
 }

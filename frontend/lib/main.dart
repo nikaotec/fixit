@@ -7,26 +7,33 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'firebase_options.dart';
 import 'providers/user_provider.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'screens/dashboard_screen.dart';
 import 'services/local_notification_service.dart';
 import 'services/push_notification_service.dart';
+import 'screens/quotation_editor_screen.dart';
+import 'screens/quotation_preview_screen.dart';
+
+import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await FMTCObjectBoxBackend().initialise();
   try {
     await dotenv.load(fileName: '.env');
   } catch (_) {
     // Ignore missing .env in non-dev environments.
   }
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final firestore = FirebaseFirestore.instance;
   firestore.settings = const Settings(
     persistenceEnabled: true,
@@ -55,6 +62,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   GoRouter? _router;
   bool _pushInitialized = false;
+  static final FirebaseAnalytics _analytics = FirebaseAnalytics.instance;
 
   @override
   void didChangeDependencies() {
@@ -64,12 +72,26 @@ class _MyAppState extends State<MyApp> {
       _router = GoRouter(
         refreshListenable: userProvider,
         initialLocation: '/',
+        observers: [FirebaseAnalyticsObserver(analytics: _analytics)],
         routes: [
           GoRoute(
             path: '/',
             builder: (context, state) => const DashboardScreen(),
           ),
           GoRoute(path: '/login', builder: (context, state) => LoginScreen()),
+          GoRoute(
+            path: '/quotation-editor/:orderId',
+            builder: (context, state) => QuotationEditorScreen(
+              orderId: state.pathParameters['orderId']!,
+              initialDescription: state.uri.queryParameters['itemDescription'],
+            ),
+          ),
+          GoRoute(
+            path: '/quotation-preview/:quotationId',
+            builder: (context, state) => QuotationPreviewScreen(
+              quotationId: state.pathParameters['quotationId']!,
+            ),
+          ),
         ],
         redirect: (context, state) {
           final isLoggingIn = state.uri.toString() == '/login';

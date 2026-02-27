@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'dashboard_screen.dart';
@@ -11,15 +12,23 @@ import 'package:image_picker/image_picker.dart';
 
 import '../models/execution_models.dart';
 import '../models/local_photo.dart';
+import '../models/inventory_item.dart';
 import '../l10n/app_localizations.dart';
+import 'quotation_editor_screen.dart';
 
+import '../services/analytics_service.dart';
 import '../services/device_service.dart';
 import '../services/firestore_execution_service.dart';
 import '../services/firestore_helper.dart';
+import '../services/firestore_inventory_service.dart';
 import '../services/speech_service.dart';
 import '../services/voice_preferences.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
+import '../widgets/neumorphic_input.dart';
+import '../widgets/mandatory_photo_widget.dart';
 import 'execution_review_screen.dart';
 import 'execution_report_preview_screen.dart';
 
@@ -52,17 +61,49 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
   String _serviceLocale = 'pt_BR';
   String _servicePartial = '';
 
+  String? _listeningItem;
+  String _itemBaseText = '';
+
   bool _isStarting = false;
   String? _qrPayload;
   ExecutionStartResponse? _execution;
   bool _autoStarted = false;
   bool _isFinalized = false;
+  int _currentStep =
+      0; // 0 = Start, 1 = Info/Description, 2 = Checklist (Maintenance only), 3 = Pending Review
   StreamSubscription? _ordersSub;
 
   final Map<String, bool> _itemStatus = {};
   final Map<String, TextEditingController> _observations = {};
   final Map<String, List<LocalPhoto>> _pendingEvidence = {};
+  final Map<String, List<InventoryItem>> _selectedParts = {};
+  final Map<String, bool> _itemDefectStatus = {};
   bool _loadedLocale = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _speechService.onStatusCallback = (status) {
+      if (status == 'notListening' || status == 'done') {
+        if (mounted) {
+          setState(() {
+            _listeningService = false;
+            _listeningItem = null;
+          });
+        }
+      }
+    };
+
+    _speechService.onErrorCallback = (error) {
+      if (mounted) {
+        setState(() {
+          _listeningService = false;
+          _listeningItem = null;
+        });
+        _showSnack('Erro no reconhecimento de voz: $error');
+      }
+    };
+  }
 
   @override
   void dispose() {
@@ -89,6 +130,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     }
     _serviceBaseText = _serviceDescriptionController.text.trim();
     if (mounted) setState(() => _listeningService = true);
+    AnalyticsService.logVoiceDictationUsed(context: 'service_description');
     await _speechService.start(
       localeId: _serviceLocale,
       onResult: (words, isFinal) {
@@ -105,6 +147,41 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
             _listeningService = false;
             _servicePartial = '';
           });
+        }
+      },
+    );
+  }
+
+  Future<void> _toggleItemDictation(
+    String itemId,
+    TextEditingController controller,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final available = await _speechService.ensureInitialized();
+    if (!available) {
+      _showSnack(l10n?.voiceNotAvailable ?? 'Entrada de voz indisponível');
+      return;
+    }
+    if (_speechService.isListening && _listeningItem == itemId) {
+      await _speechService.stop();
+      if (mounted) setState(() => _listeningItem = null);
+      return;
+    } else if (_speechService.isListening) {
+      await _speechService.stop();
+    }
+    _itemBaseText = controller.text.trim();
+    if (mounted) setState(() => _listeningItem = itemId);
+    AnalyticsService.logVoiceDictationUsed(context: 'checklist_observation');
+    await _speechService.start(
+      localeId: _serviceLocale,
+      onResult: (words, isFinal) {
+        final prefix = _itemBaseText.isEmpty ? '' : '$_itemBaseText ';
+        controller.text = '$prefix$words';
+        controller.selection = TextSelection.fromPosition(
+          TextPosition(offset: controller.text.length),
+        );
+        if (isFinal && mounted) {
+          setState(() => _listeningItem = null);
         }
       },
     );
@@ -233,51 +310,153 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     final title = _executionTitle();
 
     return Scaffold(
+      backgroundColor: isDark
+          ? AppColors.backgroundDarkTheme
+          : AppColors.backgroundLight,
       appBar: AppBar(title: Text(title)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_execution == null) _buildStartCard(isDark),
-            const SizedBox(height: 16),
-            if (_execution != null) ...[
-              _buildExecutionHeader(isDark),
-              const SizedBox(height: 16),
-              if (_isFinalized)
-                _buildFinalizedActions(isDark)
-              else ...[
-                _buildChecklist(isDark),
-                const SizedBox(height: 20),
-                _buildReviewButton(),
-              ],
-            ],
-          ],
-        ),
+      body: Column(
+        children: [
+          if (_execution != null && !_isFinalized)
+            _buildStepperIndicators(isDark, isMaintenance),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_execution == null) _buildStartCard(isDark),
+                  const SizedBox(height: 16),
+                  if (_execution != null) ...[
+                    _buildExecutionHeader(isDark),
+                    const SizedBox(height: 16),
+                    if (_isFinalized)
+                      _buildFinalizedActions(isDark)
+                    else ...[
+                      if (_currentStep == 1) ...[
+                        _buildServiceDescription(isDark),
+                        const SizedBox(height: 20),
+                        NeumorphicButton(
+                          onPressed: () {
+                            setState(() {
+                              _currentStep = isMaintenance ? 2 : 3;
+                            });
+                          },
+                          isPrimary: true,
+                          isSolid: true,
+                          child: const Text('Avançar (Checklist)'),
+                        ),
+                      ],
+                      if (_currentStep == 2 && isMaintenance) ...[
+                        _buildChecklist(isDark),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () =>
+                                    setState(() => _currentStep = 1),
+                                child: const Text('Voltar'),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: NeumorphicButton(
+                                onPressed: () =>
+                                    setState(() => _currentStep = 3),
+                                isPrimary: true,
+                                isSolid: true,
+                                child: const Text('Avançar (Revisão)'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (_currentStep == 3) ...[
+                        NeumorphicContainer(
+                          padding: const EdgeInsets.all(16),
+                          color: isDark
+                              ? AppColors.surfaceDarkTheme
+                              : AppColors.surfaceLight,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Tudo pronto para revisar',
+                                style: AppTypography.headline3.copyWith(
+                                  color: isDark
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: () => setState(
+                                        () => _currentStep = isMaintenance
+                                            ? 2
+                                            : 1,
+                                      ),
+                                      child: const Text('Voltar'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: _buildReviewButton()),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepperIndicators(bool isDark, bool isMaintenance) {
+    int totalSteps = isMaintenance ? 3 : 2;
+    int displayedStep = _currentStep > 0 ? _currentStep : 1;
+    if (!isMaintenance && displayedStep == 3) displayedStep = 2;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(totalSteps, (index) {
+          int stepNum = index + 1;
+          bool isActive = stepNum <= displayedStep;
+          return Expanded(
+            child: Container(
+              height: 6,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                color: isActive
+                    ? AppColors.primary
+                    : (isDark ? AppColors.slate700 : AppColors.slate300),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          );
+        }),
       ),
     );
   }
 
   Widget _buildStartCard(bool isDark) {
     final isMaintenance = _isMaintenanceOrder();
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -287,7 +466,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.12),
+                  color: AppColors.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -317,12 +496,10 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
             ),
             const SizedBox(height: 12),
           ],
-          TextField(
+          NeumorphicInput(
             controller: _orderIdController,
-            decoration: const InputDecoration(
-              labelText: 'Order ID',
-              hintText: 'Ex: 123',
-            ),
+            labelText: 'Order ID',
+            hintText: 'Ex: 123',
           ),
           const SizedBox(height: 12),
           if (isMaintenance) ...[
@@ -348,16 +525,31 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
             ],
             const SizedBox(height: 12),
           ],
-          ElevatedButton.icon(
-            onPressed: _isStarting ? null : _startExecution,
-            icon: _isStarting
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.play_arrow),
-            label: Text(_isStarting ? 'Starting...' : 'Start'),
+          NeumorphicButton(
+            onPressed: _isStarting ? () {} : _startExecution,
+            isPrimary: true,
+            isSolid: true, // Flat contrast button for ease of use
+            borderRadius: 12,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _isStarting
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.play_arrow, color: Colors.white),
+                const SizedBox(width: 8),
+                Text(
+                  _isStarting ? 'Iniciando...' : 'Iniciar',
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -365,24 +557,10 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
   }
 
   Widget _buildExecutionHeader(bool isDark) {
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
       child: Row(
         children: [
           Container(
@@ -438,59 +616,65 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     );
   }
 
-  Widget _buildChecklist(bool isDark) {
-    final items = _execution!.checklistItems;
+  Widget _buildServiceDescription(bool isDark) {
     final isMaintenance = _execution!.orderType == 'MANUTENCAO';
     final l10n = AppLocalizations.of(context);
 
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            isMaintenance ? 'Maintenance Checklist' : 'Descrição do serviço',
+            isMaintenance ? 'Dados Gerais da OS' : 'Descrição do serviço',
             style: AppTypography.headline3.copyWith(
               color: isDark ? Colors.white : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 12),
-          if (isMaintenance) ...[
-            for (final item in items) _buildChecklistItem(item, isDark),
-          ] else ...[
-            if (_execution!.problemDescription != null &&
-                _execution!.problemDescription!.isNotEmpty) ...[
-              Text(
-                'Problema informado: ${_execution!.problemDescription}',
-                style: AppTypography.caption.copyWith(
-                  color: isDark ? AppColors.slate300 : AppColors.slate600,
+          if (_execution!.problemDescription != null &&
+              _execution!.problemDescription!.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.slate800 : AppColors.slate100,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.5),
                 ),
               ),
-              const SizedBox(height: 12),
-            ],
-            TextField(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Problema Relatado Cliente',
+                    style: AppTypography.captionSmall.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _execution!.problemDescription!,
+                    style: AppTypography.bodyText.copyWith(
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (!isMaintenance) ...[
+            NeumorphicInput(
               controller: _serviceDescriptionController,
               maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'Descreva o que foi feito',
-              ),
+              isSolid: true, // Functional solid input
+              labelText: 'Descreva o que foi feito',
+              hintText: 'Detalhe o serviço realizado...',
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -547,7 +731,38 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                 ),
               ),
             ],
+          ] else ...[
+            Text(
+              'Esta ordem possui um checklist obrigatório de ${_execution!.checklistItems.length} itens.',
+              style: AppTypography.bodyText.copyWith(
+                color: isDark ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChecklist(bool isDark) {
+    final items = _execution!.checklistItems;
+
+    return NeumorphicContainer(
+      padding: const EdgeInsets.all(16),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Checklist de Manutenção',
+            style: AppTypography.headline3.copyWith(
+              color: isDark ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final item in items) _buildChecklistItem(item, isDark),
         ],
       ),
     );
@@ -558,18 +773,13 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
       item.id,
       () => TextEditingController(),
     );
-    final uploading = false;
 
-    return Container(
+    return NeumorphicContainer(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.slate800 : AppColors.slate50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isDark ? AppColors.slate700 : AppColors.slate200,
-        ),
-      ),
+      isDebossed: true,
+      color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
+      borderRadius: 10,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -583,70 +793,340 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
           const SizedBox(height: 8),
           CheckboxListTile(
             value: _itemStatus[item.id] ?? false,
-            onChanged: (value) =>
-                setState(() => _itemStatus[item.id] = value ?? false),
-            contentPadding: EdgeInsets.zero,
+            onChanged: (value) {
+              if (value == true) {
+                HapticFeedback.heavyImpact();
+              }
+              setState(() => _itemStatus[item.id] = value ?? false);
+            },
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(
               'Marcar como feito',
-              style: AppTypography.caption.copyWith(
-                color: isDark ? AppColors.slate300 : AppColors.slate600,
+              style: AppTypography.bodyText.copyWith(
+                color: isDark ? AppColors.slate300 : AppColors.slate700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             activeColor: AppColors.success,
+            checkColor: Colors.white,
           ),
-          TextField(
+          CheckboxListTile(
+            value: _itemDefectStatus[item.id] ?? false,
+            onChanged: (value) {
+              if (value == true) {
+                HapticFeedback.heavyImpact();
+              }
+              setState(() => _itemDefectStatus[item.id] = value ?? false);
+            },
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 0,
+              horizontal: 16,
+            ),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(
+              'Apresenta defeito / Precisa de peça',
+              style: AppTypography.bodyText.copyWith(
+                color: isDark ? AppColors.slate300 : AppColors.slate700,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            activeColor: AppColors.danger,
+            checkColor: Colors.white,
+          ),
+          if (_itemDefectStatus[item.id] == true)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: NeumorphicButton(
+                onPressed: () {
+                  if (widget.orderId != null) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => QuotationEditorScreen(
+                          orderId: widget.orderId!,
+                          initialDescription:
+                              'Orçamento para ${item.descricao}',
+                        ),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'ID da OS não disponível para gerar orçamento.',
+                        ),
+                      ),
+                    );
+                  }
+                },
+                isPrimary: false,
+                color: AppColors.warning, // Amber
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.request_quote_rounded,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Gerar Orçamento',
+                      style: AppTypography.button.copyWith(color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          NeumorphicInput(
             controller: observationController,
             maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Observação (opcional)',
+            isSolid: true,
+            labelText: 'Observação (opcional)',
+            hintText: 'Detalhes ou justificativas...',
+            suffixIcon: IconButton(
+              icon: Icon(
+                _listeningItem == item.id ? Icons.mic : Icons.mic_none,
+                color: _listeningItem == item.id
+                    ? Colors.red
+                    : AppColors.primary,
+              ),
+              iconSize: 32,
+              onPressed: () =>
+                  _toggleItemDictation(item.id, observationController),
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _queueEvidence(item),
-                  icon: uploading
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.camera_alt),
-                  label: Text(
-                    item.obrigatorioFoto
-                        ? 'Evidência * (${_pendingEvidence[item.id]?.length ?? 0})'
-                        : 'Evidência (${_pendingEvidence[item.id]?.length ?? 0})',
-                  ),
-                ),
-              ),
-            ],
+          _buildSelectedPartsList(item.id, isDark),
+          OutlinedButton.icon(
+            onPressed: () => _showPartSelectionModal(item.id),
+            icon: const Icon(Icons.build),
+            label: const Text('Adicionar Peça / Material'),
+          ),
+          const SizedBox(height: 8),
+          MandatoryPhotoWidget(
+            isMandatory: item.obrigatorioFoto,
+            currentPhotos: _pendingEvidence[item.id] ?? [],
+            onAddPhoto: () => _queueEvidence(item),
+            onRemovePhoto: (index) => _removeEvidence(item.id, index),
           ),
         ],
       ),
     );
   }
 
+  Widget _buildSelectedPartsList(String itemId, bool isDark) {
+    final parts = _selectedParts[itemId] ?? [];
+    if (parts.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Peças selecionadas:',
+          style: AppTypography.captionSmall.copyWith(
+            color: isDark ? AppColors.slate300 : AppColors.slate600,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 4),
+        ...parts.asMap().entries.map((entry) {
+          final idx = entry.key;
+          final part = entry.value;
+          return Container(
+            margin: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.slate800 : AppColors.slate200,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.3),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    part.name,
+                    style: AppTypography.caption.copyWith(
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, size: 16),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () {
+                    setState(() {
+                      _selectedParts[itemId]?.removeAt(idx);
+                    });
+                  },
+                ),
+              ],
+            ),
+          );
+        }),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  Future<void> _showPartSelectionModal(String itemId) async {
+    final queryController = TextEditingController();
+    List<InventoryItem> searchResults = [];
+    bool isSearching = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            void performSearch() async {
+              setModalState(() => isSearching = true);
+              final results = await FirestoreInventoryService.searchInventory(
+                queryController.text,
+              );
+              setModalState(() {
+                searchResults = results;
+                isSearching = false;
+              });
+            }
+
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.8,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.surfaceDarkTheme
+                    : AppColors.surfaceLight,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Text(
+                    'Adicionar Peça',
+                    style: AppTypography.headline3.copyWith(
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  NeumorphicInput(
+                    controller: queryController,
+                    labelText: 'Buscar peça',
+                    hintText: 'Digite o nome ou código',
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.search),
+                      onPressed: performSearch,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (isSearching)
+                    const Center(child: CircularProgressIndicator())
+                  else
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: searchResults.length,
+                        itemBuilder: (context, index) {
+                          final item = searchResults[index];
+                          return ListTile(
+                            title: Text(
+                              item.name,
+                              style: TextStyle(
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Estoque: ${item.stockQuantity} | Preço: R\$ ${item.price?.toStringAsFixed(2) ?? "0.00"}',
+                              style: TextStyle(
+                                color: isDark
+                                    ? AppColors.slate400
+                                    : Colors.grey[700],
+                              ),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(
+                                Icons.add_circle,
+                                color: AppColors.primary,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _selectedParts
+                                      .putIfAbsent(itemId, () => [])
+                                      .add(item);
+                                });
+                                Navigator.pop(context);
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _removeEvidence(String itemId, int index) {
+    setState(() {
+      _pendingEvidence[itemId]?.removeAt(index);
+    });
+  }
+
+  bool _canReview() {
+    if (_execution == null) return false;
+    if (_execution!.orderType != 'MANUTENCAO') return true;
+    final items = _execution!.checklistItems;
+    for (final item in items) {
+      if (_itemStatus[item.id] != true) return false;
+      if (item.obrigatorioFoto) {
+        final count = _pendingEvidence[item.id]?.length ?? 0;
+        if (count == 0) return false;
+      }
+    }
+    return true;
+  }
+
   Widget _buildReviewButton() {
-    return ElevatedButton.icon(
-      onPressed: _execution == null ? null : _openReview,
-      icon: const Icon(Icons.check_circle_outline),
-      label: const Text('Revisar e finalizar'),
+    final bool canReview = _canReview();
+    return NeumorphicButton(
+      onPressed: canReview
+          ? _openReview
+          : () {
+              _showSnack(
+                'Marque todos os itens e adicione evidencias obrigatórias para prosseguir.',
+              );
+            },
+      isPrimary: true,
+      isSolid: true,
+      isDisabled: !canReview,
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.check_circle_outline, color: Colors.white),
+          SizedBox(width: 8),
+          Text('Revisar e concluir', style: TextStyle(color: Colors.white)),
+        ],
+      ),
     );
   }
 
   Widget _buildFinalizedActions(bool isDark) {
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -749,13 +1229,19 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
 
       setState(() {
         _execution = response;
+        _currentStep = 1; // Auto-advance to step 1
         _serviceDescriptionController.text = '';
         for (final item in response.checklistItems) {
           _itemStatus.putIfAbsent(item.id, () => false);
         }
       });
     } catch (e) {
-      _showSnack(e.toString());
+      debugPrint('Start execution error: $e');
+      final msg = e
+          .toString()
+          .replaceAll('Exception: ', '')
+          .replaceAll('Instance of ', '');
+      _showSnack(msg);
     } finally {
       setState(() => _isStarting = false);
     }
@@ -765,14 +1251,27 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     final picker = ImagePicker();
     final photo = await picker.pickImage(
       source: ImageSource.camera,
-      imageQuality: 85,
+      imageQuality: 100,
     );
     if (photo == null) return;
     final bytes = await photo.readAsBytes();
+
+    // Client-side compression
+    final compressedBytes = await FlutterImageCompress.compressWithList(
+      bytes,
+      minWidth: 1280,
+      minHeight: 1280,
+      quality: 75,
+    );
+
     setState(() {
       final list = _pendingEvidence.putIfAbsent(item.id, () => []);
       list.add(
-        LocalPhoto(bytes: bytes, name: photo.name, mimeType: 'image/jpeg'),
+        LocalPhoto(
+          bytes: compressedBytes,
+          name: photo.name,
+          mimeType: 'image/jpeg',
+        ),
       );
     });
   }
@@ -790,6 +1289,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
           itemStatus: _itemStatus,
           observations: _observations,
           pendingEvidence: _pendingEvidence,
+          selectedParts: _selectedParts,
           orderType: _execution!.orderType,
           serviceDescriptionController: _serviceDescriptionController,
         ),

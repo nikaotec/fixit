@@ -6,6 +6,7 @@ import '../theme/app_typography.dart';
 import '../services/firestore_checklist_service.dart';
 import 'create_checklist_template_screen.dart';
 import 'checklist_template_details_screen.dart';
+import '../widgets/neumorphic_container.dart';
 
 class ChecklistTemplatesScreen extends StatefulWidget {
   const ChecklistTemplatesScreen({super.key});
@@ -183,22 +184,10 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
             });
           },
           borderRadius: BorderRadius.circular(16),
-          child: Container(
+          child: NeumorphicContainer(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: border),
-              boxShadow: isDark
-                  ? []
-                  : [
-                      BoxShadow(
-                        color: AppColors.shadow.withOpacity(0.08),
-                        blurRadius: 12,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-            ),
+            color: surface,
+            borderRadius: 16,
             child: Row(
               children: [
                 Container(

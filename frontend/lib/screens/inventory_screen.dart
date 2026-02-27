@@ -4,11 +4,13 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../services/firestore_equipment_service.dart';
 import 'add_edit_equipment_screen.dart';
+import 'equipment_details_screen.dart';
 import 'maintenance_execution_entry_screen.dart';
 import '../widgets/equipment_qr_dialog.dart';
+import '../widgets/neumorphic_container.dart';
 
 class InventoryScreen extends StatefulWidget {
-  const InventoryScreen({Key? key}) : super(key: key);
+  const InventoryScreen({super.key});
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -334,41 +336,36 @@ class _InventoryScreenState extends State<InventoryScreen> {
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E2A37) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(left: 16, right: 8),
-              child: Icon(Icons.search, color: Color(0xFF92ADC9)),
-            ),
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                style: TextStyle(
-                  color: isDark ? Colors.white : AppColors.textPrimary,
-                ),
-                decoration: InputDecoration(
-                  hintText: l10n.searchEquipmentPlaceholder,
-                  hintStyle: const TextStyle(color: Color(0xFF92ADC9)),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                  isDense: true,
+      child: NeumorphicContainer(
+        padding: EdgeInsets.zero,
+        color: isDark ? const Color(0xFF1E2A37) : Colors.white,
+        borderRadius: 12,
+        isDebossed: true,
+        child: SizedBox(
+          height: 48,
+          child: Row(
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(left: 16, right: 8),
+                child: Icon(Icons.search, color: Color(0xFF92ADC9)),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  style: TextStyle(
+                    color: isDark ? Colors.white : AppColors.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchEquipmentPlaceholder,
+                    hintStyle: const TextStyle(color: Color(0xFF92ADC9)),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                    isDense: true,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -395,16 +392,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildFilterChip(String label, bool isDark) {
-    return Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E2A37) : Colors.white,
-        borderRadius: BorderRadius.circular(999), // Pill shape
-        border: Border.all(
-          color: (isDark ? Colors.white : Colors.black).withOpacity(0.1),
-        ),
-      ),
+    return NeumorphicContainer(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      color: isDark ? const Color(0xFF1E2A37) : Colors.white,
+      borderRadius: 18,
       child: Row(
         children: [
           Text(
@@ -440,163 +431,151 @@ class _InventoryScreenState extends State<InventoryScreen> {
         final result = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => AddEditEquipmentScreen(equipment: item),
+            builder: (context) => EquipmentDetailsScreen(equipmentMap: item),
           ),
         );
         if (result == true) {
-          // If changes were saved, reload the list
-          _loadEquipment(); // Since we are in the State class, we can call this directly?
-          // Wait, _loadEquipment is in _InventoryScreenState, and we are in _buildEquipmentCard which is in _InventoryScreenState. Yes.
-          // Wait, _loadEquipment is defined in the state class. build method is in state class. _buildEquipmentCard is in state class. Correct.
-          // Re-checking scope. Yes, it is fine.
+          _loadEquipment();
         }
       },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: NeumorphicContainer(
+          padding: const EdgeInsets.all(12),
           color: isDark ? const Color(0xFF192633) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: (isDark ? Colors.white : Colors.black).withOpacity(0.05),
-          ),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: AppColors.shadow.withOpacity(0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
+          borderRadius: 12,
+          child: Row(
+            children: [
+              // Image / Placeholder
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF2C3B4E) : AppColors.slate100,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: (isDark ? Colors.white : Colors.black).withOpacity(
+                      0.1,
+                    ),
                   ),
-                ],
-        ),
-        child: Row(
-          children: [
-            // Image / Placeholder
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF2C3B4E) : AppColors.slate100,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: (isDark ? Colors.white : Colors.black).withOpacity(
-                    0.1,
-                  ),
+                  image: item['imageUrl'] != null
+                      ? DecorationImage(
+                          image: NetworkImage(item['imageUrl']),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
                 ),
-                image: item['imageUrl'] != null
-                    ? DecorationImage(
-                        image: NetworkImage(item['imageUrl']),
-                        fit: BoxFit.cover,
+                child: item['imageUrl'] == null
+                    ? const Icon(
+                        Icons.inventory_2,
+                        color: Color(0xFF92ADC9),
+                        size: 32,
                       )
                     : null,
               ),
-              child: item['imageUrl'] == null
-                  ? const Icon(
-                      Icons.inventory_2,
-                      color: Color(0xFF92ADC9),
-                      size: 32,
-                    )
-                  : null,
-            ),
-            const SizedBox(width: 16),
-            // Content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Status Badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: statusColor.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: statusColor.withOpacity(0.2),
+              const SizedBox(width: 16),
+              // Content
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Status Badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
                           ),
-                        ),
-                        child: Text(
-                          status.toUpperCase(),
-                          style: TextStyle(
-                            color: statusColor,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
+                          decoration: BoxDecoration(
+                            color: statusColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: statusColor.withOpacity(0.2),
+                            ),
                           ),
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right, color: Color(0xFF92ADC9)),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item['nome'] ?? 'Unnamed',
-                            style: AppTypography.bodyText.copyWith(
+                          child: Text(
+                            status.toUpperCase(),
+                            style: TextStyle(
+                              color: statusColor,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? Colors.white
-                                  : AppColors.textPrimary,
-                              fontSize: 16,
+                              letterSpacing: 0.5,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
-                          Text(
-                            '${item['codigo'] ?? 'No Serial'} • ${item['cliente']?['nome'] ?? 'Unknown Client'}',
-                            style: const TextStyle(
-                              color: Color(0xFF92ADC9),
-                              fontSize: 12,
+                        ),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: Color(0xFF92ADC9),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item['nome'] ?? 'Unnamed',
+                              style: AppTypography.bodyText.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                                fontSize: 16,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            Text(
+                              '${item['codigo'] ?? 'No Serial'} • ${item['cliente']?['nome'] ?? 'Unknown Client'}',
+                              style: const TextStyle(
+                                color: Color(0xFF92ADC9),
+                                fontSize: 12,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                        IconButton(
+                          onPressed: () =>
+                              EquipmentQrDialog.show(context, item),
+                          icon: const Icon(
+                            Icons.qr_code,
+                            color: AppColors.primary,
+                            size: 22,
                           ),
-                        ],
-                      ),
-                      IconButton(
-                        onPressed: () => EquipmentQrDialog.show(context, item),
-                        icon: const Icon(
-                          Icons.qr_code,
-                          color: AppColors.primary,
-                          size: 22,
+                          tooltip: l10n.generateQr,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
                         ),
-                        tooltip: l10n.generateQr,
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        onPressed: () => _confirmDelete(context, item['id']),
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: AppColors.danger,
-                          size: 22,
+                        const SizedBox(width: 8),
+                        IconButton(
+                          onPressed: () => _confirmDelete(context, item['id']),
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: AppColors.danger,
+                            size: 22,
+                          ),
+                          tooltip: l10n.delete,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
                         ),
-                        tooltip: l10n.delete,
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

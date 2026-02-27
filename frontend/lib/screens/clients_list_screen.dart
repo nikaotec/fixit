@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../widgets/neumorphic_container.dart';
 import 'create_client_screen.dart';
 import '../services/firestore_client_service.dart';
 
@@ -107,7 +108,6 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final border = isDark ? AppColors.borderDefaultDark : AppColors.borderLight;
     final clients = _clients
         .where((c) {
           final type = (c['tipo'] ?? '').toString().toLowerCase();
@@ -180,14 +180,11 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
+            child: NeumorphicContainer(
               height: 40,
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.slate800 : AppColors.slate100,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: border),
-              ),
               padding: const EdgeInsets.all(4),
+              color: isDark ? AppColors.slate900 : AppColors.surfaceLight,
+              borderRadius: 12,
               child: Row(
                 children: [
                   _filterTab('All', 'all', isDark),
@@ -269,21 +266,22 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _selectedFilter = value),
-        child: Container(
-          decoration: BoxDecoration(
-            color: isActive
-                ? (isDark ? AppColors.slate900 : Colors.white)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: AppTypography.captionSmall.copyWith(
-              color: isActive
-                  ? AppColors.primary
-                  : (isDark ? AppColors.slate300 : AppColors.slate600),
-              fontWeight: FontWeight.w600,
+        child: NeumorphicContainer(
+          color: isActive
+              ? (isDark ? AppColors.slate800 : Colors.white)
+              : Colors.transparent,
+          borderRadius: 8,
+          isDebossed: isActive,
+          padding: EdgeInsets.zero,
+          child: Center(
+            child: Text(
+              label,
+              style: AppTypography.captionSmall.copyWith(
+                color: isActive
+                    ? AppColors.primary
+                    : (isDark ? AppColors.slate300 : AppColors.slate600),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -305,24 +303,10 @@ class _ClientCard extends StatelessWidget {
     final email = (client['email'] ?? '').toString();
     final type = (client['tipo'] ?? '').toString().toLowerCase();
     final typeLabel = type == 'corporate' ? 'Corporate' : 'Individual';
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 16,
       child: Row(
         children: [
           CircleAvatar(
@@ -380,12 +364,11 @@ class _TypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.slate800 : AppColors.slate100,
-        borderRadius: BorderRadius.circular(20),
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 20,
+      isDebossed: true,
       child: Text(
         label,
         style: AppTypography.captionSmall.copyWith(

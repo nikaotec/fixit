@@ -10,9 +10,13 @@ import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
 import '../models/order.dart';
 import '../services/firestore_order_service.dart';
+import '../services/firestore_technician_service.dart';
 import '../providers/user_provider.dart';
+import '../models/technician.dart';
 import 'maintenance_execution_entry_screen.dart';
 import 'execution_flow_screen.dart';
 
@@ -98,13 +102,21 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             const SizedBox(height: 16),
             _buildTechnicianCard(isDark, currentUserId, l10n),
             const SizedBox(height: 20),
-            ElevatedButton.icon(
+            NeumorphicButton(
               onPressed: _showStartMaintenanceOptions,
-              icon: const Icon(Icons.play_arrow),
-              label: Text(l10n.startMaintenance),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.success,
-                foregroundColor: Colors.white,
+              color: AppColors.success,
+              isPrimary: true,
+              borderRadius: 12,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.play_arrow, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.startMaintenance,
+                    style: AppTypography.button.copyWith(color: Colors.white),
+                  ),
+                ],
               ),
             ),
           ],
@@ -120,24 +132,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   ) {
     final roleLabel = _roleLabelForOrder(_order, currentUserId, l10n);
     final typeLabel = _orderTypeLabel(l10n);
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -232,24 +230,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   Widget _buildMapCard(bool isDark, AppLocalizations l10n) {
     final LatLng? coords = _coords;
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -277,8 +261,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     options: MapOptions(initialCenter: coords, initialZoom: 15),
                     children: [
                       TileLayer(
-                        urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        urlTemplate: isDark
+                            ? 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'
+                            : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         userAgentPackageName: 'com.example.fixit',
                       ),
                       MarkerLayer(
@@ -312,24 +297,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   Widget _buildChecklistCard(bool isDark, AppLocalizations l10n) {
     final isMaintenance = _order.orderType == 'MANUTENCAO';
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -383,24 +354,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     AppLocalizations l10n,
   ) {
     final roleLabel = _roleLabelForOrder(_order, currentUserId, l10n);
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 16,
       child: Row(
         children: [
           const CircleAvatar(
@@ -444,10 +401,168 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ],
             ),
           ),
-          OutlinedButton(onPressed: null, child: Text(l10n.reassign)),
+          OutlinedButton(
+            onPressed: _showReassignModal,
+            child: Text(l10n.reassign),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _showReassignModal() async {
+    final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      final technicians = await FirestoreTechnicianService.getAll();
+      if (!mounted) return;
+      Navigator.pop(context); // Close loading dialog
+
+      // Optional: hide the currently assigned technician
+      final availableTechs = technicians
+          .where((t) => t.id != _order.responsavel?.id)
+          .toList();
+
+      showModalBottomSheet(
+        context: context,
+        backgroundColor: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (context) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.reassign,
+                  style: AppTypography.subtitle1.copyWith(
+                    color: isDark ? Colors.white : AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (availableTechs.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Text(
+                      'Nenhum outro técnico disponível.',
+                      style: TextStyle(
+                        color: isDark
+                            ? AppColors.slate300
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: availableTechs.length,
+                      separatorBuilder: (_, __) => Divider(
+                        color: isDark ? AppColors.slate700 : AppColors.slate200,
+                      ),
+                      itemBuilder: (context, index) {
+                        final tech = availableTechs[index];
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: isDark
+                                ? AppColors.slate700
+                                : AppColors.slate100,
+                            backgroundImage: tech.avatarUrl != null
+                                ? NetworkImage(tech.avatarUrl!)
+                                : null,
+                            child: tech.avatarUrl == null
+                                ? Text(
+                                    tech.name.isNotEmpty
+                                        ? tech.name[0].toUpperCase()
+                                        : '?',
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? Colors.white
+                                          : AppColors.textPrimary,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          title: Text(
+                            tech.name,
+                            style: AppTypography.bodyText.copyWith(
+                              color: isDark
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                            ),
+                          ),
+                          subtitle: tech.role.isNotEmpty
+                              ? Text(
+                                  tech.role,
+                                  style: AppTypography.captionSmall.copyWith(
+                                    color: isDark
+                                        ? AppColors.slate400
+                                        : AppColors.slate500,
+                                  ),
+                                )
+                              : null,
+                          onTap: () async {
+                            Navigator.pop(context); // close modal
+                            _reassignOrder(tech);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.pop(context); // Close loading dialog
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Erro ao carregar técnicos: $e')));
+    }
+  }
+
+  Future<void> _reassignOrder(Technician tech) async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const Center(child: CircularProgressIndicator()),
+      );
+      await FirestoreOrderService.assignTechnician(
+        orderId: _order.id,
+        technicianId: tech.id,
+        technicianName: tech.name,
+      );
+      if (!mounted) return;
+      Navigator.pop(context); // Close loading
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('OS reatribuída com sucesso!'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.pop(context); // close loading
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erro ao reatribuir: $e'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
   }
 
   Widget _chip(String label, bool isDark) {
@@ -470,33 +585,63 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   Widget _badge(String status, bool isDark) {
     Color bg;
     Color text;
+    Color? border;
+    IconData icon;
     final normalized = status.toLowerCase();
-    if (normalized.contains('atras')) {
-      bg = AppColors.statusFailedBg;
-      text = AppColors.statusFailedText;
+    if (normalized.contains('atras') || normalized.contains('cancel')) {
+      bg = isDark ? AppColors.statusFailedBgDark : AppColors.statusFailedBg;
+      text = isDark
+          ? AppColors.statusFailedTextDark
+          : AppColors.statusFailedText;
+      border = isDark ? AppColors.statusFailedBorderDark : null;
+      icon = Icons.warning_amber_rounded;
     } else if (normalized.contains('andamento')) {
-      bg = AppColors.statusInProgressBg;
-      text = AppColors.statusInProgressText;
+      bg = isDark
+          ? AppColors.statusInProgressBgDark
+          : AppColors.statusInProgressBg;
+      text = isDark
+          ? AppColors.statusInProgressTextDark
+          : AppColors.statusInProgressText;
+      border = isDark ? AppColors.statusInProgressBorderDark : null;
+      icon = Icons.settings;
     } else if (normalized.contains('conclu') ||
         normalized.contains('finaliz')) {
-      bg = AppColors.statusCompletedBg;
-      text = AppColors.statusCompletedText;
+      bg = isDark
+          ? AppColors.statusCompletedBgDark
+          : AppColors.statusCompletedBg;
+      text = isDark
+          ? AppColors.statusCompletedTextDark
+          : AppColors.statusCompletedText;
+      border = isDark ? AppColors.statusCompletedBorderDark : null;
+      icon = Icons.check_circle_outline;
     } else {
-      bg = AppColors.statusPendingBg;
-      text = AppColors.statusPendingText;
+      bg = isDark ? AppColors.statusPendingBgDark : AppColors.statusPendingBg;
+      text = isDark
+          ? AppColors.statusPendingTextDark
+          : AppColors.statusPendingText;
+      border = AppColors.statusPendingBorder;
+      icon = Icons.schedule;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
+        border: border != null ? Border.all(color: border, width: 1.5) : null,
       ),
-      child: Text(
-        status,
-        style: AppTypography.captionSmall.copyWith(
-          color: text,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: text),
+          const SizedBox(width: 4),
+          Text(
+            status,
+            style: AppTypography.captionSmall.copyWith(
+              color: text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -513,7 +658,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       if (client.numero != null) client.numero,
       if (client.bairro != null) client.bairro,
       if (client.cidade != null) client.cidade,
-    ].where((e) => e != null && e!.isNotEmpty).map((e) => e!).toList();
+    ].where((e) => e != null && e.isNotEmpty).map((e) => e!).toList();
     if (parts.isEmpty) return locationNotSpecified;
     return parts.join(' • ');
   }
@@ -771,7 +916,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       if (client.bairro != null) client.bairro,
       if (client.cidade != null) client.cidade,
       if (client.estado != null) client.estado,
-    ].where((e) => e != null && e!.isNotEmpty).map((e) => e!).toList();
+    ].where((e) => e != null && e.isNotEmpty).map((e) => e!).toList();
     if (parts.isEmpty) return null;
     return parts.join(', ');
   }

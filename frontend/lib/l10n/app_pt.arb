@@ -146,6 +146,14 @@
       "error": {}
     }
   },
+  "distanceExceededError": "Você está a {distance} metros do equipamento. O máximo permitido é 50 metros.",
+  "@distanceExceededError": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
   "save": "Salvar",
   "equipmentInventory": "Inventário de Equipamentos",
   "searchEquipmentPlaceholder": "Buscar por nome ou serial...",
@@ -164,6 +172,7 @@
   "serviceOrdersTitle": "Ordens de Serviço",
   "searchOrdersPlaceholder": "Buscar ordens",
   "statusPending": "Pendente",
+  "myOrders": "Minhas OS",
   "statusCancelled": "Cancelada",
   "locationNotSpecified": "Local não informado",
   "noSchedule": "Sem agendamento",
@@ -330,6 +339,7 @@
   "addressNotFound": "Endereço não encontrado. Tente ser mais específico.",
   "selectAddress": "Selecione o endereço",
   "addressSearchError": "Erro ao buscar endereço",
+  "assignToMe": "Atribuir a mim",
   "deleteConfirmation": "Excluir Item?",
   "deleteMessage": "Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.",
   "delete": "Excluir",

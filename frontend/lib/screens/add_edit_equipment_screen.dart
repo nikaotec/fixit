@@ -11,6 +11,9 @@ import '../services/firestore_client_service.dart';
 import '../services/firestore_equipment_service.dart';
 import '../services/geocoding_service.dart';
 import '../widgets/equipment_qr_dialog.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_input.dart';
+import '../widgets/neumorphic_button.dart';
 
 enum _LocationMethod { none, gps, address }
 
@@ -688,15 +691,10 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
   // ──────────────────────────────────────────────────
 
   Widget _buildGpsPanel(AppLocalizations l10n, bool isDark) {
-    return Container(
+    return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+      borderRadius: 12,
       child: Row(
         children: [
           Container(
@@ -781,16 +779,10 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Address input
-        Container(
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isDark
-                  ? AppColors.borderDefaultDark
-                  : AppColors.borderLight,
-            ),
-          ),
+        NeumorphicContainer(
+          color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+          borderRadius: 12,
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               // Search bar with icon
@@ -1064,18 +1056,11 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
           ),
         ),
         const SizedBox(height: 8),
-        TextFormField(
+        NeumorphicInput(
           controller: controller,
+          hintText: hint,
           validator: validator,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          style: AppTypography.bodyText.copyWith(
-            color: isDark ? Colors.white : AppColors.textPrimary,
-          ),
-          decoration: _inputDecoration(
-            hint: hint,
-            isDark: isDark,
-            suffixIcon: suffixIcon,
-          ),
+          suffixIcon: suffixIcon,
         ),
       ],
     );
@@ -1093,17 +1078,11 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
           ),
         ),
         const SizedBox(height: 8),
-        Container(
+        NeumorphicContainer(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.slate900 : Colors.white,
-            border: Border.all(
-              color: isDark
-                  ? AppColors.borderDefaultDark
-                  : const Color(0xFFCFDBE7),
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
+          color: isDark ? AppColors.slate900 : Colors.white,
+          borderRadius: 8,
+          isDebossed: true,
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: _selectedClient,
@@ -1289,16 +1268,10 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
         child: SizedBox(
           width: double.infinity,
           height: 52,
-          child: ElevatedButton(
-            onPressed: _isSaving ? null : _saveEquipment,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 0,
-            ),
+          child: NeumorphicButton(
+            onPressed: _isSaving ? () {} : _saveEquipment,
+            isPrimary: true,
+            borderRadius: 12,
             child: _isSaving
                 ? const SizedBox(
                     width: 22,
@@ -1356,44 +1329,5 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
         }
       }
     }
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required bool isDark,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: AppTypography.bodyText.copyWith(color: AppColors.slate400),
-      filled: true,
-      fillColor: isDark ? AppColors.slate900 : Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(
-          color: isDark ? AppColors.borderDefaultDark : const Color(0xFFCFDBE7),
-        ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(
-          color: isDark ? AppColors.borderDefaultDark : const Color(0xFFCFDBE7),
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.primary, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.danger, width: 2),
-      ),
-      contentPadding: const EdgeInsets.all(16),
-      suffixIcon: suffixIcon,
-    );
   }
 }

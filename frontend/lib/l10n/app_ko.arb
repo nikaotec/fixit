@@ -301,23 +301,23 @@
   "continueButton": "계속",
   "equipmentCodeValue": "장비 코드: {code}",
   "qrCodeValue": "QR 코드: {code}",
-  "loginFailed": "Login failed. Check your credentials.",
-  "appTagline": "Professional maintenance and service\nmanagement for global teams.",
-  "continueWithGoogle": "Continue with Google",
+  "loginFailed": "로그인 실패. 자격 증명을 확인하세요.",
+  "appTagline": "글로벌 팀을 위한\n전문 유지 보수 및 서비스 관리.",
+  "continueWithGoogle": "Google로 계속하기",
   "emailHintLogin": "name@company.com",
-  "percentOfTotal": "{percent} of total",
+  "percentOfTotal": "전체의 {percent}",
   "@percentOfTotal": {
     "placeholders": {
       "percent": {}
     }
   },
-  "noItemsFound": "No items found",
-  "noEquipmentYet": "No equipment registered yet",
-  "noEquipmentMessage": "Tap the + button to register your first piece of equipment.",
-  "searchingLocation": "Searching location...",
-  "locationUnavailable": "Location unavailable",
-  "locationFetchError": "Error fetching location",
-  "daysAgo": "{count} days",
+  "noItemsFound": "항목을 찾을 수 없음",
+  "noEquipmentYet": "등록된 장비 없음",
+  "noEquipmentMessage": "+ 버튼을 눌러 첫 장비를 등록하세요.",
+  "searchingLocation": "위치 검색 중...",
+  "locationUnavailable": "위치를 사용할 수 없음",
+  "locationFetchError": "위치를 가져오는 중 오류",
+  "daysAgo": "{count}일",
   "@daysAgo": {
     "placeholders": {
       "count": {
@@ -325,7 +325,7 @@
       }
     }
   },
-  "hoursAgo": "{count} h",
+  "hoursAgo": "{count}시간",
   "@hoursAgo": {
     "placeholders": {
       "count": {
@@ -333,7 +333,7 @@
       }
     }
   },
-  "minutesAgo": "{count} min",
+  "minutesAgo": "{count}분",
   "@minutesAgo": {
     "placeholders": {
       "count": {
@@ -341,19 +341,23 @@
       }
     }
   },
-  "locationCaptured": "Location captured",
-  "locationNotCaptured": "No location set",
-  "noClientSelected": "None (no client)",
-  "basicInfoSection": "BASIC INFORMATION",
-  "clientSection": "CLIENT",
-  "locationSectionLabel": "LOCATION",
-  "capturingLocation": "Capturing location...",
-  "locationMethodGps": "Current GPS",
-  "locationMethodAddress": "Type address",
-  "addressSearchHint": "e.g. 1600 Amphitheatre Parkway, Mountain View",
-  "searchingAddress": "Searching address...",
-  "addressNotFound": "Address not found. Try being more specific.",
-  "selectAddress": "Select the address",
-  "addressSearchError": "Error searching address",
-  "assignToMe": "Assign to me"
+  "locationCaptured": "위치 캡처됨",
+  "locationNotCaptured": "위치가 설정되지 않음",
+  "noClientSelected": "없음 (고객 없음)",
+  "basicInfoSection": "기본 정보",
+  "clientSection": "고객",
+  "locationSectionLabel": "위치",
+  "capturingLocation": "위치 캡처 중...",
+  "locationMethodGps": "현재 GPS",
+  "locationMethodAddress": "주소 입력",
+  "addressSearchHint": "예: 서울 강남구 테헤란로 1",
+  "searchingAddress": "주소 검색 중...",
+  "addressNotFound": "주소를 찾을 수 없음. 더 구체적으로 입력해 보세요.",
+  "selectAddress": "주소 선택",
+  "addressSearchError": "주소 검색 중 오류",
+  "assignToMe": "나에게 할당",
+  "deleteConfirmation": "항목을 삭제하시겠습니까?",
+  "deleteMessage": "이 항목을 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
+  "delete": "삭제",
+  "itemDeleted": "항목이 성공적으로 삭제되었습니다"
 }

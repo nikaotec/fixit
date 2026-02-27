@@ -15,8 +15,11 @@ class FirestoreEquipmentService {
     double? longitude,
     String? imageUrl,
   }) async {
-    final col = await _collection();
-    final qrCode = '${DateTime.now().millisecondsSinceEpoch}';
+    final companyRef = await FirestoreHelper.companyRef();
+    final col = companyRef.collection('equipment');
+    final docRef = col.doc();
+
+    final qrCode = 'FIXIT_${companyRef.id}_${docRef.id}';
 
     final data = {
       'nome': nome,
@@ -30,7 +33,7 @@ class FirestoreEquipmentService {
       'createdAt': FieldValue.serverTimestamp(),
     };
 
-    final docRef = await col.add(data);
+    await docRef.set(data);
     final snap = await docRef.get();
     return Equipamento.fromMap(snap.data() as Map<String, dynamic>, snap.id);
   }

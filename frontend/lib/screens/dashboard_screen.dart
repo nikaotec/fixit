@@ -5,6 +5,10 @@ import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_typography.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
+import '../widgets/shimmer_loading.dart';
+import '../widgets/offline_banner.dart';
 import 'order_details_screen.dart';
 import 'profile_screen.dart';
 import 'inventory_screen.dart';
@@ -13,13 +17,14 @@ import 'service_orders_screen.dart';
 import 'clients_list_screen.dart';
 import 'checklist_templates_screen.dart';
 import 'create_service_order_screen.dart';
+import 'maintenance_execution_entry_screen.dart';
 import 'technicians_screen.dart';
 import '../models/order.dart';
 import '../providers/user_provider.dart';
 import '../services/firestore_order_service.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({Key? key}) : super(key: key);
+  const DashboardScreen({super.key});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -94,74 +99,104 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       body: SafeArea(
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: [
-            SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header
-                  _buildHeader(
-                    context,
-                    isDark,
-                    textSecondaryColor,
-                    textColor,
-                    borderColor,
-                    l10n,
-                    userProvider.name ?? 'Global Tech Solutions',
-                  ),
+        child: OfflineBanner(
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header
+                    _buildHeader(
+                      context,
+                      isDark,
+                      textSecondaryColor,
+                      textColor,
+                      borderColor,
+                      l10n,
+                      userProvider.name ?? 'Global Tech Solutions',
+                    ),
 
-                  // Stats Section
-                  _buildStatsSection(
-                    context,
-                    isDark,
-                    surfaceColor,
-                    borderColor,
-                    textColor,
-                    textSecondaryColor,
-                    l10n,
-                    stats,
-                  ),
+                    // Stats Section
+                    _buildStatsSection(
+                      context,
+                      isDark,
+                      surfaceColor,
+                      borderColor,
+                      textColor,
+                      textSecondaryColor,
+                      l10n,
+                      stats,
+                    ),
 
-                  // Quick Actions
-                  _buildQuickActions(
-                    context,
-                    isDark,
-                    surfaceColor,
-                    borderColor,
-                    textColor,
-                    l10n,
-                  ),
+                    // Quick Actions
+                    _buildQuickActions(
+                      context,
+                      isDark,
+                      surfaceColor,
+                      borderColor,
+                      textColor,
+                      l10n,
+                    ),
 
-                  // Recent Service Orders
-                  _buildRecentOrders(
-                    context,
-                    isDark,
-                    surfaceColor,
-                    borderColor,
-                    textColor,
-                    textSecondaryColor,
-                    l10n,
-                    recentOrders,
-                    currentUserId,
-                  ),
+                    // Recent Service Orders
+                    _buildRecentOrders(
+                      context,
+                      isDark,
+                      surfaceColor,
+                      borderColor,
+                      textColor,
+                      textSecondaryColor,
+                      l10n,
+                      recentOrders,
+                      currentUserId,
+                    ),
 
-                  const SizedBox(height: 100), // Space for bottom nav
-                ],
+                    const SizedBox(height: 100), // Space for bottom nav + FAB
+                  ],
+                ),
               ),
-            ),
-            // Tab 1 (Orders)
-            ServiceOrdersScreen(key: _ordersKey, isActive: _selectedIndex == 1),
-            // Tab 2 (Inventory)
-            const InventoryScreen(),
-            // Tab 3 (Notifications)
-            const NotificationsScreen(),
-            // Tab 4 (Settings)
-            const ProfileScreen(),
-          ],
+              // Tab 1 (Orders)
+              ServiceOrdersScreen(
+                key: _ordersKey,
+                isActive: _selectedIndex == 1,
+              ),
+              // Tab 2 (Inventory)
+              const InventoryScreen(),
+              // Tab 3 (Notifications)
+              const NotificationsScreen(),
+              // Tab 4 (Settings)
+              const ProfileScreen(),
+            ],
+          ),
         ),
       ),
+      // FAB QR Scanner — only visible on the Home tab
+      floatingActionButton: _selectedIndex == 0
+          ? FloatingActionButton.extended(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const MaintenanceExecutionEntryScreen(),
+                  ),
+                ).then((_) => _loadOrders());
+              },
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 6,
+              icon: const Icon(Icons.qr_code_scanner, size: 24),
+              label: const Text(
+                'Scan QR',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            )
+          : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: _buildBottomNavigationBar(
         context,
         isDark,
@@ -338,22 +373,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final isDown = trend.startsWith('-');
     final isUp = trend.startsWith('+') || (!isDown && trend != '0%');
     return Expanded(
-      child: Container(
+      child: NeumorphicContainer(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: fillColor,
-          border: Border.all(color: borderColor),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: trendColor.withOpacity(0.25),
-                    blurRadius: 10,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-        ),
+        color: fillColor,
+        borderRadius: 16,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -514,49 +537,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 12),
           // New Service Order Button (Full Width)
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const CreateServiceOrderScreen(),
-                  ),
-                ).then((result) {
-                  if (result == true) _loadOrders();
-                });
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withOpacity(0.2),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+          NeumorphicButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const CreateServiceOrderScreen(),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.add_circle_outline,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      l10n.newOrder,
-                      style: AppTypography.button.copyWith(color: Colors.white),
-                    ),
-                  ],
+              ).then((result) {
+                if (result == true) _loadOrders();
+              });
+            },
+            isPrimary: true,
+            borderRadius: 16,
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.add_circle_outline,
+                  color: Colors.white,
+                  size: 24,
                 ),
-              ),
+                const SizedBox(width: 12),
+                Text(
+                  l10n.newOrder,
+                  style: AppTypography.button.copyWith(color: Colors.white),
+                ),
+              ],
             ),
           ),
         ],
@@ -578,22 +586,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: Container(
+        child: NeumorphicContainer(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: surfaceColor,
-            border: Border.all(color: borderColor),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: isDark
-                ? []
-                : [
-                    BoxShadow(
-                      color: AppColors.shadow.withOpacity(0.08),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-          ),
+          color: surfaceColor,
+          borderRadius: 16,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -668,9 +664,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 12),
           if (_isLoadingOrders)
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: CircularProgressIndicator(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+              child: Column(
+                children: [
+                  ShimmerLoading.card(isDark: isDark),
+                  ShimmerLoading.card(isDark: isDark),
+                  ShimmerLoading.card(isDark: isDark),
+                ],
+              ),
             )
           else if (_ordersError != null)
             Padding(
@@ -735,26 +737,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         );
       },
       borderRadius: BorderRadius.circular(12),
-      child: Container(
+      child: NeumorphicContainer(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: surfaceColor,
-          border: Border.all(color: _statusBorderColor(order.status, isDark)),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: _statusTextColor(
-                      order.status,
-                      isDark,
-                    ).withOpacity(0.25),
-                    blurRadius: 12,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-        ),
+        color: surfaceColor,
+        borderRadius: 16,
         child: Column(
           children: [
             Row(

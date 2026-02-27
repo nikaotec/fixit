@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
-/// Fixit Design System - Theme Configuration
-/// Complete theme configuration based on the Fixit Style Guide v1.0
+/// Cobalt Enterprise Design System - Theme Configuration
+/// Primary: Cobalt Blue, Dark backgrounds: #121212/#1E1E26
 /// Includes both Light and Dark themes
 class AppTheme {
   AppTheme._();
