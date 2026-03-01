@@ -1,5 +1,6 @@
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
+import { generateAndUploadExecutionPdf } from "./pdfHelper";
 
 export const onExecutionFinalized = onDocumentUpdated(
     "companies/{companyId}/serviceOrders/{orderId}/executions/{execId}",
@@ -53,11 +54,25 @@ export const onExecutionFinalized = onDocumentUpdated(
                     }
                 }
 
+                // --- PDF Generation logic ---
+                let pdfUrl = "";
+                try {
+                    pdfUrl = await generateAndUploadExecutionPdf(companyId, event.params.orderId, event.params.execId, newData);
+
+                    // Salvar a URL do PDF no documento da execução
+                    await db.doc(`companies/${companyId}/serviceOrders/${event.params.orderId}/executions/${event.params.execId}`).update({
+                        reportPdfUrl: pdfUrl
+                    });
+                } catch (err) {
+                    console.error("Failed to generate PDF summary:", err);
+                }
+
                 // Save to notification collection
                 return db.collection("notifications").add({
                     userId: doc.id,
                     title,
                     body,
+                    pdfUrl,
                     read: false,
                     createdAt: admin.firestore.FieldValue.serverTimestamp(),
                     type: "EXECUTION_COMPLETED",

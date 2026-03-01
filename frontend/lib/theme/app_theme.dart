@@ -345,7 +345,6 @@ class AppTheme {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 4,
-        shape: CircleBorder(),
       ),
 
       // List Tile Theme
@@ -747,7 +746,6 @@ class AppTheme {
         backgroundColor: AppColors.primaryDarkTheme,
         foregroundColor: Colors.white,
         elevation: 4,
-        shape: CircleBorder(),
       ),
 
       // List Tile Theme

@@ -2,30 +2,110 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper function to check if user is authenticated
-    function isAuthenticated() {
+
+    // ─── Funções auxiliares ───────────────────────────────────────────────────
+
+    function isAuth() {
       return request.auth != null;
     }
 
-    // Rules for users collection
-    match /users/{userId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == userId;
-      // Allow reading other users in the same company (for technician list)
-      allow read: if isAuthenticated();
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    // Rules for companies and subcollections
+    function userRole() {
+      return getUserData().role;
+    }
+
+    function userCompanyId() {
+      return getUserData().companyId;
+    }
+
+    function isAdmin() {
+      return isAuth() && userRole() == 'ADMIN';
+    }
+
+    function belongsToCompany(companyId) {
+      return isAuth() && userCompanyId() == companyId;
+    }
+
+    // ─── Usuários ─────────────────────────────────────────────────────────────
+
+    match /users/{uid} {
+      allow read: if isAuth() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAuth() && request.auth.uid == uid;
+    }
+
+    // ─── Empresas ─────────────────────────────────────────────────────────────
+
     match /companies/{companyId} {
-      allow read: if isAuthenticated();
-      
-      match /{allSubcollections=**} {
-        allow read, write: if isAuthenticated();
+      allow read: if belongsToCompany(companyId);
+      allow write: if belongsToCompany(companyId) && isAdmin();
+
+      // ── Ordens de Serviço ────────────────────────────────────────────────
+      match /serviceOrders/{orderId} {
+        allow read: if belongsToCompany(companyId);
+        allow create: if belongsToCompany(companyId) && isAdmin();
+        allow update: if belongsToCompany(companyId) && (isAdmin() || ('responsavel' in resource.data && resource.data.responsavel.id == request.auth.uid));
+        allow delete: if false;
+
+        // ── Audit Log (events) ────────────────────────────────────────────
+        match /events/{eventId} {
+          allow read: if belongsToCompany(companyId);
+          allow create: if belongsToCompany(companyId);
+          allow update, delete: if false;
+        }
+
+        // ── Execuções ────────────────────────────────────────────
+        match /executions/{executionId} {
+          allow read: if belongsToCompany(companyId);
+          allow create: if belongsToCompany(companyId);
+          allow update: if belongsToCompany(companyId) && (isAdmin() || resource.data.technicianId == request.auth.uid);
+          allow delete: if false;
+
+          match /items/{itemId} {
+            allow read, write: if belongsToCompany(companyId);
+          }
+          match /evidences/{evidenceId} {
+            allow read, write: if belongsToCompany(companyId);
+          }
+        }
+      }
+
+      // ── Equipamentos ─────────────────────────────────────────────────────
+      match /equipamentos/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && isAdmin();
+      }
+
+      match /equipment/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && isAdmin();
+      }
+
+      // ── Templates de Checklist (usado pelo FirestoreChecklistService) ──
+      match /checklists/{id} {
+        allow read, write: if belongsToCompany(companyId);
+      }
+
+      // ── Clientes ──────────────────────────────────────────────────────────
+      match /clients/{id} {
+        allow read, write: if belongsToCompany(companyId);
       }
     }
 
-    // Fallback for any other collection
+    // ─── Notificações ─────────────────────────────────────────────────────────
+    match /notifications/{notificationId} {
+      allow read: if isAuth() && resource.data.userId == request.auth.uid;
+      allow update: if isAuth() && resource.data.userId == request.auth.uid 
+                    && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
+      allow delete: if false;
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // ─── Fallback: nega qualquer outra coleção ────────────────────────────────
     match /{document=**} {
-      allow read, write: if isAuthenticated();
+      allow read, write: if false;
     }
   }
 }

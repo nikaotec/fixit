@@ -174,7 +174,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       // FAB QR Scanner — only visible on the Home tab
       floatingActionButton: _selectedIndex == 0
-          ? FloatingActionButton.extended(
+          ? FloatingActionButton(
               onPressed: () {
                 Navigator.push(
                   context,
@@ -186,14 +186,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               elevation: 6,
-              icon: const Icon(Icons.qr_code_scanner, size: 24),
-              label: const Text(
-                'Scan QR',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                ),
+              tooltip: l10n.scanQrCode,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
+              child: const Icon(Icons.qr_code_scanner, size: 28),
             )
           : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
@@ -452,88 +449,95 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildQuickActionCard(
-                  Icons.precision_manufacturing_outlined,
-                  l10n.equipmentLabel, // Changed from createEquipment
-                  isDark,
-                  surfaceColor,
-                  borderColor,
-                  textColor,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const InventoryScreen(),
-                      ),
-                    );
-                  },
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _buildQuickActionCard(
+                    Icons.precision_manufacturing_outlined,
+                    l10n.equipmentLabel, // Changed from createEquipment
+                    isDark,
+                    surfaceColor,
+                    borderColor,
+                    textColor,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const InventoryScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildQuickActionCard(
-                  Icons.people_outline,
-                  l10n.clients,
-                  isDark,
-                  surfaceColor,
-                  borderColor,
-                  textColor,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ClientsListScreen(),
-                      ),
-                    );
-                  },
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildQuickActionCard(
+                    Icons.people_outline,
+                    l10n.clients,
+                    isDark,
+                    surfaceColor,
+                    borderColor,
+                    textColor,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ClientsListScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildQuickActionCard(
-                  Icons.rule_outlined,
-                  l10n.checklistTemplates,
-                  isDark,
-                  surfaceColor,
-                  borderColor,
-                  textColor,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ChecklistTemplatesScreen(),
-                      ),
-                    );
-                  },
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _buildQuickActionCard(
+                    Icons.rule_outlined,
+                    l10n.checklistTemplates,
+                    isDark,
+                    surfaceColor,
+                    borderColor,
+                    textColor,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const ChecklistTemplatesScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildQuickActionCard(
-                  Icons.engineering_outlined,
-                  l10n.techniciansLabel,
-                  isDark,
-                  surfaceColor,
-                  borderColor,
-                  textColor,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const TechniciansScreen(),
-                      ),
-                    );
-                  },
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildQuickActionCard(
+                    Icons.engineering_outlined,
+                    l10n.techniciansLabel,
+                    isDark,
+                    surfaceColor,
+                    borderColor,
+                    textColor,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const TechniciansScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           // New Service Order Button (Full Width)
@@ -608,6 +612,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   fontWeight: FontWeight.bold,
                   color: textColor,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -1178,21 +1184,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
         });
       },
       behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
-              fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-              fontFamily: 'Inter',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
+                fontFamily: 'Inter',
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

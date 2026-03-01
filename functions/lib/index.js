@@ -1,10 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.onExecutionFinalized = exports.onOrderAssigned = void 0;
+exports.calculateMTBF = exports.onExecutionFinalized = exports.onOrderAssigned = void 0;
 const admin = require("firebase-admin");
 admin.initializeApp();
 var onOrderAssigned_1 = require("./notifications/onOrderAssigned");
 Object.defineProperty(exports, "onOrderAssigned", { enumerable: true, get: function () { return onOrderAssigned_1.onOrderAssigned; } });
 var onExecutionFinalized_1 = require("./notifications/onExecutionFinalized");
 Object.defineProperty(exports, "onExecutionFinalized", { enumerable: true, get: function () { return onExecutionFinalized_1.onExecutionFinalized; } });
+var calculateMTBF_1 = require("./analytics/calculateMTBF");
+Object.defineProperty(exports, "calculateMTBF", { enumerable: true, get: function () { return calculateMTBF_1.calculateMTBF; } });
 //# sourceMappingURL=index.js.map

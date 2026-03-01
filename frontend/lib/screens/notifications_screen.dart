@@ -42,9 +42,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }
 
           if (snapshot.hasError) {
+            debugPrint('ERRO NOTIFICACOES: ${snapshot.error}');
             return Center(
               child: Text(
-                'Erro ao carregar notificações',
+                'Erro ao carregar notificações\n${snapshot.error}',
+                textAlign: TextAlign.center,
                 style: AppTypography.bodyText.copyWith(
                   color: isDark ? AppColors.slate300 : AppColors.slate600,
                 ),

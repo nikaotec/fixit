@@ -365,6 +365,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       {'code': 'zh', 'name': '🇨🇳 简体中文'},
       {'code': 'ko', 'name': '🇰🇷 한국어'},
       {'code': 'ja', 'name': '🇯🇵 日本語'},
+      {'code': 'hi', 'name': '🇮🇳 हिन्दी'},
+      {'code': 'th', 'name': '🇹🇭 ไทย'},
+      {'code': 'fil', 'name': '🇵🇭 Filipino'},
     ];
 
     return Column(

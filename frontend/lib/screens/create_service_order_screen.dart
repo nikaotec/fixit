@@ -505,7 +505,7 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     try {
       final equipments = await FirestoreEquipmentService.getAll();
       final checklists = await FirestoreChecklistService.getAll();
-      final technicians = await FirestoreTechnicianService.getAll();
+      final technicians = await FirestoreTechnicianService.getFavoriteDetails();
       if (!mounted) return;
       final favoriteIds = await FirestoreTechnicianService.loadFavoriteIds();
       setState(() {

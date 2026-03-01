@@ -421,7 +421,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     );
 
     try {
-      final technicians = await FirestoreTechnicianService.getAll();
+      final technicians = await FirestoreTechnicianService.getFavoriteDetails();
       if (!mounted) return;
       Navigator.pop(context); // Close loading dialog
 

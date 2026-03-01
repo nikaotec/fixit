@@ -2,35 +2,10 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/technician.dart';
-import 'firestore_helper.dart';
 
 class FirestoreTechnicianService {
   static Future<List<Technician>> getAll() async {
-    // Assuming technicians are stored in the global 'users' collection
-    // and have a 'companyId' field matching the current company.
-    // OR they are in 'technicians' subcollection of company.
-    // Based on previous context, users are global.
-    // But let's check if we have a 'technicians' collection in company?
-    // If not, we query global users.
-
-    // For now, let's assume we query global users by companyId.
-    // However, FirestoreHelper.companyId is dynamic.
-
-    // Alternative: The old backend had /technicians.
-    // In Firebase, we might want to replicate this.
-    // Let's assume we query 'users' collection where companyId matches and role is technician.
-
-    // But wait, UserProvider reads from 'users/{uid}'.
-
-    final companyId = await FirestoreHelper.getCompanyId();
-    if (companyId.isEmpty) return [];
-
-    final snapshot = await FirebaseFirestore.instance
-        .collection('users')
-        .where('companyId', isEqualTo: companyId)
-        // .where('role', isEqualTo: 'TECHNICIAN') // specific roles?
-        .get();
-
+    final snapshot = await FirebaseFirestore.instance.collection('users').get();
     return snapshot.docs.map((doc) {
       return Technician.fromMap(doc.data(), doc.id);
     }).toList();
@@ -38,7 +13,11 @@ class FirestoreTechnicianService {
 
   // Helper to match existing signature
   static Future<List<Technician>> search({required String query}) async {
-    final all = await getAll();
+    final snapshot = await FirebaseFirestore.instance.collection('users').get();
+    final all = snapshot.docs
+        .map((doc) => Technician.fromMap(doc.data(), doc.id))
+        .toList();
+
     final q = query.toLowerCase();
     return all.where((t) {
       return t.name.toLowerCase().contains(q) ||

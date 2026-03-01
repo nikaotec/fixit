@@ -240,9 +240,23 @@ class UserProvider with ChangeNotifier {
 
       return {'success': true, 'message': 'Account created successfully!'};
     } on FirebaseAuthException catch (e) {
-      return {'success': false, 'message': e.message ?? 'Registration failed'};
+      String errorMessage =
+          'Ocorreu um erro ao criar a conta. Tente novamente.';
+      if (e.code == 'email-already-in-use') {
+        errorMessage = 'Este e-mail já está sendo usado por outra conta.';
+      } else if (e.code == 'weak-password') {
+        errorMessage = 'A senha fornecida é muito fraca.';
+      } else if (e.code == 'invalid-email') {
+        errorMessage = 'O endereço de e-mail é inválido.';
+      } else if (e.code == 'operation-not-allowed') {
+        errorMessage = 'Operação não permitida. Contate o suporte.';
+      }
+      return {'success': false, 'message': errorMessage};
     } catch (e) {
-      return {'success': false, 'message': e.toString()};
+      return {
+        'success': false,
+        'message': 'Erro desconhecido: ${e.toString()}',
+      };
     }
   }
 

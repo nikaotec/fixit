@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.onExecutionFinalized = void 0;
 const firestore_1 = require("firebase-functions/v2/firestore");
 const admin = require("firebase-admin");
+const pdfHelper_1 = require("./pdfHelper");
 exports.onExecutionFinalized = (0, firestore_1.onDocumentUpdated)("companies/{companyId}/serviceOrders/{orderId}/executions/{execId}", async (event) => {
     const newData = event.data?.after.data();
     const previousData = event.data?.before.data();
@@ -46,11 +47,24 @@ exports.onExecutionFinalized = (0, firestore_1.onDocumentUpdated)("companies/{co
                     console.error(`Error sending to manager ${doc.id}:`, e);
                 }
             }
+            // --- PDF Generation logic ---
+            let pdfUrl = "";
+            try {
+                pdfUrl = await (0, pdfHelper_1.generateAndUploadExecutionPdf)(companyId, event.params.orderId, event.params.execId, newData);
+                // Salvar a URL do PDF no documento da execução
+                await db.doc(`companies/${companyId}/serviceOrders/${event.params.orderId}/executions/${event.params.execId}`).update({
+                    reportPdfUrl: pdfUrl
+                });
+            }
+            catch (err) {
+                console.error("Failed to generate PDF summary:", err);
+            }
             // Save to notification collection
             return db.collection("notifications").add({
                 userId: doc.id,
                 title,
                 body,
+                pdfUrl,
                 read: false,
                 createdAt: admin.firestore.FieldValue.serverTimestamp(),
                 type: "EXECUTION_COMPLETED",

@@ -387,19 +387,21 @@ class ProfileScreen extends StatelessWidget {
         final languages = _languageOptions(l10n);
         return AlertDialog(
           title: Text(l10n.languageLabel),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: languages.map((lang) {
-              return ListTile(
-                title: Text(lang['label']!),
-                leading: Text(lang['flag']!),
-                onTap: () {
-                  userProvider.setLocale(Locale(lang['code']!));
-                  Navigator.pop(context);
-                },
-                selected: userProvider.locale.languageCode == lang['code'],
-              );
-            }).toList(),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: languages.map((lang) {
+                return ListTile(
+                  title: Text(lang['label']!),
+                  leading: Text(lang['flag']!),
+                  onTap: () {
+                    userProvider.setLocale(Locale(lang['code']!));
+                    Navigator.pop(context);
+                  },
+                  selected: userProvider.locale.languageCode == lang['code'],
+                );
+              }).toList(),
+            ),
           ),
         );
       },
@@ -417,6 +419,9 @@ class ProfileScreen extends StatelessWidget {
       {'code': 'zh', 'label': '简体中文', 'flag': '🇨🇳'},
       {'code': 'ko', 'label': '한국어', 'flag': '🇰🇷'},
       {'code': 'ja', 'label': '日本語', 'flag': '🇯🇵'},
+      {'code': 'hi', 'label': 'हिन्दी', 'flag': '🇮🇳'},
+      {'code': 'th', 'label': 'ไทย', 'flag': '🇹🇭'},
+      {'code': 'fil', 'label': 'Filipino', 'flag': '🇵🇭'},
     ];
   }
 

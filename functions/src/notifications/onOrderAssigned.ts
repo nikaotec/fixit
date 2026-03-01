@@ -1,16 +1,16 @@
-import { onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 
-export const onOrderAssigned = onDocumentUpdated(
+export const onOrderAssigned = onDocumentWritten(
     "companies/{companyId}/serviceOrders/{orderId}",
     async (event) => {
-        const newData = event.data?.after.data();
-        const previousData = event.data?.before.data();
+        const newData = event.data?.after?.data();
+        const previousData = event.data?.before?.data();
 
-        if (!newData || !previousData) return;
+        if (!newData) return; // Order was deleted
 
-        const newTechId = newData.tecnicoId;
-        const oldTechId = previousData.tecnicoId;
+        const newTechId = newData.responsavel?.id;
+        const oldTechId = previousData ? previousData.responsavel?.id : null;
 
         // Trigger only if technician changed and is not null
         if (newTechId && newTechId !== oldTechId) {

@@ -531,6 +531,9 @@ class _LoginScreenState extends State<LoginScreen> {
       {'code': 'zh', 'label': '🇨🇳 简体中文'},
       {'code': 'ko', 'label': '🇰🇷 한국어'},
       {'code': 'ja', 'label': '🇯🇵 日本語'},
+      {'code': 'hi', 'label': '🇮🇳 हिन्दी'},
+      {'code': 'th', 'label': '🇹🇭 ไทย'},
+      {'code': 'fil', 'label': '🇵🇭 Filipino'},
     ];
     showModalBottomSheet(
       context: context,
@@ -539,18 +542,20 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       builder: (context) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: languages.map((lang) {
-              return ListTile(
-                leading: const Icon(Icons.language),
-                title: Text(lang['label']!),
-                onTap: () {
-                  userProvider.setLocale(Locale(lang['code']!));
-                  Navigator.pop(context);
-                },
-              );
-            }).toList(),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: languages.map((lang) {
+                return ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(lang['label']!),
+                  onTap: () {
+                    userProvider.setLocale(Locale(lang['code']!));
+                    Navigator.pop(context);
+                  },
+                );
+              }).toList(),
+            ),
           ),
         );
       },

@@ -3,13 +3,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.onOrderAssigned = void 0;
 const firestore_1 = require("firebase-functions/v2/firestore");
 const admin = require("firebase-admin");
-exports.onOrderAssigned = (0, firestore_1.onDocumentUpdated)("companies/{companyId}/serviceOrders/{orderId}", async (event) => {
-    const newData = event.data?.after.data();
-    const previousData = event.data?.before.data();
-    if (!newData || !previousData)
-        return;
-    const newTechId = newData.tecnicoId;
-    const oldTechId = previousData.tecnicoId;
+exports.onOrderAssigned = (0, firestore_1.onDocumentWritten)("companies/{companyId}/serviceOrders/{orderId}", async (event) => {
+    const newData = event.data?.after?.data();
+    const previousData = event.data?.before?.data();
+    if (!newData)
+        return; // Order was deleted
+    const newTechId = newData.responsavel?.id;
+    const oldTechId = previousData ? previousData.responsavel?.id : null;
     // Trigger only if technician changed and is not null
     if (newTechId && newTechId !== oldTechId) {
         const db = admin.firestore();
