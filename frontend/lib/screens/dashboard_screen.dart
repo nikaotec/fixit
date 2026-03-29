@@ -10,7 +10,7 @@ import '../widgets/neumorphic_button.dart';
 import '../widgets/shimmer_loading.dart';
 import '../widgets/offline_banner.dart';
 import 'order_details_screen.dart';
-import 'profile_screen.dart';
+import 'profile/user_profile_screen.dart';
 import 'inventory_screen.dart';
 import 'notifications_screen.dart';
 import 'service_orders_screen.dart';
@@ -167,7 +167,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               // Tab 3 (Notifications)
               const NotificationsScreen(),
               // Tab 4 (Settings)
-              const ProfileScreen(),
+              const UserProfileScreen(),
             ],
           ),
         ),

@@ -27,7 +27,6 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
   List<Technician> _technicians = [];
   List<Technician> _searchResults = [];
   List<Technician> _cachedFavorites = [];
-  Set<String> _favoriteIds = {};
   bool _isSearching = false;
   Timer? _debounce;
 
@@ -62,7 +61,9 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     final text = isDark ? Colors.white : AppColors.textPrimary;
     final subtitle = isDark ? AppColors.slate300 : AppColors.slate600;
 
-    final list = _filteredTechnicians();
+    final userProvider = Provider.of<UserProvider>(context);
+    final favoriteIds = userProvider.favoriteTechnicianUids.toSet();
+    final list = _filteredTechnicians(favoriteIds);
 
     return Scaffold(
       backgroundColor: background,
@@ -184,6 +185,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
                 border: border,
                 text: text,
                 subtitle: subtitle,
+                favoriteIds: favoriteIds,
               ),
             ),
           ),
@@ -228,14 +230,14 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     );
   }
 
-  List<Technician> _filteredTechnicians() {
+  List<Technician> _filteredTechnicians(Set<String> favoriteIds) {
     final baseList = _filter == 'favorites'
-        ? _buildFavoritesList()
+        ? _buildFavoritesList(favoriteIds)
         : (_isSearching ? _searchResults : <Technician>[]);
 
     final filtered = baseList.where((tech) {
       if (_filter == 'favorites') {
-        if (!_favoriteIds.contains(tech.id)) return false;
+        if (!favoriteIds.contains(tech.id)) return false;
         return true;
       } else if (_filter != 'all' && tech.status.value != _filter) {
         return false;
@@ -246,24 +248,24 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
           (tech.email?.toLowerCase().contains(q) ?? false);
     }).toList();
     filtered.sort((a, b) {
-      final aFav = _favoriteIds.contains(a.id);
-      final bFav = _favoriteIds.contains(b.id);
+      final aFav = favoriteIds.contains(a.id);
+      final bFav = favoriteIds.contains(b.id);
       if (aFav != bFav) return aFav ? -1 : 1;
       return a.name.toLowerCase().compareTo(b.name.toLowerCase());
     });
     return filtered;
   }
 
-  List<Technician> _buildFavoritesList() {
+  List<Technician> _buildFavoritesList(Set<String> favoriteIds) {
     final byId = <String, Technician>{};
     for (final tech in _cachedFavorites) {
-      if (_favoriteIds.contains(tech.id)) byId[tech.id] = tech;
+      if (favoriteIds.contains(tech.id)) byId[tech.id] = tech;
     }
     for (final tech in _technicians) {
-      if (_favoriteIds.contains(tech.id)) byId[tech.id] = tech;
+      if (favoriteIds.contains(tech.id)) byId[tech.id] = tech;
     }
     for (final tech in _searchResults) {
-      if (_favoriteIds.contains(tech.id)) byId[tech.id] = tech;
+      if (favoriteIds.contains(tech.id)) byId[tech.id] = tech;
     }
     return byId.values.toList();
   }
@@ -313,6 +315,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     required Color border,
     required Color text,
     required Color subtitle,
+    required Set<String> favoriteIds,
   }) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -348,9 +351,9 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
           text: text,
           subtitle: subtitle,
           isDark: isDark,
-          isFavorite: _favoriteIds.contains(tech.id),
+          isFavorite: favoriteIds.contains(tech.id),
           isExternal: isExternal,
-          onFavorite: () => _toggleFavorite(tech),
+          onFavorite: () => _toggleFavorite(tech, favoriteIds),
           onCall: () => _showSnack('Em breve: chamada'),
           onProfile: () => _openProfile(tech),
           onAssign: () => _showSnack('Em breve: atribuir ordem'),
@@ -396,18 +399,18 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
           .where((tech) => tech.id != currentUserId)
           .toList();
       final favoriteDetails = results[2] as List<Technician>;
-      final favoriteIds = results[1] as Set<String>;
       setState(() {
         _technicians = list;
-        _favoriteIds = favoriteIds;
-        if (favoriteDetails.isNotEmpty || favoriteIds.isEmpty) {
+        if (favoriteDetails.isNotEmpty) {
           _cachedFavorites = favoriteDetails;
         }
       });
-      if (favoriteDetails.isNotEmpty || favoriteIds.isEmpty) {
+      if (favoriteDetails.isNotEmpty) {
         await FirestoreTechnicianService.saveCachedFavorites(favoriteDetails);
       }
-      await _refreshCachedFavorites();
+      await _refreshCachedFavorites(
+        context.read<UserProvider>().favoriteTechnicianUids.toSet(),
+      );
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -415,36 +418,16 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     }
   }
 
-  Future<void> _toggleFavorite(Technician tech) async {
-    final isFavorite = _favoriteIds.contains(tech.id);
-    setState(() {
-      if (isFavorite) {
-        _favoriteIds.remove(tech.id);
-      } else {
-        _favoriteIds.add(tech.id);
-      }
-    });
+  Future<void> _toggleFavorite(Technician tech, Set<String> favoriteIds) async {
+    final isFavorite = favoriteIds.contains(tech.id);
+
+    // Optimistic UI update already handled by provider or local set
+    await context.read<UserProvider>().toggleFavoriteTechnician(tech.id);
+
     await _updateCachedFavorites(tech: tech, isFavorite: !isFavorite);
-    try {
-      final updated = await FirestoreTechnicianService.setFavorite(
-        technicianId: tech.id,
-        isFavorite: !isFavorite,
-      );
-      if (!mounted) return;
-      setState(() => _favoriteIds = updated);
-      await _refreshCachedFavorites();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        if (isFavorite) {
-          _favoriteIds.add(tech.id);
-        } else {
-          _favoriteIds.remove(tech.id);
-        }
-      });
-      await _updateCachedFavorites(tech: tech, isFavorite: isFavorite);
-      _showSnack('Não foi possível salvar o favorito');
-    }
+    await _refreshCachedFavorites(
+      context.read<UserProvider>().favoriteTechnicianUids.toSet(),
+    );
   }
 
   Future<void> _loadCachedFavorites() async {
@@ -452,9 +435,6 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     if (!mounted) return;
     setState(() {
       _cachedFavorites = cached;
-      if (_favoriteIds.isEmpty && cached.isNotEmpty) {
-        _favoriteIds = cached.map((t) => t.id).toSet();
-      }
     });
   }
 
@@ -474,9 +454,9 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     await FirestoreTechnicianService.saveCachedFavorites(updated);
   }
 
-  Future<void> _refreshCachedFavorites() async {
-    if (_favoriteIds.isEmpty) return;
-    final updated = _buildFavoritesList();
+  Future<void> _refreshCachedFavorites(Set<String> favoriteIds) async {
+    if (favoriteIds.isEmpty) return;
+    final updated = _buildFavoritesList(favoriteIds);
     if (!mounted) return;
     setState(() => _cachedFavorites = updated);
     await FirestoreTechnicianService.saveCachedFavorites(updated);

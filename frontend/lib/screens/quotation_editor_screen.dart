@@ -9,11 +9,13 @@ import '../widgets/neumorphic_button.dart';
 class QuotationEditorScreen extends StatefulWidget {
   final String orderId;
   final String? initialDescription;
+  final List<QuotationItem>? initialItems;
 
   const QuotationEditorScreen({
     super.key,
     required this.orderId,
     this.initialDescription,
+    this.initialItems,
   });
 
   @override
@@ -23,7 +25,7 @@ class QuotationEditorScreen extends StatefulWidget {
 class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
   bool _isLoading = false;
 
-  List<QuotationItem> _items = [];
+  late List<QuotationItem> _items = widget.initialItems?.toList() ?? [];
   List<QuotationLabor> _laborItems = [];
   double _discount = 0.0;
 

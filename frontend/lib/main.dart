@@ -17,6 +17,8 @@ import 'services/local_notification_service.dart';
 import 'services/push_notification_service.dart';
 import 'screens/quotation_editor_screen.dart';
 import 'screens/quotation_preview_screen.dart';
+import 'screens/profile/edit_profile_screen.dart';
+import 'models/user_profile.dart';
 
 import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 
@@ -91,6 +93,11 @@ class _MyAppState extends State<MyApp> {
             builder: (context, state) => QuotationPreviewScreen(
               quotationId: state.pathParameters['quotationId']!,
             ),
+          ),
+          GoRoute(
+            path: '/edit-profile',
+            builder: (context, state) =>
+                EditProfileScreen(profile: state.extra as UserProfileModel),
           ),
         ],
         redirect: (context, state) {

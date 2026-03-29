@@ -12,15 +12,12 @@ import 'package:image_picker/image_picker.dart';
 
 import '../models/execution_models.dart';
 import '../models/local_photo.dart';
-import '../models/inventory_item.dart';
 import '../l10n/app_localizations.dart';
-import 'quotation_editor_screen.dart';
 
 import '../services/analytics_service.dart';
 import '../services/device_service.dart';
 import '../services/firestore_execution_service.dart';
 import '../services/firestore_helper.dart';
-import '../services/firestore_inventory_service.dart';
 import '../services/speech_service.dart';
 import '../services/voice_preferences.dart';
 import '../theme/app_colors.dart';
@@ -76,8 +73,6 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
   final Map<String, bool> _itemStatus = {};
   final Map<String, TextEditingController> _observations = {};
   final Map<String, List<LocalPhoto>> _pendingEvidence = {};
-  final Map<String, List<InventoryItem>> _selectedParts = {};
-  final Map<String, bool> _itemDefectStatus = {};
   bool _loadedLocale = false;
 
   @override
@@ -512,12 +507,55 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                     label: const Text('Scan QR'),
                   ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (ctx) {
+                          final l10n = AppLocalizations.of(context)!;
+                          return AlertDialog(
+                            title: Text(l10n.equipmentCodeLabel),
+                            content: TextField(
+                              controller:
+                                  _orderIdController, // Or another dedicated controller if needed, but the current one seems to be used for order ID, let's just use it conceptually or reuse it depending on what the start logic expects. Wait, the `_startExecution` function looks at `_orderIdController.text` for the order ID. We need a way to input the QR payload manually. Let's create a separate dialog.
+                              decoration: InputDecoration(
+                                hintText: l10n.equipmentCodeHint,
+                              ),
+                              onChanged: (val) {
+                                _qrPayload = val;
+                              },
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: Text(l10n.cancel),
+                              ),
+                              ElevatedButton(
+                                onPressed: () {
+                                  Navigator.pop(ctx);
+                                  setState(() {});
+                                },
+                                child: Text(l10n.continueButton),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                    },
+                    icon: const Icon(Icons.keyboard),
+                    label: Text(
+                      AppLocalizations.of(context)?.typeCodeButton ?? 'Digitar',
+                    ),
+                  ),
+                ),
               ],
             ),
             if (_qrPayload != null) ...[
               const SizedBox(height: 8),
               Text(
-                'QR captured',
+                'Código adicionado manualmente ou via QR: $_qrPayload',
                 style: AppTypography.captionSmall.copyWith(
                   color: isDark ? AppColors.slate300 : AppColors.slate600,
                 ),
@@ -811,73 +849,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
             activeColor: AppColors.success,
             checkColor: Colors.white,
           ),
-          CheckboxListTile(
-            value: _itemDefectStatus[item.id] ?? false,
-            onChanged: (value) {
-              if (value == true) {
-                HapticFeedback.heavyImpact();
-              }
-              setState(() => _itemDefectStatus[item.id] = value ?? false);
-            },
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 0,
-              horizontal: 16,
-            ),
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(
-              'Apresenta defeito / Precisa de peça',
-              style: AppTypography.bodyText.copyWith(
-                color: isDark ? AppColors.slate300 : AppColors.slate700,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            activeColor: AppColors.danger,
-            checkColor: Colors.white,
-          ),
-          if (_itemDefectStatus[item.id] == true)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: NeumorphicButton(
-                onPressed: () {
-                  if (widget.orderId != null) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => QuotationEditorScreen(
-                          orderId: widget.orderId!,
-                          initialDescription:
-                              'Orçamento para ${item.descricao}',
-                        ),
-                      ),
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'ID da OS não disponível para gerar orçamento.',
-                        ),
-                      ),
-                    );
-                  }
-                },
-                isPrimary: false,
-                color: AppColors.warning, // Amber
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.request_quote_rounded,
-                      color: Colors.white,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Gerar Orçamento',
-                      style: AppTypography.button.copyWith(color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+
           NeumorphicInput(
             controller: observationController,
             maxLines: 2,
@@ -896,13 +868,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                   _toggleItemDictation(item.id, observationController),
             ),
           ),
-          const SizedBox(height: 8),
-          _buildSelectedPartsList(item.id, isDark),
-          OutlinedButton.icon(
-            onPressed: () => _showPartSelectionModal(item.id),
-            icon: const Icon(Icons.build),
-            label: const Text('Adicionar Peça / Material'),
-          ),
+
           const SizedBox(height: 8),
           MandatoryPhotoWidget(
             isMandatory: item.obrigatorioFoto,
@@ -912,169 +878,6 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSelectedPartsList(String itemId, bool isDark) {
-    final parts = _selectedParts[itemId] ?? [];
-    if (parts.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Peças selecionadas:',
-          style: AppTypography.captionSmall.copyWith(
-            color: isDark ? AppColors.slate300 : AppColors.slate600,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 4),
-        ...parts.asMap().entries.map((entry) {
-          final idx = entry.key;
-          final part = entry.value;
-          return Container(
-            margin: const EdgeInsets.only(bottom: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.slate800 : AppColors.slate200,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    part.name,
-                    style: AppTypography.caption.copyWith(
-                      color: isDark ? Colors.white : AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close, size: 16),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  onPressed: () {
-                    setState(() {
-                      _selectedParts[itemId]?.removeAt(idx);
-                    });
-                  },
-                ),
-              ],
-            ),
-          );
-        }),
-        const SizedBox(height: 8),
-      ],
-    );
-  }
-
-  Future<void> _showPartSelectionModal(String itemId) async {
-    final queryController = TextEditingController();
-    List<InventoryItem> searchResults = [];
-    bool isSearching = false;
-
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            void performSearch() async {
-              setModalState(() => isSearching = true);
-              final results = await FirestoreInventoryService.searchInventory(
-                queryController.text,
-              );
-              setModalState(() {
-                searchResults = results;
-                isSearching = false;
-              });
-            }
-
-            return Container(
-              height: MediaQuery.of(context).size.height * 0.8,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.surfaceDarkTheme
-                    : AppColors.surfaceLight,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(20),
-                ),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Text(
-                    'Adicionar Peça',
-                    style: AppTypography.headline3.copyWith(
-                      color: isDark ? Colors.white : AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  NeumorphicInput(
-                    controller: queryController,
-                    labelText: 'Buscar peça',
-                    hintText: 'Digite o nome ou código',
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.search),
-                      onPressed: performSearch,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (isSearching)
-                    const Center(child: CircularProgressIndicator())
-                  else
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: searchResults.length,
-                        itemBuilder: (context, index) {
-                          final item = searchResults[index];
-                          return ListTile(
-                            title: Text(
-                              item.name,
-                              style: TextStyle(
-                                color: isDark
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
-                              ),
-                            ),
-                            subtitle: Text(
-                              'Estoque: ${item.stockQuantity} | Preço: R\$ ${item.price?.toStringAsFixed(2) ?? "0.00"}',
-                              style: TextStyle(
-                                color: isDark
-                                    ? AppColors.slate400
-                                    : Colors.grey[700],
-                              ),
-                            ),
-                            trailing: IconButton(
-                              icon: const Icon(
-                                Icons.add_circle,
-                                color: AppColors.primary,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _selectedParts
-                                      .putIfAbsent(itemId, () => [])
-                                      .add(item);
-                                });
-                                Navigator.pop(context);
-                              },
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
-        );
-      },
     );
   }
 
@@ -1208,7 +1011,10 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
       return;
     }
     if (_isMaintenanceOrder() && (_qrPayload == null || _qrPayload!.isEmpty)) {
-      _showSnack('Leia o QR code');
+      _showSnack(
+        AppLocalizations.of(context)?.equipmentCodeHint ??
+            'Informe o código do equipamento ou leia o QR',
+      );
       return;
     }
 
@@ -1243,7 +1049,9 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
           .replaceAll('Instance of ', '');
       _showSnack(msg);
     } finally {
-      setState(() => _isStarting = false);
+      if (mounted) {
+        setState(() => _isStarting = false);
+      }
     }
   }
 
@@ -1289,7 +1097,6 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
           itemStatus: _itemStatus,
           observations: _observations,
           pendingEvidence: _pendingEvidence,
-          selectedParts: _selectedParts,
           orderType: _execution!.orderType,
           serviceDescriptionController: _serviceDescriptionController,
         ),

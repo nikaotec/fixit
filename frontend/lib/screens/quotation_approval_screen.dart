@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/firestore_quotation_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -21,6 +21,7 @@ class _QuotationApprovalScreenState extends State<QuotationApprovalScreen> {
   Uint8List? _signatureBytes;
 
   Future<void> _approve() async {
+    HapticFeedback.mediumImpact();
     if (_signatureBytes == null || _signatureBytes!.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Por favor, assine para aprovar.')),

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart' show TextEditingController;
 
 import '../models/execution_models.dart';
 import '../models/local_photo.dart';
+import '../models/inventory_item.dart';
 
 class PdfGeneratorService {
   static Future<Uint8List> generateExecutionReport({
@@ -20,6 +21,7 @@ class PdfGeneratorService {
     required Uint8List? signatureBytes,
     required String? finalObservation,
     required String orderType,
+    required List<InventoryItem> usedParts,
   }) async {
     final pdf = pw.Document();
 
@@ -111,6 +113,20 @@ class PdfGeneratorService {
               ),
               pw.SizedBox(height: 12),
               ..._buildChecklist(items, itemStatus, observations),
+              pw.SizedBox(height: 24),
+            ],
+
+            if (usedParts.isNotEmpty) ...[
+              pw.Text(
+                'Peças e Materiais Utilizados',
+                style: pw.TextStyle(
+                  fontSize: 18,
+                  color: primaryColor,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 12),
+              _buildPartsSection(usedParts),
               pw.SizedBox(height: 24),
             ],
 
@@ -335,6 +351,80 @@ class PdfGeneratorService {
           ),
         ],
       ),
+    );
+  }
+
+  static pw.Widget _buildPartsSection(List<InventoryItem> parts) {
+    return pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey300),
+      columnWidths: {
+        0: const pw.FlexColumnWidth(3),
+        1: const pw.FlexColumnWidth(1),
+        2: const pw.FlexColumnWidth(2),
+      },
+      children: [
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.grey100),
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(6),
+              child: pw.Text(
+                'Item',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(6),
+              child: pw.Text(
+                'Valor Unit.',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(6),
+              child: pw.Text(
+                'Link Sugerido',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ],
+        ),
+        ...parts.map(
+          (p) => pw.TableRow(
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(6),
+                child: pw.Text(p.name, style: const pw.TextStyle(fontSize: 10)),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(6),
+                child: pw.Text(
+                  p.price != null && p.price! > 0
+                      ? 'R\$ ${p.price!.toStringAsFixed(2)}'
+                      : '-',
+                  style: const pw.TextStyle(fontSize: 10),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(6),
+                child: pw.Text(
+                  p.affiliateUrl ?? '-',
+                  style: const pw.TextStyle(fontSize: 8, color: PdfColors.blue),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

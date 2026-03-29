@@ -112,6 +112,48 @@ class Order {
         'tempoExecucaoMinutos': tempoExecucaoMinutos,
     };
   }
+
+  Order copyWith({
+    String? id,
+    String? status,
+    String? priority,
+    String? orderType,
+    String? problemDescription,
+    String? equipmentBrand,
+    String? equipmentModel,
+    Equipamento? equipamento,
+    Checklist? checklist,
+    List<ChecklistItemInstanciado>? checklistInstanciado,
+    Cliente? cliente,
+    UserSummary? criador,
+    UserSummary? responsavel,
+    DateTime? dataPrevista,
+    DateTime? dataCriacao,
+    DateTime? dataFinalizacao,
+    DateTime? dataInicioExecucao,
+    int? tempoExecucaoMinutos,
+  }) {
+    return Order(
+      id: id ?? this.id,
+      status: status ?? this.status,
+      priority: priority ?? this.priority,
+      orderType: orderType ?? this.orderType,
+      problemDescription: problemDescription ?? this.problemDescription,
+      equipmentBrand: equipmentBrand ?? this.equipmentBrand,
+      equipmentModel: equipmentModel ?? this.equipmentModel,
+      equipamento: equipamento ?? this.equipamento,
+      checklist: checklist ?? this.checklist,
+      checklistInstanciado: checklistInstanciado ?? this.checklistInstanciado,
+      cliente: cliente ?? this.cliente,
+      criador: criador ?? this.criador,
+      responsavel: responsavel ?? this.responsavel,
+      dataPrevista: dataPrevista ?? this.dataPrevista,
+      dataCriacao: dataCriacao ?? this.dataCriacao,
+      dataFinalizacao: dataFinalizacao ?? this.dataFinalizacao,
+      dataInicioExecucao: dataInicioExecucao ?? this.dataInicioExecucao,
+      tempoExecucaoMinutos: tempoExecucaoMinutos ?? this.tempoExecucaoMinutos,
+    );
+  }
 }
 
 class Equipamento {

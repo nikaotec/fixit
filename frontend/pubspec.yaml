@@ -73,10 +73,13 @@ dependencies:
   flutter_image_compress: ^2.3.0
   path_provider: ^2.1.5
   url_launcher: ^6.3.2
+  google_mlkit_text_recognition: ^0.14.0
 
   crypto: any
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -85,6 +88,9 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+  mocktail: ^1.0.4
+  fake_cloud_firestore: ^3.1.0
+  firebase_auth_mocks: ^0.14.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import '../models/technician.dart';
+import '../providers/user_provider.dart';
 import '../services/firestore_technician_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -46,9 +48,27 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
     final text = isDark ? Colors.white : AppColors.textPrimary;
     final subtitle = isDark ? AppColors.slate300 : AppColors.slate600;
 
+    final userProvider = Provider.of<UserProvider>(context);
+    final isFavorite = userProvider.isTechnicianFavorite(_tech.id);
+
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(title: const Text('Perfil do Técnico')),
+      appBar: AppBar(
+        title: const Text('Perfil do Técnico'),
+        actions: [
+          IconButton(
+            icon: Icon(
+              isFavorite ? Icons.star : Icons.star_border,
+              color: isFavorite ? AppColors.warning : null,
+            ),
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              userProvider.toggleFavoriteTechnician(_tech.id);
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
@@ -255,6 +275,7 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
   }
 
   Future<void> _submitReview(double rating, String comment) async {
+    HapticFeedback.mediumImpact();
     setState(() => _isSubmitting = true);
     try {
       await FirestoreTechnicianService.submitReview(
@@ -432,7 +453,10 @@ class _ActionButton extends StatelessWidget {
     return SizedBox(
       height: 48,
       child: NeumorphicButton(
-        onPressed: onTap,
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
         isPrimary: true,
         borderRadius: 14,
         child: Row(
@@ -534,11 +558,18 @@ class _RatingRow extends StatelessWidget {
       children: List.generate(5, (index) {
         final value = index + 1;
         final selected = rating >= value;
-        return IconButton(
-          onPressed: () => onChanged(value.toDouble()),
-          icon: Icon(
-            selected ? Icons.star : Icons.star_border,
-            color: AppColors.warning,
+        return SizedBox(
+          width: 48,
+          height: 48,
+          child: IconButton(
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              onChanged(value.toDouble());
+            },
+            icon: Icon(
+              selected ? Icons.star : Icons.star_border,
+              color: AppColors.warning,
+            ),
           ),
         );
       }),

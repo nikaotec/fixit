@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/order.dart';
@@ -11,7 +13,12 @@ import 'firestore_helper.dart';
 /// - Analytics de tempo de execução
 /// - Validação de conclusão (todos obrigatórios concluídos)
 class FirestoreOrderService {
-  static final _auth = FirebaseAuth.instance;
+  static FirebaseAuth _auth = FirebaseAuth.instance;
+
+  /// Permite injetar o mock nos testes
+  static void initializeForTest(FirebaseAuth auth) {
+    _auth = auth;
+  }
 
   static Future<CollectionReference> _collection() =>
       FirestoreHelper.companyCollection('serviceOrders');
@@ -116,7 +123,9 @@ class FirestoreOrderService {
       'criador': {'id': _uid},
     };
 
-    final docRef = await col.add(data);
+    final docId = _generateShortId();
+    final docRef = col.doc(docId);
+    await docRef.set(data);
 
     // Audit Log: evento de criação
     await _addEvent(
@@ -244,6 +253,44 @@ class FirestoreOrderService {
   }
 
   // ---------------------------------------------------------------------------
+  // Repasse de Ordem de Serviço (Collaboration)
+  // ---------------------------------------------------------------------------
+
+  static Future<void> reassignOrder({
+    required String orderId,
+    required String targetTechnicianId,
+    required String targetTechnicianName,
+    required String reassignedById,
+    String? reason,
+  }) async {
+    final col = await _collection();
+    final updates = <String, dynamic>{
+      'responsavel': {'id': targetTechnicianId, 'name': targetTechnicianName},
+      'responsavelId': targetTechnicianId,
+      'reassignedById': reassignedById,
+      'status': 'REPASSADA',
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    if (reason != null && reason.trim().isNotEmpty) {
+      updates['reassignmentReason'] = reason;
+    }
+
+    await col.doc(orderId).update(updates);
+
+    await _addEvent(
+      orderId: orderId,
+      col: col,
+      type: 'orderReassigned',
+      payload: {
+        'toId': targetTechnicianId,
+        'toName': targetTechnicianName,
+        'fromId': reassignedById,
+        'reason': reason,
+      },
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // Leitura do Audit Log
   // ---------------------------------------------------------------------------
 
@@ -272,6 +319,14 @@ class FirestoreOrderService {
   // ---------------------------------------------------------------------------
   // Helpers privados
   // ---------------------------------------------------------------------------
+
+  static String _generateShortId() {
+    final now = DateTime.now();
+    final datePart =
+        '${now.year.toString().substring(2)}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+    final randomPart = Random().nextInt(9999).toString().padLeft(4, '0');
+    return 'OS-$datePart-$randomPart';
+  }
 
   /// Deep Clone: copia os itens do template adicionando campos de execução.
   static List<Map<String, dynamic>> _cloneChecklist(

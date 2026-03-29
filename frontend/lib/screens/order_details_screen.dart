@@ -17,7 +17,6 @@ import '../services/firestore_order_service.dart';
 import '../services/firestore_technician_service.dart';
 import '../providers/user_provider.dart';
 import '../models/technician.dart';
-import 'maintenance_execution_entry_screen.dart';
 import 'execution_flow_screen.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
@@ -534,22 +533,26 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   Future<void> _reassignOrder(Technician tech) async {
+    final currentUserId = Provider.of<UserProvider>(context, listen: false).id;
+    if (currentUserId == null) return;
+
     try {
       showDialog(
         context: context,
         barrierDismissible: false,
         builder: (_) => const Center(child: CircularProgressIndicator()),
       );
-      await FirestoreOrderService.assignTechnician(
+      await FirestoreOrderService.reassignOrder(
         orderId: _order.id,
-        technicianId: tech.id,
-        technicianName: tech.name,
+        targetTechnicianId: tech.id,
+        targetTechnicianName: tech.name,
+        reassignedById: currentUserId,
       );
       if (!mounted) return;
       Navigator.pop(context); // Close loading
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('OS reatribuída com sucesso!'),
+          content: Text('OS repassada com sucesso!'),
           backgroundColor: AppColors.success,
         ),
       );
@@ -558,7 +561,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       Navigator.pop(context); // close loading
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao reatribuir: $e'),
+          content: Text('Erro ao repassar: $e'),
           backgroundColor: AppColors.danger,
         ),
       );
@@ -695,126 +698,18 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   Future<void> _showStartMaintenanceOptions() async {
-    if (_order.orderType != 'MANUTENCAO') {
-      if (!mounted) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ExecutionFlowScreen(
-            orderId: _order.id,
-            orderType: _order.orderType,
-          ),
-        ),
-      );
-      return;
-    }
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final text = isDark ? Colors.white : AppColors.textPrimary;
-    final subtitle = isDark ? AppColors.slate300 : AppColors.slate600;
-    final surface = isDark ? AppColors.surfaceDarkTheme : Colors.white;
-    final l10n = AppLocalizations.of(context)!;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.slate700 : AppColors.slate200,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.maintenanceExecutionStartTitle,
-                style: AppTypography.subtitle1.copyWith(
-                  color: text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.chooseEquipmentIdentification,
-                style: AppTypography.bodyTextSmall.copyWith(color: subtitle),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const MaintenanceExecutionEntryScreen(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.qr_code_scanner),
-                label: Text(l10n.scanQrCodeButton),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  await _showManualCodeDialog();
-                },
-                icon: const Icon(Icons.keyboard),
-                label: Text(l10n.typeCodeButton),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _showManualCodeDialog() async {
-    final controller = TextEditingController();
-    final l10n = AppLocalizations.of(context)!;
-    final code = await showDialog<String?>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(l10n.equipmentCodeLabel),
-          content: TextField(
-            controller: controller,
-            decoration: InputDecoration(hintText: l10n.equipmentCodeHint),
-            textInputAction: TextInputAction.done,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                final value = controller.text.trim();
-                Navigator.pop(context, value.isEmpty ? null : value);
-              },
-              child: Text(l10n.continueButton),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (code == null || code.isEmpty || !mounted) return;
+    if (!mounted) return;
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            MaintenanceExecutionEntryScreen(initialEquipmentCode: code),
+        builder: (_) => ExecutionFlowScreen(
+          orderId: _order.id,
+          qrPayload: _order.equipamento.qrCode.isNotEmpty
+              ? _order.equipamento.qrCode
+              : null,
+          equipmentTitle: _order.equipamento.nome,
+          orderType: _order.orderType,
+        ),
       ),
     );
   }

@@ -3,8 +3,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 /// Helper to get the current user's company path in Firestore.
 class FirestoreHelper {
-  static final _firestore = FirebaseFirestore.instance;
-  static final _auth = FirebaseAuth.instance;
+  static FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static FirebaseAuth _auth = FirebaseAuth.instance;
+
+  /// Permite injeção de dependência estática para testes unitários
+  static void initializeForTest(
+    FirebaseFirestore firestore,
+    FirebaseAuth auth,
+  ) {
+    _firestore = firestore;
+    _auth = auth;
+  }
 
   static String get uid {
     final user = _auth.currentUser;

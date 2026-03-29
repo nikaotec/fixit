@@ -6,10 +6,14 @@ import 'package:image_picker/image_picker.dart';
 import '../models/execution_models.dart';
 import '../models/local_photo.dart';
 import '../models/inventory_item.dart';
+import '../models/quotation_model.dart';
 import '../widgets/signature_pad_widget.dart';
 import '../l10n/app_localizations.dart';
 
 import '../services/analytics_service.dart';
+import '../services/affiliate_search_service.dart';
+import '../services/firestore_inventory_service.dart';
+import 'quotation_editor_screen.dart';
 import '../services/firestore_execution_service.dart';
 import '../services/pdf_generator_service.dart';
 import '../services/speech_service.dart';
@@ -28,7 +32,6 @@ class ExecutionReviewScreen extends StatefulWidget {
   final Map<String, bool> itemStatus;
   final Map<String, TextEditingController> observations;
   final Map<String, List<LocalPhoto>> pendingEvidence;
-  final Map<String, List<InventoryItem>> selectedParts;
   final String orderType;
   final TextEditingController? serviceDescriptionController;
 
@@ -40,7 +43,6 @@ class ExecutionReviewScreen extends StatefulWidget {
     required this.itemStatus,
     required this.observations,
     required this.pendingEvidence,
-    this.selectedParts = const {},
     required this.orderType,
     this.serviceDescriptionController,
   });
@@ -62,6 +64,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   Uint8List? _signatureBytes;
   final List<LocalPhoto> _executionPhotos = [];
   bool _isSaving = false;
+  final List<InventoryItem> _usedParts = [];
 
   @override
   void initState() {
@@ -234,6 +237,10 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             const SizedBox(height: 16),
             _buildExecutionPhotos(isDark),
             const SizedBox(height: 16),
+            if (_isMaintenance()) ...[
+              _buildUsedPartsSection(isDark),
+              const SizedBox(height: 16),
+            ],
             _buildSignatureSection(isDark),
             const SizedBox(height: 32),
             NeumorphicButton(
@@ -354,14 +361,6 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             'Evidências: $evidenceCount',
             style: AppTypography.caption.copyWith(color: subtitle),
           ),
-          if (widget.selectedParts.containsKey(item.id) &&
-              widget.selectedParts[item.id]!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Peças: ${widget.selectedParts[item.id]!.length}',
-              style: AppTypography.caption.copyWith(color: subtitle),
-            ),
-          ],
         ],
       ),
     );
@@ -657,16 +656,12 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
         for (final item in widget.items) {
           final status = widget.itemStatus[item.id] ?? false;
           final observation = widget.observations[item.id]?.text;
-          final parts = widget.selectedParts[item.id]
-              ?.map((p) => p.toMap())
-              .toList();
           final response = await FirestoreExecutionService.recordItem(
             orderId: widget.orderId,
             executionId: widget.executionId,
             checklistItemId: item.id,
             status: status,
             observation: observation,
-            parts: parts,
           );
           execItemIds[item.id] = response.id;
         }
@@ -702,6 +697,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
         executionId: widget.executionId,
         signatureBytes: _signatureBytes,
         finalObservation: _finalObservationController.text.trim(),
+        usedParts: _usedParts,
       );
 
       AnalyticsService.logExecutionFinalized(
@@ -741,6 +737,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
         signatureBytes: _signatureBytes,
         finalObservation: _finalObservationController.text.trim(),
         orderType: widget.orderType,
+        usedParts: _usedParts,
       );
 
       await Printing.sharePdf(
@@ -783,5 +780,306 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Widget _buildUsedPartsSection(bool isDark) {
+    return NeumorphicContainer(
+      padding: const EdgeInsets.all(16),
+      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      borderRadius: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Peças Utilizadas',
+            style: AppTypography.headline3.copyWith(
+              color: isDark ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_usedParts.isNotEmpty) ...[
+            ..._usedParts.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final part = entry.value;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.slate800 : AppColors.slate200,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            part.name,
+                            style: AppTypography.bodyText.copyWith(
+                              color: isDark
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            'Quantidade: 1 | Valor: R\$ ${part.price?.toStringAsFixed(2) ?? "0.00"}',
+                            style: AppTypography.captionSmall.copyWith(
+                              color: isDark
+                                  ? AppColors.slate400
+                                  : AppColors.slate600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: AppColors.danger),
+                      onPressed: () {
+                        setState(() {
+                          _usedParts.removeAt(idx);
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 12),
+          ],
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _showLocalPartSelectionModal,
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: const Text('Estoque Local'),
+              ),
+              OutlinedButton.icon(
+                onPressed: _showAffiliatePartSelectionModal,
+                icon: const Icon(Icons.travel_explore),
+                label: const Text('Busca Parceiros'),
+              ),
+            ],
+          ),
+          if (_usedParts.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            NeumorphicButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => QuotationEditorScreen(
+                      orderId: widget.orderId,
+                      initialDescription:
+                          'Orçamento de Peças para a OS ${widget.orderId}',
+                      initialItems: _usedParts
+                          .map(
+                            (p) => QuotationItem(
+                              id: DateTime.now().millisecondsSinceEpoch
+                                  .toString(),
+                              name: p.name,
+                              quantity: 1,
+                              price: p.price ?? 0.0,
+                              storeLink: p.affiliateUrl,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                );
+              },
+              isPrimary: false,
+              color: AppColors.warning,
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.request_quote_rounded, color: Colors.white),
+                  SizedBox(width: 8),
+                  Text(
+                    'Gerar Orçamento Oficial',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showLocalPartSelectionModal() async {
+    final queryController = TextEditingController();
+    List<InventoryItem> searchResults = [];
+    bool isSearching = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            void performSearch() async {
+              setModalState(() => isSearching = true);
+              final results = await FirestoreInventoryService.searchInventory(
+                queryController.text,
+              );
+              setModalState(() {
+                searchResults = results;
+                isSearching = false;
+              });
+            }
+
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.8,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.surfaceDarkTheme
+                    : AppColors.surfaceLight,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Text(
+                    'Estoque Local',
+                    style: AppTypography.headline3.copyWith(
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  NeumorphicInput(
+                    controller: queryController,
+                    labelText: 'Buscar peça',
+                    hintText: 'Nome ou código',
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.search),
+                      onPressed: performSearch,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (isSearching)
+                    const Center(child: CircularProgressIndicator())
+                  else
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: searchResults.length,
+                        itemBuilder: (context, index) {
+                          final item = searchResults[index];
+                          return ListTile(
+                            title: Text(
+                              item.name,
+                              style: TextStyle(
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'R\$ ${item.price?.toStringAsFixed(2) ?? "0.00"}',
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(
+                                Icons.add_circle,
+                                color: AppColors.primary,
+                              ),
+                              onPressed: () {
+                                setState(() => _usedParts.add(item));
+                                Navigator.pop(context);
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _showAffiliatePartSelectionModal() async {
+    final queryController = TextEditingController();
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return Container(
+          height: MediaQuery.of(context).size.height * 0.5,
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Text(
+                'Buscar Partes em Parceiros',
+                style: AppTypography.headline3.copyWith(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              NeumorphicInput(
+                controller: queryController,
+                labelText: 'Qual peça você precisa?',
+                hintText: 'Ex: Filtro de óleo',
+              ),
+              const SizedBox(height: 24),
+              Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                alignment: WrapAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      AffiliateSearchService.searchMercadoLivre(
+                        'fixit',
+                        queryController.text,
+                      );
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.store),
+                    label: const Text('Mercado Livre'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      AffiliateSearchService.searchAmazon(
+                        'fixit',
+                        queryController.text,
+                      );
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.shopping_cart),
+                    label: const Text('Amazon'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

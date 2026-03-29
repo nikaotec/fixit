@@ -284,17 +284,54 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
       }
     }
 
+    if (permission == LocationPermission.deniedForever) {
+      if (mounted) {
+        setState(() => _isCapturingLocation = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.locationPermissionsDeniedForever,
+            ),
+          ),
+        );
+      }
+      return;
+    }
+
     try {
-      Position position = await Geolocator.getCurrentPosition();
-      final lat = position.latitude;
-      final long = position.longitude;
+      Position? position;
+      try {
+        position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 10),
+        );
+      } on TimeoutException {
+        position = await Geolocator.getLastKnownPosition();
+      }
+
+      if (position == null) {
+        try {
+          position = await Geolocator.getCurrentPosition(
+            desiredAccuracy: LocationAccuracy.low,
+            timeLimit: const Duration(seconds: 5),
+          );
+        } catch (_) {}
+      }
+
+      if (position == null) {
+        throw Exception('Timeout ao obter localização e sem posição anterior');
+      }
+
+      final pos = position;
+      final lat = pos.latitude;
+      final long = pos.longitude;
 
       if (mounted) {
         _isProgrammaticUpdate = true;
 
         setState(() {
-          _latController.text = position.latitude.toString();
-          _longController.text = position.longitude.toString();
+          _latController.text = lat.toString();
+          _longController.text = long.toString();
         });
 
         _updateMapFromCoords(lat, long);

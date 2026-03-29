@@ -5,6 +5,7 @@ class InventoryItem {
   final String? description;
   final double? price;
   final int stockQuantity;
+  final String? affiliateUrl;
 
   InventoryItem({
     required this.id,
@@ -13,6 +14,7 @@ class InventoryItem {
     this.description,
     this.price,
     this.stockQuantity = 0,
+    this.affiliateUrl,
   });
 
   factory InventoryItem.fromMap(Map<String, dynamic> map, String docId) {
@@ -23,6 +25,7 @@ class InventoryItem {
       description: map['description'] ?? map['descricao'],
       price: (map['price'] ?? map['preco'] as num?)?.toDouble(),
       stockQuantity: map['stockQuantity'] ?? map['estoque'] ?? 0,
+      affiliateUrl: map['affiliateUrl'],
     );
   }
 
@@ -33,6 +36,7 @@ class InventoryItem {
       if (description != null) 'description': description,
       if (price != null) 'price': price,
       'stockQuantity': stockQuantity,
+      if (affiliateUrl != null) 'affiliateUrl': affiliateUrl,
     };
   }
 }

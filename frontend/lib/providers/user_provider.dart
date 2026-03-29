@@ -28,6 +28,7 @@ class UserProvider with ChangeNotifier {
   String? _name;
   String? _email;
   String? _companyId;
+  List<String> _favoriteTechnicianUids = [];
 
   String? get id => _auth.currentUser?.uid;
   bool get isAuthenticated => _auth.currentUser != null;
@@ -36,6 +37,11 @@ class UserProvider with ChangeNotifier {
   String? get email => _email ?? _auth.currentUser?.email;
   String? get photoURL => _auth.currentUser?.photoURL;
   String? get companyId => _companyId;
+  List<String> get favoriteTechnicianUids => _favoriteTechnicianUids;
+
+  bool isTechnicianFavorite(String technicianUid) {
+    return _favoriteTechnicianUids.contains(technicianUid);
+  }
 
   bool get isAdmin => _role == 'ADMIN';
   bool get isTechnician => _role == 'TECHNICIAN' || _role == 'TECNICO';
@@ -123,6 +129,9 @@ class UserProvider with ChangeNotifier {
         _email = data['email'] ?? user.email;
         _role = data['role'] ?? 'TECHNICIAN';
         _companyId = data['companyId'];
+        _favoriteTechnicianUids = List<String>.from(
+          data['favoriteTechnicianUids'] ?? [],
+        );
 
         if (_companyId == null) {
           // If user exists but has no company, create one
@@ -153,6 +162,7 @@ class UserProvider with ChangeNotifier {
           'email': _email ?? '',
           'role': _role,
           'companyId': _companyId,
+          'favoriteTechnicianUids': [],
           'createdAt': FieldValue.serverTimestamp(),
         });
       }
@@ -162,6 +172,10 @@ class UserProvider with ChangeNotifier {
       if (_email != null) await prefs.setString('email', _email!);
       if (_role != null) await prefs.setString('role', _role!);
       if (_companyId != null) await prefs.setString('companyId', _companyId!);
+      await prefs.setStringList(
+        'favoriteTechnicianUids',
+        _favoriteTechnicianUids,
+      );
 
       notifyListeners();
     } catch (e) {
@@ -308,6 +322,33 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  Future<void> toggleFavoriteTechnician(String technicianUid) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    if (_favoriteTechnicianUids.contains(technicianUid)) {
+      _favoriteTechnicianUids.remove(technicianUid);
+    } else {
+      _favoriteTechnicianUids.add(technicianUid);
+    }
+
+    notifyListeners();
+
+    try {
+      await _firestore.collection('users').doc(user.uid).update({
+        'favoriteTechnicianUids': _favoriteTechnicianUids,
+      });
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        'favoriteTechnicianUids',
+        _favoriteTechnicianUids,
+      );
+    } catch (e) {
+      debugPrint('Failed to update favorite technicians: $e');
+    }
+  }
+
   Future<void> logout() async {
     try {
       await GoogleAuthService().signOut();
@@ -336,6 +377,8 @@ class UserProvider with ChangeNotifier {
     _email = prefs.getString('email') ?? user.email;
     _role = prefs.getString('role');
     _companyId = prefs.getString('companyId');
+    _favoriteTechnicianUids =
+        prefs.getStringList('favoriteTechnicianUids') ?? [];
 
     notifyListeners();
     PushNotificationService.initialize();

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
 import '../models/execution_models.dart';
+import '../models/inventory_item.dart';
 import 'firestore_helper.dart';
 import 'firestore_technician_service.dart';
 
@@ -277,6 +278,7 @@ class FirestoreExecutionService {
     required String executionId,
     required Uint8List? signatureBytes,
     String? finalObservation,
+    required List<InventoryItem> usedParts,
   }) async {
     String? signatureUrl;
     if (signatureBytes != null && signatureBytes.isNotEmpty) {
@@ -313,6 +315,7 @@ class FirestoreExecutionService {
       if (finalObservation != null && finalObservation.isNotEmpty)
         'finalObservation': finalObservation,
       'completedAt': FieldValue.serverTimestamp(),
+      'usedParts': usedParts.map((p) => p.toMap()).toList(),
     });
 
     // Update order status

@@ -2,10 +2,15 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/technician.dart';
+import 'firestore_helper.dart';
 
 class FirestoreTechnicianService {
   static Future<List<Technician>> getAll() async {
-    final snapshot = await FirebaseFirestore.instance.collection('users').get();
+    final companyId = await FirestoreHelper.getCompanyId();
+    final snapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('companyId', isEqualTo: companyId)
+        .get();
     return snapshot.docs.map((doc) {
       return Technician.fromMap(doc.data(), doc.id);
     }).toList();
@@ -13,16 +18,23 @@ class FirestoreTechnicianService {
 
   // Helper to match existing signature
   static Future<List<Technician>> search({required String query}) async {
+    final q = query.toLowerCase().trim();
+
+    // 1. Busca GLOBAL todos os usuários
+    // Como a regra de segurança permite "if isAuth()", isso irá trazer todos os perfis públicos.
     final snapshot = await FirebaseFirestore.instance.collection('users').get();
-    final all = snapshot.docs
+
+    final allUsers = snapshot.docs
         .map((doc) => Technician.fromMap(doc.data(), doc.id))
         .toList();
 
-    final q = query.toLowerCase();
-    return all.where((t) {
+    // 2. Filtro local global na lista com nome contendo >= 3 letras ou e-mail exato/contido
+    final List<Technician> results = allUsers.where((t) {
       return t.name.toLowerCase().contains(q) ||
           (t.email?.toLowerCase().contains(q) ?? false);
     }).toList();
+
+    return results;
   }
 
   static Future<Set<String>> getFavorites() async {
@@ -34,7 +46,13 @@ class FirestoreTechnicianService {
   static Future<List<Technician>> getFavoriteDetails() async {
     final ids = await getFavorites();
     if (ids.isEmpty) return [];
-    final all = await getAll();
+
+    // Precisamos buscar globalmente para que os favoritos de fora da empresa também apareçam nos ComboBoxes
+    final snapshot = await FirebaseFirestore.instance.collection('users').get();
+    final all = snapshot.docs
+        .map((doc) => Technician.fromMap(doc.data(), doc.id))
+        .toList();
+
     return all.where((t) => ids.contains(t.id)).toList();
   }
 

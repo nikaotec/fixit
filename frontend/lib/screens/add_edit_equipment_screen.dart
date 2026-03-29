@@ -217,11 +217,26 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
     }
 
     try {
-      Position position = await Geolocator.getCurrentPosition();
+      Position? position;
+      try {
+        position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+          timeLimit: const Duration(seconds: 10),
+        );
+      } on TimeoutException {
+        position = await Geolocator.getLastKnownPosition();
+      }
+
+      if (position == null) {
+        throw Exception('Timeout ao obter localização e sem posição anterior');
+      }
+
+      final pos = position;
+
       if (mounted) {
         setState(() {
-          _latController.text = position.latitude.toString();
-          _longController.text = position.longitude.toString();
+          _latController.text = pos.latitude.toString();
+          _longController.text = pos.longitude.toString();
           _isCapturingLocation = false;
         });
       }
