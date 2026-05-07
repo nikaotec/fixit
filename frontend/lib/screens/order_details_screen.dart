@@ -80,8 +80,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final currentUserId = Provider.of<UserProvider>(context).id;
-    final surface = isDark ? AppColors.surfaceDarkTheme : Colors.white;
-    final border = isDark ? AppColors.borderDefaultDark : AppColors.borderLight;
 
     return Scaffold(
       backgroundColor: isDark
@@ -144,7 +142,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.12),
+                  color: AppColors.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.build, color: AppColors.primary),

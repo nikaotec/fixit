@@ -81,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.primary.withOpacity(0.1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         width: 4,
                       ),
                       image:
@@ -95,11 +95,11 @@ class ProfileScreen extends StatelessWidget {
                       color:
                           userProvider.photoURL == null ||
                               userProvider.photoURL!.isEmpty
-                          ? AppColors.primary.withOpacity(0.12)
+                          ? AppColors.primary.withValues(alpha: 0.12)
                           : null,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),
@@ -339,7 +339,9 @@ class ProfileScreen extends StatelessWidget {
             border: isLast
                 ? null
                 : Border(
-                    bottom: BorderSide(color: borderColor.withOpacity(0.5)),
+                    bottom: BorderSide(
+                      color: borderColor.withValues(alpha: 0.5),
+                    ),
                   ),
           ),
           child: Row(
@@ -348,7 +350,7 @@ class ProfileScreen extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, color: AppColors.primary, size: 20),
@@ -450,7 +452,7 @@ class ProfileScreen extends StatelessWidget {
           height: 16,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: Colors.grey.withOpacity(0.3)),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
           ),
           child: Center(
             child: Text(

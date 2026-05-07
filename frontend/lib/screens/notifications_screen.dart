@@ -117,7 +117,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     leading: CircleAvatar(
                       backgroundColor: isRead
                           ? (isDark ? AppColors.slate700 : AppColors.slate200)
-                          : AppColors.primary.withOpacity(0.2),
+                          : AppColors.primary.withValues(alpha: 0.2),
                       child: Icon(
                         Icons.notifications,
                         color: isRead

@@ -289,10 +289,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
     return Container(
       decoration: BoxDecoration(
         color: (isDark ? AppColors.backgroundDarkTheme : Colors.white)
-            .withOpacity(0.8),
+            .withValues(alpha: 0.8),
         border: Border(
           bottom: BorderSide(
-            color: (isDark ? Colors.white : Colors.black).withOpacity(0.05),
+            color: (isDark ? Colors.white : Colors.black).withValues(
+              alpha: 0.05,
+            ),
           ),
         ),
       ),
@@ -454,8 +456,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   color: isDark ? const Color(0xFF2C3B4E) : AppColors.slate100,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: (isDark ? Colors.white : Colors.black).withOpacity(
-                      0.1,
+                    color: (isDark ? Colors.white : Colors.black).withValues(
+                      alpha: 0.1,
                     ),
                   ),
                   image: item['imageUrl'] != null
@@ -491,10 +493,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.1),
+                            color: statusColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
-                              color: statusColor.withOpacity(0.2),
+                              color: statusColor.withValues(alpha: 0.2),
                             ),
                           ),
                           child: Text(

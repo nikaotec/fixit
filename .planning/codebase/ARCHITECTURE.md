@@ -1,163 +1,141 @@
----
-title: ARCHITECTURE
-date: 2026-05-06
----
+# Codebase Architecture
 
-# Architecture
+## Project Overview
 
-## Overview
+**Project Name:** FixIt - Sistema de Ordem de Serviço
+**Type:** Flutter/Firebase Mobile Application
+**Platform:** Cross-platform (Android/iOS)
 
-FixIt follows a **layered architecture** with Provider for state management, GoRouter for navigation, and Firebase for backend services. The app is structured around service-oriented design with clear separation between UI, business logic, and data access.
+## Technology Stack
 
----
+- **Frontend:** Flutter (Dart)
+- **Backend:** Firebase Serverless
+  - Authentication (Google + Email/Password)
+  - Firestore (NoSQL, offline-enabled)
+  - Storage (images, PDFs)
+  - Cloud Messaging (push notifications)
+- **State Management:** Provider
+- **Navigation:** GoRouter
+- **Offline:** FlutterMapTileCaching (FMTC ObjectBox)
+- **Localization:** flutter_localizations (10+ languages)
 
 ## Architecture Pattern
 
-### Provider + ChangeNotifier
-
-- **State Management**: `provider: ^6.1.1` with `ChangeNotifier`
-- **Primary Provider**: `UserProvider` in `frontend/lib/providers/user_provider.dart`
-- **Pattern**: UserProvider manages authentication state, theme, locale, and user profile
-
-```dart
-// main.dart
-MultiProvider(
-  providers: [
-    ChangeNotifierProvider(create: (_) => UserProvider()..tryAutoLogin()),
-  ],
-  child: const MyApp(),
-)
-```
-
-### GoRouter for Navigation
-
-- **Routing**: Declarative routing with `go_router: ^17.1.0`
-- **Redirect Logic**: Authentication-based redirects
-- **Observers**: FirebaseAnalyticsObserver for tracking
-
----
-
-## Layer Structure
+Clean Architecture with service layer:
 
 ```
 lib/
-├── main.dart              # Entry point, app initialization
-├── firebase_options.dart  # Firebase config
-├── providers/             # State management
-│   └── user_provider.dart
-├── screens/               # UI screens (pages)
-├── services/              # Business logic & data access
-├── models/                # Data models
-├── widgets/               # Reusable UI components
-├── theme/                 # App theming
-├── utils/                 # Utility functions
-└── l10n/                  # Localization
+├── models/          # Data models (Dart classes)
+├── services/       # Firestore/Backend integration
+├── providers/       # State management (Provider)
+├── screens/        # UI screens/pages
+├── widgets/        # Reusable UI components
+├── theme/          # App theming (colors, typography)
+├── utils/          # Utilities (validators, codecs)
+└── l10n/           # Localization files
 ```
 
----
+## Core Features Implemented
 
-## Data Flow
+### 1. Authentication
+- Google Sign-In
+- Email/Password registration
+- Session persistence (Firestore)
+- Multi-tenant (per-company isolation)
 
-### Service Pattern
+### 2. Service Orders (Ordens de Serviço)
+- Create OS with client/equipment selection
+- Status workflow: Created → Assigned → In Progress → Review → Completed
+- PDF report generation
+- Quotation/Approval flow
+- Event timeline tracking
 
-Each data domain has a corresponding service class:
+### 3. Client Management
+- CRUD operations
+- Equipment association
+- Geocoding integration
 
-- **Order**: `firestore_order_service.dart` → Firestore
-- **Client**: `firestore_client_service.dart` → Firestore
-- **Technician**: `firestore_technician_service.dart` → Firestore
-- **Quotation**: `firestore_quotation_service.dart` → Firestore
-- **Inventory**: `firestore_inventory_service.dart` → Firestore
-- **Execution**: `firestore_execution_service.dart` → Firestore
-- **Equipment**: `firestore_equipment_service.dart` → Firestore
-- **Checklist**: `firestore_checklist_service.dart` → Firestore
-- **Notification**: `firestore_notification_service.dart` → Firestore
+### 4. Equipment Management
+- QR code scanning
+- Equipment details/inventory
+- Link to service orders
 
-### Model → Service → Screen Flow
+### 5. Checklist System
+- Template creation
+- Dynamic checklist execution
+- Photo evidence capture
+- Mandatory photo validation
 
-1. **Model** (`lib/models/*.dart`): Data classes with JSON serialization
-2. **Service** (`lib/services/firestore_*.dart`): Firestore CRUD operations
-3. **Screen** (`lib/screens/*.dart`): UI consumption via Provider
+### 6. Technician Management
+- Profile management
+- Expert score/rating system
+- Performance tracking
 
----
+### 7. Execution Flow
+- Step-by-step execution UI
+- Voice input support
+- Signature capture
+- Photo evidence
+- Review/approval workflow
 
-## Key Abstractions
+### 8. Notifications
+- Local notifications
+- Push notifications (Firebase)
+- In-app notification center
 
-### Firestore Helper
+### 9. Reports
+- PDF generation ( quotation reports)
+- Execution reports
 
-- **File**: `frontend/lib/services/firestore_helper.dart`
-- **Purpose**: Common Firestore utilities (batch writes, transactions)
-
-### Order Event Utils
-
-- **File**: `frontend/lib/services/order_event_utils.dart`
-- **Purpose**: Order state machine logic, event handling
-
----
-
-## Authentication Flow
-
-1. App starts → `UserProvider.tryAutoLogin()`
-2. Check stored credentials
-3. If valid → set authenticated state
-4. Router redirect checks `userProvider.isAuthenticated`
-5. Unauthenticated → redirect to `/login`
-
----
-
-## Entry Points
-
-### Frontend
-- **Main**: `frontend/lib/main.dart`
-- **Routes**: Defined in GoRouter (lines 73-113 in main.dart)
-
-### Backend
-- **Entry**: `functions/src/index.ts`
-- **Triggers**: HTTP, Firestore events, pub/sub
-
----
-
-## Theming
-
-- **Theme**: `frontend/lib/theme/app_theme.dart`
-- **Colors**: `frontend/lib/theme/app_colors.dart`
-- **Typography**: `frontend/lib/theme/app_typography.dart`
-- **Pattern**: Light/dark theme with user preference (themeMode)
-
----
-
-## Offline Support
-
-### Firestore
-- Persistence enabled with unlimited cache
-- Automatic sync when online
-
-### Map Tiles
-- `flutter_map_tile_caching` with ObjectBox
-- Downloaded tiles available offline
-
----
-
-## Backend Architecture (Cloud Functions)
-
-```
-functions/src/
-├── index.ts              # Main entry
-├── analytics/            # Analytics calculations
-│   └── calculateMTBF.ts
-└── notifications/        # Push notification handling
-```
-
----
+### 10. Inventory
+- Equipment tracking
+- Stock management
 
 ## Data Models
 
-Key models in `frontend/lib/models/`:
-- `order.dart` — Service order
-- `user_profile.dart` — User/technician profile
-- `client.dart` — Client data
-- `technician.dart` — Technician data
-- `quotation.dart` — Quotation/estimate
-- `inventory_item.dart` — Inventory items
-- `execution_models.dart` — Execution flow data
-- `order_event.dart` — Order state events
-- `local_photo.dart` — Photo metadata
+| Model | Description |
+|-------|------------|
+| Order | Service order (main entity) |
+| UserProfile | User/technician data |
+| Technician | Technician details + scores |
+| Quotation | Price quotes for OS |
+| InventoryItem | Equipment inventory |
+| OrderEvent | Timeline events |
+| ExecutionModels | Execution step data |
+
+## Firestore Collections
+
+Based on service files, collections include:
+- `users`
+- `clients`
+- `orders`
+- `equipment`
+- `checklists`
+- `checklistTemplates`
+- `quotations`
+- `technicians`
+- `notifications`
+- `inventory`
+
+## Security Rules
+
+Client-side company isolation via Firestore Rules:
+- Users can only access data from their company
+
+## Key Integrations
+
+- Firebase (Auth, Firestore, Storage, Messaging, Analytics)
+- Google Maps/Geocoding
+- GoRouter (navigation)
+- Provider (state)
+- PDF generation (report builder)
+
+## Current State
+
+**Status:** Production-ready Flutter app
+**Code Size:** 100+ Dart files
+**Localization:** 10+ languages
+**Offline Support:** Enabled (Firestore persistence)
+
+---
+*Mapped: 2025-05-06 during new-project initialization*

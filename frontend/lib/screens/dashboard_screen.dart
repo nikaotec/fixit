@@ -600,7 +600,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, color: AppColors.primary, size: 24),
@@ -785,7 +785,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark ? badge.bg.withOpacity(0.2) : badge.bg,
+                    color: isDark ? badge.bg.withValues(alpha: 0.2) : badge.bg,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -793,7 +793,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: AppTypography.overline.copyWith(
                       fontSize: 10,
                       color: isDark
-                          ? badge.color.withOpacity(0.8)
+                          ? badge.color.withValues(alpha: 0.8)
                           : badge.color,
                       letterSpacing: 0.5,
                       height: 1.0,
@@ -1027,22 +1027,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
       case 'COMPLETED':
         return isDark
             ? AppColors.statusCompletedBorderDark
-            : AppColors.statusCompletedText.withOpacity(0.2);
+            : AppColors.statusCompletedText.withValues(alpha: 0.2);
       case 'ATRASADA':
       case 'OVERDUE':
       case 'CANCELADA':
         return isDark
             ? AppColors.statusFailedBorderDark
-            : AppColors.statusFailedText.withOpacity(0.2);
+            : AppColors.statusFailedText.withValues(alpha: 0.2);
       case 'EM_ANDAMENTO':
       case 'IN_PROGRESS':
         return isDark
             ? AppColors.statusInProgressBorderDark
-            : AppColors.statusInProgressText.withOpacity(0.2);
+            : AppColors.statusInProgressText.withValues(alpha: 0.2);
       default:
         return isDark
             ? AppColors.statusPendingBorderDark
-            : AppColors.statusPendingText.withOpacity(0.2);
+            : AppColors.statusPendingText.withValues(alpha: 0.2);
     }
   }
 
@@ -1065,14 +1065,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (raw.contains('alta') || raw.contains('high')) {
       return _BadgeData(
         text: l10n.priorityHigh,
-        bg: AppColors.warningLight.withOpacity(0.3),
+        bg: AppColors.warningLight.withValues(alpha: 0.3),
         color: Colors.orange[900]!,
       );
     }
     if (raw.contains('media') || raw.contains('medium')) {
       return _BadgeData(
         text: l10n.priorityMedium,
-        bg: AppColors.infoLight.withOpacity(0.3),
+        bg: AppColors.infoLight.withValues(alpha: 0.3),
         color: AppColors.infoDark,
       );
     }

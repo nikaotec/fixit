@@ -351,7 +351,8 @@ class UserProvider with ChangeNotifier {
 
   Future<void> logout() async {
     try {
-      await GoogleAuthService().signOut();
+      final googleAuthService = GoogleAuthService();
+      await googleAuthService.signOut();
     } catch (_) {}
     await _auth.signOut();
 

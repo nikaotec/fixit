@@ -20,7 +20,6 @@ class UserProfileScreen extends StatefulWidget {
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
   final FirestoreProfileService _profileService = FirestoreProfileService();
-  final ExpertScoreService _expertService = ExpertScoreService();
 
   UserProfileModel? _profile;
   Map<String, dynamic>? _expertStats;
@@ -38,7 +37,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       final userProvider = Provider.of<UserProvider>(context, listen: false);
       if (userProvider.id != null) {
         final profile = await _profileService.getProfile(userProvider.id!);
-        final stats = await _expertService.getTechnicianStats(userProvider.id!);
+        final stats = await ExpertScoreService.getTechnicianStats(
+          userProvider.id!,
+        );
 
         setState(() {
           _profile = profile;
@@ -184,7 +185,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         children: [
           CircleAvatar(
             radius: 48,
-            backgroundColor: AppColors.primary.withOpacity(0.1),
+            backgroundColor: AppColors.primary.withValues(alpha: 0.1),
             backgroundImage:
                 _profile!.photoUrl != null && _profile!.photoUrl!.isNotEmpty
                 ? NetworkImage(_profile!.photoUrl!)
@@ -249,9 +250,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       decoration: BoxDecoration(
-        color: badgeColor.withOpacity(0.1),
+        color: badgeColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: badgeColor.withOpacity(0.3)),
+        border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -342,8 +343,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               runSpacing: 8,
               children: badges.map((badge) {
                 return Chip(
-                  backgroundColor: AppColors.primary.withOpacity(0.1),
-                  side: BorderSide(color: AppColors.primary.withOpacity(0.2)),
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                  side: BorderSide(
+                    color: AppColors.primary.withValues(alpha: 0.2),
+                  ),
                   label: Text(
                     badge,
                     style: AppTypography.captionSmall.copyWith(
@@ -450,7 +453,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               backgroundColor: isDark
                   ? AppColors.surfaceDarkTheme
                   : AppColors.surfaceLight,
-              side: BorderSide(color: AppColors.primary.withOpacity(0.3)),
+              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
               label: Text(
                 specialty,
                 style: AppTypography.caption.copyWith(
@@ -518,7 +521,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.backgroundDark.withOpacity(0.5),
+                          color: AppColors.backgroundDark.withValues(
+                            alpha: 0.5,
+                          ),
                         ),
                         child: const Icon(
                           Icons.check_circle,

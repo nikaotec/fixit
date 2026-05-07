@@ -20,7 +20,6 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
   bool _isLoading = false;
   String? _error;
   List<Checklist> _templates = [];
-  String? _lastToken;
 
   @override
   void initState() {
@@ -194,7 +193,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.14),
+                    color: AppColors.primary.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(Icons.fact_check, color: AppColors.primary),

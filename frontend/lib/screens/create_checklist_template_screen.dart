@@ -230,7 +230,9 @@ class _CreateChecklistTemplateScreenState
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         decoration: BoxDecoration(
-          color: value ? activeColor.withOpacity(0.1) : Colors.transparent,
+          color: value
+              ? activeColor.withValues(alpha: 0.1)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: value

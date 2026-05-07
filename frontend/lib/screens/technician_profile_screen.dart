@@ -82,7 +82,7 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                 children: [
                   CircleAvatar(
                     radius: 40,
-                    backgroundColor: _tech.status.color.withOpacity(0.15),
+                    backgroundColor: _tech.status.color.withValues(alpha: 0.15),
                     backgroundImage: _tech.avatarUrl != null
                         ? NetworkImage(_tech.avatarUrl!)
                         : null,
@@ -518,7 +518,7 @@ class _StatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 36, color: color.withOpacity(0.2));
+    return Container(width: 1, height: 36, color: color.withValues(alpha: 0.2));
   }
 }
 
@@ -532,7 +532,7 @@ class _StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: status.color.withOpacity(0.15),
+        color: status.color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

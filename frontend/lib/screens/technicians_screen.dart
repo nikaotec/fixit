@@ -213,7 +213,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
           return ChoiceChip(
             label: Text(item.label),
             selected: selected,
-            selectedColor: AppColors.primary.withOpacity(0.15),
+            selectedColor: AppColors.primary.withValues(alpha: 0.15),
             labelStyle: TextStyle(
               color: selected
                   ? AppColors.primary
@@ -510,7 +510,7 @@ class _TechnicianCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: statusColor.withOpacity(0.15),
+                    backgroundColor: statusColor.withValues(alpha: 0.15),
                     backgroundImage: tech.avatarUrl != null
                         ? NetworkImage(tech.avatarUrl!)
                         : null,
@@ -683,7 +683,7 @@ class _StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: status.color.withOpacity(0.15),
+        color: status.color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

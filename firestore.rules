@@ -32,21 +32,23 @@ service cloud.firestore {
     // ─── Usuários ─────────────────────────────────────────────────────────────
 
     match /users/{uid} {
-      allow read: if isAuth() && (request.auth.uid == uid || isAdmin());
+      allow read: if isAuth(); // Permitir busca global de técnicos
       allow write: if isAuth() && request.auth.uid == uid;
     }
 
     // ─── Empresas ─────────────────────────────────────────────────────────────
 
     match /companies/{companyId} {
-      allow read: if belongsToCompany(companyId);
-      allow write: if belongsToCompany(companyId) && isAdmin();
+      allow create: if isAuth() && request.resource.data.ownerId == request.auth.uid;
+      allow read: if belongsToCompany(companyId) || (isAuth() && resource.data.ownerId == request.auth.uid);
+      allow update: if belongsToCompany(companyId) && isAdmin();
+      allow delete: if false;
 
       // ── Ordens de Serviço ────────────────────────────────────────────────
       match /serviceOrders/{orderId} {
         allow read: if belongsToCompany(companyId);
-        allow create: if belongsToCompany(companyId) && isAdmin();
-        allow update: if belongsToCompany(companyId) && (isAdmin() || ('responsavel' in resource.data && resource.data.responsavel.id == request.auth.uid));
+        allow create: if belongsToCompany(companyId);
+        allow update: if belongsToCompany(companyId);
         allow delete: if false;
 
         // ── Audit Log (events) ────────────────────────────────────────────
@@ -74,13 +76,11 @@ service cloud.firestore {
 
       // ── Equipamentos ─────────────────────────────────────────────────────
       match /equipamentos/{id} {
-        allow read: if belongsToCompany(companyId);
-        allow write: if belongsToCompany(companyId) && isAdmin();
+        allow read, write: if belongsToCompany(companyId);
       }
 
       match /equipment/{id} {
-        allow read: if belongsToCompany(companyId);
-        allow write: if belongsToCompany(companyId) && isAdmin();
+        allow read, write: if belongsToCompany(companyId);
       }
 
       // ── Templates de Checklist (usado pelo FirestoreChecklistService) ──
@@ -90,6 +90,11 @@ service cloud.firestore {
 
       // ── Clientes ──────────────────────────────────────────────────────────
       match /clients/{id} {
+        allow read, write: if belongsToCompany(companyId);
+      }
+
+      // ── Cotações ──────────────────────────────────────────────────────────
+      match /quotations/{quotationId} {
         allow read, write: if belongsToCompany(companyId);
       }
     }

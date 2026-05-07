@@ -43,7 +43,7 @@ class GetClientsUseCase implements UseCase<List<ClientEntity>, GetClientsParams>
 
       return right(clients);
     } catch (e) {
-      return left(FirestoreFailure(message: e.toString()));
+      return left(FirestoreFailure(e.toString()));
     }
   }
 

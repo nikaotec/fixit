@@ -2,53 +2,52 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart';
 
-/// Service to handle Google Sign-In authentication with Firebase
 class GoogleAuthService {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  bool _initialized = false;
 
-  /// Sign in with Google
-  ///
-  /// Returns a map with:
-  /// - 'success': bool indicating if sign-in was successful
-  /// - 'user': UserCredential if successful
-  /// - 'idToken': Firebase ID token if successful
-  /// - 'message': Error message if failed
+  Future<void> _ensureInitialized() async {
+    if (_initialized) return;
+    await _googleSignIn.initialize(
+      serverClientId:
+          '39134475239-bido0j15qnjppu5o4hidtibe9skp90jh.apps.googleusercontent.com',
+    );
+    _initialized = true;
+  }
+
   Future<Map<String, dynamic>> signInWithGoogle() async {
     try {
       debugPrint('🔵 Starting Google Sign-In flow...');
-      // Trigger the Google Sign-In flow
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+
+      await _ensureInitialized();
+
+      final GoogleSignInAccount? googleUser = await _googleSignIn
+          .authenticate();
 
       if (googleUser == null) {
-        // User canceled the sign-in
         debugPrint('⚠️ Google Sign-In canceled by user');
         return {'success': false, 'message': 'Sign-in canceled by user'};
       }
 
       debugPrint('✅ Google account selected: ${googleUser.email}');
 
-      // Obtain the auth details from the request
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
 
       debugPrint('✅ Google authentication obtained');
 
-      // Create a new credential
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
+      final OAuthCredential credential = GoogleAuthProvider.credential(
         idToken: googleAuth.idToken,
       );
 
       debugPrint('✅ Firebase credential created');
 
-      // Sign in to Firebase with the Google credential
       final UserCredential userCredential = await _firebaseAuth
           .signInWithCredential(credential);
 
       debugPrint('✅ Firebase authentication successful');
 
-      // Get the Firebase ID token to send to backend
       final String? idToken = await userCredential.user?.getIdToken();
 
       debugPrint('✅ Firebase ID token obtained');
@@ -104,17 +103,13 @@ class GoogleAuthService {
     }
   }
 
-  /// Sign out from Google and Firebase
   Future<void> signOut() async {
     await Future.wait([_firebaseAuth.signOut(), _googleSignIn.signOut()]);
   }
 
-  /// Check if user is currently signed in
   bool get isSignedIn => _firebaseAuth.currentUser != null;
 
-  /// Get current Firebase user
   User? get currentUser => _firebaseAuth.currentUser;
 
-  /// Stream of authentication state changes
   Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
 }

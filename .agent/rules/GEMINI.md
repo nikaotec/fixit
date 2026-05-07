@@ -123,12 +123,14 @@ When user's prompt is NOT in English:
 ### 🗺️ System Map Read
 
 > 🔴 **MANDATORY:** Read `ARCHITECTURE.md` at session start to understand Agents, Skills, and Scripts.
+> 🔴 **MANDATORY [FIXIT]:** Read `ARCHITECTURE_RULES.md` at session start. It contains project structure, multi-tenancy rules, state, UI tokens, and critical code constraints.
 
 **Path Awareness:**
 
 - Agents: `.agent/` (Project)
 - Skills: `.agent/skills/` (Project)
 - Runtime Scripts: `.agent/skills/<skill>/scripts/`
+- Fixit Architecture Rules: `ARCHITECTURE_RULES.md`
 
 ### 🧠 Read → Understand → Apply
 

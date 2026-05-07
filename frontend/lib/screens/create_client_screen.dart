@@ -302,8 +302,10 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
       Position? position;
       try {
         position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.medium,
-          timeLimit: const Duration(seconds: 10),
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.medium,
+            timeLimit: Duration(seconds: 10),
+          ),
         );
       } on TimeoutException {
         position = await Geolocator.getLastKnownPosition();
@@ -312,8 +314,10 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
       if (position == null) {
         try {
           position = await Geolocator.getCurrentPosition(
-            desiredAccuracy: LocationAccuracy.low,
-            timeLimit: const Duration(seconds: 5),
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.low,
+              timeLimit: Duration(seconds: 5),
+            ),
           );
         } catch (_) {}
       }

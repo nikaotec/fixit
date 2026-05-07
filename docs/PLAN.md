@@ -1,31 +1,46 @@
-# PLAN.md - Fix Registration Auth Error
+# Implementation Plan: User Profile & Gamified Expert System
 
 ## Goal
-Fix the Firebase Authentication registration error display so that instead of showing raw English error messages like "The email address is already in use by another account.", the app displays user-friendly, localized error messages in Brazilian Portuguese.
+Implement a complete User Profile system with a Cobalt Enterprise theme UI, robust Firestore/Storage syncing, custom role validation, and a gamified "Score de Especialista" (Expert Score) that automatically awards badges based on real-world OS execution.
+
+## User Review Required
+> [!IMPORTANT]
+> The "Score de Especialista" requires counting completed Service Orders. Doing this purely on the mobile client (running `col.where('status', '==', 'CONCLUIDA').get()`) is possible but less secure against cheating. Ideally, this should be a Firebase Cloud Function.
+> 
+> **Question:** Can I implement the calculation purely on the Flutter side for now (as a query when loading the profile), or do you want me to write a Cloud Function in the `functions/` directory for true authority? I will assume Flutter-side read-only aggregation for now unless you instruct me to use Node.js Functions.
 
 ## Proposed Changes
 
-### 1. `frontend/lib/providers/user_provider.dart`
-- In the `register` method, intercept `FirebaseAuthException`.
-- Map common `e.code` values (`email-already-in-use`, `invalid-email`, `operation-not-allowed`, `weak-password`) to localized Brazilian Portuguese strings.
-- Example mapping:
-  - `email-already-in-use` -> "Este e-mail já está sendo usado por outra conta."
-  - `weak-password` -> "A senha fornecida é muito fraca."
-  - `invalid-email` -> "O endereço de e-mail é inválido."
-  - Default -> "Ocorreu um erro ao criar a conta. Tente novamente."
-- Return the mapped string in the `message` field of the result map.
-- This ensures the UI in `registration_screen.dart` displays the correct translated message without needing UI structural changes, safely preserving the existing logic.
+### 1. Data Model (`frontend/lib/models/user_profile.dart`)
+#### [NEW] `frontend/lib/models/user_profile.dart`
+- Create `UserProfileModel`.
+- Fields: `uid`, `name`, `bio`, `photoUrl`, `specialties` (List<String>), `certifications` (List<String> - URLs), `rating` (double), `subscriptionType` (`FREE`, `PRO`, `BUSINESS`), `customLogoUrl` (optional), `isPublic` (bool).
+- Include `toMap` and `fromMap` factory.
+
+### 2. Backend Logic (`frontend/lib/services/firestore_profile_service.dart`)
+#### [NEW] `frontend/lib/services/firestore_profile_service.dart`
+- **CRUD**: Sync with Firestore `users/{uid}`.
+- **Storage Sub-service**: Image compression and upload to Firebase Storage `users/{userId}/certifications/` and `images/logos/`.
+- **Claim Validation**: When loading, check `FirebaseAuth.instance.currentUser?.getIdTokenResult()` for Custom Claims (e.g., `role: PRO`) to enable/disable `customLogoUrl` visibility, ensuring a secure "Pulo do Gato".
+
+### 3. "Score de Especialista" Logic (`frontend/lib/services/expert_score_service.dart`)
+#### [NEW] `frontend/lib/services/expert_score_service.dart`
+- A service that queries the `serviceOrders` collection where `technicianId == uid` and `status == 'CONCLUIDA'`.
+- It counts the `tipo` (e.g., HVAC, Electrical) and if the count >= 50, it yields a "Verificado" badge object to the UI dynamically. This is the gamification engine.
+
+### 4. UI Implementation (`frontend/lib/screens/profile/user_profile_screen.dart`)
+#### [NEW] `frontend/lib/screens/profile/user_profile_screen.dart`
+- **Theme**: Cobalt Enterprise (Primary: `#0047AB`).
+- **Header**: Circular Avatar, Name, Subscription Badge.
+- **Qualifications**: "Sobre Mim" TextField (with mic icon for Voice-to-Text), Specialties Chips.
+- **Certifications**: Horizontal ListView of thumbnails + "+" button.
+- **Branding Panel**: Conditional UI. If Free: "Upgrade para Custom Logo". If Pro: Image selector.
+- **Metrics Grid**: Simple grid showing "OS Concluídas", "Avaliação Média", "Experiência".
+- **Actions**: "Editar Dados", "Gerenciar Assinatura", "Sair".
 
 ## Verification Plan
 
 ### Automated/Manual Testing
-- The orchestrator will use the `test-engineer` to verify that the project still compiles and works.
-- We will execute the safety and lint scripts to guarantee no broken code:
-  - `python .agent/skills/lint-and-validate/scripts/lint_runner.py .`
-  - `python .agent/skills/vulnerability-scanner/scripts/security_scan.py .`
-- Manual UI verification: Request the user to attempt creating an account with an already registered email to confirm the new Portuguese error message appears.
-
-## Agents to be Invoked in Phase 2
-- **`frontend-specialist`** / **`backend-specialist`**: To safely implement the error mapping in `user_provider.dart`.
-- **`test-engineer`**: To run the verification scripts and ensure build safety.
-- **`project-planner`**: (Completed - produced this plan).
+- Run `flutter analyze` ensuring the new models and UI components do not break existing code.
+- Verify that conditional rendering (Free vs Pro) works accurately in UI tests by mocking the User Profile.
+- The `test-engineer` will review the UI for constraints (e.g., text overflow in the bio or specialties).
