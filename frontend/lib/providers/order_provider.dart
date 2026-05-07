@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:fixit/services/firestore_order_service.dart';
-import 'package:fixit/models/order.dart' as models;
+import 'package:fixit/core/di/injection.dart';
+import 'package:fixit/domain/entities/order/order_entity.dart';
+import 'package:fixit/domain/usecases/order/get_orders_usecase.dart';
+import 'package:fixit/domain/usecases/order/create_order_usecase.dart';
+import 'package:fixit/domain/usecases/order/update_order_status_usecase.dart';
+import 'package:fixit/domain/usecases/usecase.dart';
+import 'package:fixit/domain/value_objects/order_id.dart';
+import 'package:fixit/domain/value_objects/order_status.dart';
+import 'package:fixit/domain/value_objects/client_id.dart';
+import 'package:fixit/domain/value_objects/technician_id.dart';
 
-/// Provider for Order state management.
-/// Currently uses legacy FirestoreOrderService for backward compatibility.
-/// Can be extended to use use cases once domain layer is stable.
 class OrderProvider with ChangeNotifier {
-  List<models.Order> _orders = [];
-  List<models.Order> get orders => _orders;
+  List<OrderEntity> _orders = [];
+  List<OrderEntity> get orders => _orders;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -15,63 +20,75 @@ class OrderProvider with ChangeNotifier {
   String? _error;
   String? get error => _error;
 
-  /// Load all orders
   Future<void> loadOrders() async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
-      _orders = await FirestoreOrderService.getAll();
-      _isLoading = false;
-      notifyListeners();
+      final useCase = getIt<GetOrdersUseCase>();
+      final result = await useCase(NoParams());
+      
+      result.fold(
+        (failure) {
+          _error = failure.message;
+          _orders = [];
+        },
+        (orders) {
+          _orders = orders;
+          _error = null;
+        },
+      );
     } catch (e) {
       _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
     }
+    _isLoading = false;
+    notifyListeners();
   }
 
-  /// Create new order (legacy compatible)
-  Future<models.Order?> createOrder({
+  Future<OrderEntity?> createOrder({
     String? equipamentoId,
     String? checklistId,
     String? clienteId,
     String? responsavelId,
-    required String prioridade,
-    required String orderType,
+    required Priority priority,
+    required OrderType orderType,
     String? problemDescription,
-    String? equipmentBrand,
-    String? equipmentModel,
     DateTime? dataPrevista,
-    Map<String, dynamic>? equipamentoData,
-    Map<String, dynamic>? checklistData,
-    Map<String, dynamic>? clienteData,
-    Map<String, dynamic>? responsavelData,
+    required String creatorId,
   }) async {
-    try {
-      _isLoading = true;
-      notifyListeners();
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
 
-      final order = await FirestoreOrderService.create(
-        equipamentoId: equipamentoId,
-        checklistId: checklistId,
-        clienteId: clienteId,
-        responsavelId: responsavelId,
-        prioridade: prioridade,
+    try {
+      final useCase = getIt<CreateOrderUseCase>();
+      final params = CreateOrderParams(
+        priority: priority,
         orderType: orderType,
         problemDescription: problemDescription,
-        equipmentBrand: equipmentBrand,
-        equipmentModel: equipmentModel,
-        dataPrevista: dataPrevista,
-        equipamentoData: equipamentoData,
-        checklistData: checklistData,
-        clienteData: clienteData,
-        responsavelData: responsavelData,
+        clientId: clienteId != null ? ClientId(clienteId) : null,
+        equipmentId: equipamentoId,
+        checklistId: checklistId,
+        scheduledDate: dataPrevista,
+        technicianId: responsavelId != null ? TechnicianId(responsavelId) : null,
+        creatorId: creatorId,
       );
 
-      await loadOrders();
-      return order;
+      final result = await useCase(params);
+      
+      return result.fold(
+        (failure) {
+          _error = failure.message;
+          _isLoading = false;
+          notifyListeners();
+          return null;
+        },
+        (order) async {
+          await loadOrders();
+          return order;
+        },
+      );
     } catch (e) {
       _error = e.toString();
       _isLoading = false;
@@ -80,31 +97,62 @@ class OrderProvider with ChangeNotifier {
     }
   }
 
-  /// Filter orders by status
-  List<models.Order> getOrdersByStatus(String status) {
+  Future<void> updateOrderStatus(OrderId orderId, OrderStatus newStatus) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final useCase = getIt<UpdateOrderStatusUseCase>();
+      final params = UpdateOrderStatusParams(
+        orderId: orderId,
+        newStatus: newStatus,
+      );
+      
+      final result = await useCase(params);
+      
+      result.fold(
+        (failure) {
+          _error = failure.message;
+        },
+        (_) async {
+          await loadOrders();
+        },
+      );
+    } catch (e) {
+      _error = e.toString();
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  List<OrderEntity> getOrdersByStatus(OrderStatus status) {
     return _orders.where((o) => o.status == status).toList();
   }
 
-  /// Get order by ID
-  models.Order? getOrderById(String id) {
+  OrderEntity? getOrderById(String id) {
     try {
-      return _orders.firstWhere((o) => o.id == id);
+      return _orders.firstWhere((o) => o.id.value == id);
     } catch (_) {
       return null;
     }
   }
 
-  /// Clear error
   void clearError() {
     _error = null;
     notifyListeners();
   }
 
-  /// Reset state
   void reset() {
     _orders = [];
     _isLoading = false;
     _error = null;
     notifyListeners();
+  }
+
+  int get totalOrders => _orders.length;
+
+  int countByStatus(OrderStatus status) {
+    return _orders.where((o) => o.status == status).length;
   }
 }

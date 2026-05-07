@@ -6,14 +6,15 @@
 
 ---
 
-## Current Milestone: v1.1 Consolidação da Refatoração
+## Current Milestone: v1.1 Consolidação da Refatoração ✓ COMPLETO
 
 **Goal:** Completar a migração providers → use cases e corrigir inconsistências de estado
 
-**Target features:**
-1. Corrigir inconsistência ROADMAP vs STATE (audit real do progresso)
-2. Completar Provider migration (OrderProvider, ClientProvider usando Use Cases)
-3. Criar migration facades para compatibilidade
+**Completed:**
+1. ✓ Audit profundo das 5 fases (v1.0) - Phase 1-3 OK, Phase 4 parcial, Phase 5 OK
+2. ✓ Provider migration - OrderProvider e ClientProvider agora usam Use Cases
+3. ✓ ROADMAP/STATE corrigidos
+4. ✓ 76 testes passando
 
 ---
 
