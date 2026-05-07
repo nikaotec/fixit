@@ -1,101 +1,99 @@
 # ROADMAP.md
 
 **Project:** FixIt Flutter App Refactoring
-**Version:** v1.1 (Consolidação)
-**Status:** Planned
-**Granularity:** Compact
+**Version:** v2.0 (Route, AI & Real-time Tracking)
+**Status:** Planning
 
 ---
 
-## Milestone v1.1
+## Milestones
 
-**Goal:** Completar a migração providers → use cases e corrigir inconsistências de estado
+- ✅ **v1.1 Consolidação** — Phases 6-7 (shipped 2026-05-06)
+- 📋 **v2.0** — Route optimization, AI, real-time tracking (current)
 
 ---
 
 ## Phases
 
-## Phases
+### v2.0 (Current Milestone)
 
-- [ ] **Phase 6: Audit e Correção** - Auditar progresso real e corrigir ROADMAP/STATE
-- [ ] **Phase 7: Provider Migration** - Completar migração providers → use cases
+- [ ] Phase 7: Route Optimization — Route system for multi-OS routes
+- [ ] Phase 8: AI Assistance — Gemini integration for problem summarization
+- [ ] Phase 9: Real-time Tracking — ETA tracking for clients
 
 ---
 
 ## Phase Details
 
-### Phase 6: Audit e Correção
+### Phase 7: Route Optimization
 
-**Goal**: Auditar o que foi realmente implementado nas 5 fases anteriores e corrigir inconsistências entre ROADMAP e STATE
+**Goal:** Sistema de roteirização para técnicos com múltiplas OS
 
-**Depends on**: Nothing (first phase of v1.1)
+**Requirements:** ROTA-01, ROTA-02, ROTA-03, ROTA-04
 
-**Requirements**: AUDT-01, AUDT-02, AUDT-03, AUDT-04, AUDT-05, AUDT-06
+**Success Criteria:**
+1. Técnico pode visualizar lista de OS com localizações no mapa
+2. Sistema calcula e exibe rota otimizada entre múltiplas OS
+3. Rota é recalculada quando técnico inicia uma OS
+4. Técnico pode reordenar OS na rota manualmente
 
-**Success Criteria** (what must be TRUE):
-1. Phase 1 arquivos verificados e compilando (DI, failures, test utils)
-2. Phase 2 entidades e use cases verificados e funcionais
-3. Phase 3 repository implementations verificadas
-4. Phase 4 providers verificados (estado atual)
-5. Phase 5 testes executados e resultados documentados
-6. ROADMAP.md atualizado com progresso real
-7. STATE.md atualizado com progresso real
-
-**Plans**: TBD
+**Tech Stack:** flutter_map, OSRM API, latlong2
 
 ---
 
-### Phase 7: Provider Migration
+### Phase 8: AI Assistance
 
-**Goal**: Completar migração dos providers para usar Use Cases ao invés de services diretos
+**Goal:** IA para resumir problemas e sugerir soluções
 
-**Depends on**: Phase 6
+**Requirements:** IA-01, IA-02, IA-03
 
-**Requirements**: PROV-01, PROV-02, PROV-03, PROV-04, PROV-05, FACA-01, FACA-02, TEST-01, TEST-02
+**Success Criteria:**
+1. OS texto é resumido por Gemini antes da visita
+2. IA sugere soluções baseadas no equipamento/histórico
+3. Técnico pode rejeitar ou editar sugestões da IA
 
-**Success Criteria** (what must be TRUE):
-1. OrderProvider usa GetOrdersUseCase (não mais FirestoreOrderService.getAll)
-2. OrderProvider usa CreateOrderUseCase (não mais FirestoreOrderService.create)
-3. OrderProvider usa UpdateOrderStatusUseCase
-4. ClientProvider usa GetClientsUseCase
-5. ClientProvider usa CreateClientUseCase
-6. Migration facades criadas para compatibilidade legacy
-7. `flutter test` executado e todos testes passando
-8. App compila sem erros
-
-**Plans**: TBD
+**Tech Stack:** google_gemini, speech_to_text (existing)
 
 ---
 
-## Coverage
+### Phase 9: Real-time Tracking
 
-| Phase | Goal | Requirements | Success Criteria |
-|-------|------|--------------|------------------|
-| 6 - Audit e Correção | Audit + fix | 6 | 7 |
-| 7 - Provider Migration | Complete migration | 8 | 8 |
+**Goal:** Cliente acompanha ETA em tempo real
 
-**Total**: 14/14 requirements mapped ✓
+**Requirements:** TRCK-01, TRCK-02, TRCK-03, TRCK-04
+
+**Success Criteria:**
+1. Cliente recebe link único para acompanhamento da OS
+2. Cliente vê ETA atualizado em tempo real
+3. Cliente recebe notificação quando técnico inicia serviço
+4. Cliente pode ver histórico de status da OS
+
+**Tech Stack:** Firebase Realtime Database, FCM push notifications
 
 ---
 
 ## Progress Table
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 6. Audit e Correção | 1/1 | Complete | ✓ |
-| 7. Provider Migration | 1/1 | Complete | ✓ |
+| Phase | Plans | Status | Progress |
+|-------|-------|--------|----------|
+| 7. Route Optimization | 2/2 | 📋 | 100% |
+| 8. AI Assistance | — | ○ | 0% |
+| 9. Real-time Tracking | — | ○ | 0% |
 
 ---
 
-## v1.0 Previous Phases (Reference) — AUDITADO
+## v2.0 Summary
 
-- Phase 1: Foundation ⚠️ 75% (falta test_utils.dart)
-- Phase 2: Domain Layer ✓ Completo
-- Phase 3: Data Layer ✓ Completo
-- Phase 4: Presentation ⚠️ Parcial (providers usam repository direto)
-- Phase 5: Testing ✓ Completo (76 testes passando)
+**Milestone:** v2.0 - Route, AI & Real-time Tracking
+
+**Phases:** 3 (7, 8, 9)
+
+**Requirements:** 11 total
+- ROTA: 4 (Phase 7)
+- IA: 3 (Phase 8)
+- TRCK: 4 (Phase 9)
 
 ---
 
-*Roadmap created: 2026-05-06*
-*Last updated: 2026-05-06 after v1.1 milestone started*
+*Roadmap created: 2026-05-07*
+*Last updated: 2026-05-07*
