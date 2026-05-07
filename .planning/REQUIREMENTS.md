@@ -1,97 +1,83 @@
-# REQUIREMENTS.md
+# Requirements: FixIt Flutter App
 
-**Project:** FixIt Flutter App Refactoring
-**Version:** v1.1 (Consolidação)
-**Status:** Defining
-
----
-
-## Milestone v1.1 Goals
-
-Corrigir inconsistências e completar migração providers → use cases.
+**Defined:** 2026-05-07
+**Core Value:** Field technicians complete service orders efficiently with minimal administrative overhead. Clients trust the service because they can track progress in real-time.
 
 ---
 
-## v1.1 Requirements
+## v2.0 Requirements
 
-### Audit e Consolidação
+Requirements for milestone v2.0. Each maps to roadmap phases.
 
-- [ ] **AUDT-01**: Auditar Phase 1 (Foundation) - verificar arquivos criados e compilação
-- [ ] **AUDT-02**: Auditar Phase 2 (Domain Layer) - verificar entidades e use cases
-- [ ] **AUDT-03**: Auditar Phase 3 (Data Layer) - verificar repositories implementations
-- [ ] **AUDT-04**: Auditar Phase 4 (Presentation) - verificar providers
-- [ ] **AUDT-05**: Auditar Phase 5 (Testing) - verificar testes
-- [ ] **AUDT-06**: Corrigir inconsistência ROADMAP.md vs STATE.md
+### Route Optimization (ROTA)
 
-### Provider Migration
+- [ ] **ROTA-01**: Técnico pode ver lista de OS atribuídas com localizações no mapa
+- [ ] **ROTA-02**: Sistema calcula rota otimizada entre múltiplas OS
+- [ ] **ROTA-03**: Rota é atualizada em tempo real quando há mudanças
+- [ ] **ROTA-04**: Técnico pode recusar/reordenar OS na rota
 
-- [ ] **PROV-01**: Refatorar OrderProvider para usar GetOrdersUseCase
-- [ ] **PROV-02**: Refatorar OrderProvider para usar CreateOrderUseCase
-- [ ] **PROV-03**: Refatorar OrderProvider para usar UpdateOrderStatusUseCase
-- [ ] **PROV-04**: Refatorar ClientProvider para usar GetClientsUseCase
-- [ ] **PROV-05**: Refatorar ClientProvider para usar CreateClientUseCase
+### AI Assistance (IA)
 
-### Migration Facades
+- [ ] **IA-01**: IA resume problema do cliente a partir do texto da OS
+- [ ] **IA-02**: IA sugere soluções baseadas no histórico de serviços similares
+- [ ] **IA-03**: Técnico pode rejeitar/editar sugestões da IA
 
-- [ ] **FACA-01**: Criar OrderServiceFacade para compatibilidade legacy
-- [ ] **FACA-02**: Criar ClientServiceFacade para compatibilidade legacy
+### Real-time Tracking (TRCK)
 
-### Testes
+- [ ] **TRCK-01**: Cliente recebe link para acompanhar OS em tempo real
+- [ ] **TRCK-02**: Cliente vê ETA atualizado baseado na posição do técnico
+- [ ] **TRCK-03**: Cliente recebe notificação quando técnico inicia serviço
+- [ ] **TRCK-04**: Cliente pode ver histórico de status da OS
 
-- [ ] **TEST-01**: Executar `flutter test` e documentar resultados
-- [ ] **TEST-02**: Verificar se 4 testes de use case ainda passam
+## v2.1 Requirements (Future)
 
----
+Deferred to v2.1. Not in current roadmap.
 
-## v2 Requirements
+### AI Assistance
 
-### Provider Migration (Future)
-- TechnicianProvider migration
-- DashboardProvider migration
+- **IA-05**: IA detecta anomalias em equipamentos baseado no histórico
+- **IA-06**: IA prediz necessidade de manutenção preventiva
 
-### Testes (Future)
-- Widget tests para telas críticas
-- Integration tests
-- Repository tests com mocks
+### Real-time Tracking
 
----
+- **TRCK-05**: Técnico envia mensagens para cliente durante serviço
+- **TRCK-06**: Cliente pode reagendar OS diretamente
 
 ## Out of Scope
 
+Explicitly excluded. Documented to prevent scope creep.
+
 | Feature | Reason |
 |---------|--------|
-| Novas funcionalidades | Fora do escopo da refatoração |
-| UI/UX changes | Design system fora do escopo |
-| Backend changes | Firebase functions não requerem mudanças |
-
----
+| Chat em tempo real | Alta complexidade, fora do foco v2 |
+| Video call | Não necessário para serviço básico |
+| Pagamento no app | Integração com gateway fora do escopo |
+| AI suggestions completas | Depende de histórico consolidado (v2.1) |
+| Multi-empresa | Firebase functions não permitem multi-tenant |
 
 ## Traceability
 
+Which phases cover which requirements. Updated during roadmap creation.
+
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUDT-01 | Phase 1 | Pending |
-| AUDT-02 | Phase 1 | Pending |
-| AUDT-03 | Phase 1 | Pending |
-| AUDT-04 | Phase 1 | Pending |
-| AUDT-05 | Phase 1 | Pending |
-| AUDT-06 | Phase 1 | Pending |
-| PROV-01 | Phase 2 | Pending |
-| PROV-02 | Phase 2 | Pending |
-| PROV-03 | Phase 2 | Pending |
-| PROV-04 | Phase 2 | Pending |
-| PROV-05 | Phase 2 | Pending |
-| FACA-01 | Phase 2 | Pending |
-| FACA-02 | Phase 2 | Pending |
-| TEST-01 | Phase 3 | Pending |
-| TEST-02 | Phase 3 | Pending |
+| ROTA-01 | — | Pending |
+| ROTA-02 | — | Pending |
+| ROTA-03 | — | Pending |
+| ROTA-04 | — | Pending |
+| IA-01 | — | Pending |
+| IA-02 | — | Pending |
+| IA-03 | — | Pending |
+| TRCK-01 | — | Pending |
+| TRCK-02 | — | Pending |
+| TRCK-03 | — | Pending |
+| TRCK-04 | — | Pending |
 
 **Coverage:**
-- v1.1 requirements: 14 total
-- Mapped to phases: 0 (to be determined)
-- Unmapped: 0 ✓
+- v2.0 requirements: 11 total
+- Mapped to phases: 0 ⚠️
+- Unmapped: 11
 
 ---
-
-*Requirements defined: 2026-05-06*
-*Last updated: 2026-05-06 after v1.1 milestone started*
+*Requirements defined: 2026-05-07*
+*Last updated: 2026-05-07 after v2.0 milestone started*

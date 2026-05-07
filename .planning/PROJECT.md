@@ -2,55 +2,99 @@
 
 **Project Name:** FixIt - Sistema de Ordem de Serviço
 **Domain:** Flutter Mobile Application (Service Order Management)
-**Refactoring Type:** Architecture Modernization
+**Refactoring Type:** Architecture Modernization → Feature Enhancement
 
 ---
 
-## Current Milestone: v1.1 Consolidação da Refatoração ✓ COMPLETO
+## Current Milestone: v2.0 (Planning)
 
-**Goal:** Completar a migração providers → use cases e corrigir inconsistências de estado
+**Goal:** Add missing features: route optimization, AI assistance, real-time tracking
 
-**Completed:**
-1. ✓ Audit profundo das 5 fases (v1.0) - Phase 1-3 OK, Phase 4 parcial, Phase 5 OK
-2. ✓ Provider migration - OrderProvider e ClientProvider agora usam Use Cases
-3. ✓ ROADMAP/STATE corrigidos
-4. ✓ 76 testes passando
+**Target features:**
+- Rota otimizada para técnicos
+- IA para resumir problemas e sugerir soluções
+- Cliente acompanha ETA em tempo real
 
 ---
+
+## Previous Milestone: v1.1 Consolidação da Refatoração ✓ SHIPPED 2026-05-06
+
+**Shipped:**
+1. ✓ Provider migration complete - OrderProvider e ClientProvider usam Use Cases
+2. ✓ 76 tests passing
+3. ✓ ROADMAP/STATE inconsistency fixed
+4. ✓ Clean Architecture verified across all layers
+
+**Technical Debt:**
+- test_utils.dart não foi criado (baixo impacto)
+
+---
+
+## What This Is
+
+Flutter/Firebase mobile app for field service companies. Technicians receive service orders (OS), execute them with checklists/photos/signature, and clients track progress. Current app has OS management, checklists, photos, signature, geolocation, audio dictation, and offline map caching — but lacks route optimization, AI assistance, and real-time ETA tracking.
 
 ## Core Value
 
-Production-ready Flutter/Firebase application for managing service orders (ordens de serviço) in maintenance companies. The refactoring transforms the existing flat architecture into Clean Architecture with SOLID principles, adding comprehensive test coverage via TDD.
+Field technicians complete service orders efficiently with minimal administrative overhead. Clients trust the service because they can track progress in real-time.
 
-## Refactoring Goals
+## Requirements
 
-| Goal | Description |
-|------|-------------|
-| **SOLID** | Apply five principles to existing code |
-| **Clean Architecture** | Proper layer separation |
-| **TDD** | Red-Green-Refactor for new code |
-| **Test Coverage** | Unit tests for business logic |
+### Validated (v1.1)
 
-## Scope
+- ✓ DI com get_it - v1.0/v1.1
+- ✓ Either<Failure, T> pattern - v1.0/v1.1
+- ✓ Clean Architecture layers - v1.0/v1.1
+- ✓ Provider → Use Case migration - v1.1
+- ✓ 76 unit tests - v1.1
+- ✓ OS receive - OrderEntity, create_service_order_screen.dart
+- ✓ Checklist obrigatório - checklistId, checklistExecution
+- ✓ Fotos obrigatórias - image_picker, mandatory_photo_widget.dart
+- ✓ Assinatura digital - signature package
+- ✓ Geolocalização - geolocator package
+- ✓ Grava áudio - speech_to_text, SpeechService
+- ✓ Funciona offline (parcial) - cache de tiles, GeoJSON
 
-**In Scope:**
-- Domain layer (entities, value objects, use cases, repository interfaces)
-- Data layer (repository implementations, data sources)
-- Presentation layer (Provider refactoring to use use cases)
-- Test infrastructure (mocks, test utilities)
+### Active (v2.0)
 
-**Out of Scope:**
-- New features (feature work deferred to v2)
-- UI/UX changes (design system out of scope)
-- Backend refactoring (Firebase functions untouched)
+- [ ] **ROTA-01**: Sistema de roteirização para técnicos com múltiplas OS
+- [ ] **ROTA-02**: Otimização de rota baseada em localização
+- [ ] **IA-01**: IA resume problema do cliente a partir de texto/áudio
+- [ ] **IA-02**: IA sugere soluções baseada no histórico
+- [ ] **TRCK-01**: Cliente acompanha ETA em tempo real
+- [ ] **TRCK-02**: Atualização de status via push notification
+
+### Out of Scope
+
+- New features (except the 6 above) - deferred to v3+
+- UI/UX changes - design system out of scope
+- Backend refactoring - Firebase functions untouched
 - Cross-platform expansion
+
+## Context
+
+**Current capabilities (v1.1):**
+- Create/receive service orders (OS)
+- Mandatory checklists with photo capture
+- Digital signature capture
+- Geolocation capture
+- Voice dictation for observations
+- Partial offline support (map tiles cached via FMTC)
+
+**Missing capabilities (v2.0 focus):**
+- Route optimization for multi-OS routes
+- AI-powered problem summarization
+- AI-powered solution suggestions
+- Real-time ETA tracking for clients
 
 ## Constraints
 
 - **No big-bang migration**: Incremental strangler fig pattern
 - **Maintain feature parity**: Existing functionality preserved
 - **Minimal downtime**: Working app at each phase end
-- **Backward compatible**: New architecture optional during transition
+- **Backward compatible**: New features optional during transition
+- **Firebase backend**: Functions for ETA updates and route calculations
+- **AI Provider**: Gemini API for Flutter (google_gemini or similar)
 
 ## Technology Stack
 
@@ -59,15 +103,21 @@ Production-ready Flutter/Firebase application for managing service orders (orden
 | Framework | Flutter 3.x |
 | DI | get_it ^8.x |
 | State | Provider ^6.x |
-| Equality | equatable ^2.x |
-| Testing | mocktail, flutter_test |
-| Firestore | fake_cloud_firestore ^3.x |
+| Firestore | cloud_firestore ^5.x |
+| AI | Gemini for Flutter |
+| Routing | OSRM or Google Routes API |
+| Maps | flutter_map + latlong2 |
 
-## Confidence
+## Key Decisions
 
-- **Stack**: HIGH - Flutter/Firebase/Provider well-established
-- **Architecture**: HIGH - Clean Architecture pattern in existing domain layer
-- **Pattern**: HIGH - get_it widely used in Flutter ecosystem
+| Decision | Rationale | Status |
+|----------|-----------|--------|
+| get_it over injectable | Lower migration cost | ✓ Good |
+| Provider retained | Minimal migration needed | ✓ Good |
+| mocktail over mockito | No code generation | ✓ Good |
+| Incremental strangler fig | No big-bang | ✓ Good |
+| Gemini over OpenAI | Native Flutter package available | — Pending |
+| OSRM over Google Routes | Open source, no API cost | — Pending |
 
 ---
 
@@ -90,4 +140,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-05-06 after v1.1 milestone started*
+*Last updated: 2026-05-07 after v2.0 milestone started*

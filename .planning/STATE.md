@@ -1,7 +1,7 @@
 # STATE.md
 
 **Project:** FixIt Flutter App Refactoring
-**Current Milestone:** v1.1 - Consolidação da Refatoração
+**Current Milestone:** v2.0 (Planning)
 
 ---
 
@@ -9,11 +9,11 @@
 
 | Property | Value |
 |----------|-------|
-| **Phase** | 7 - Provider Migration (completo) |
-| **Plan** | 07-01 ✓ |
-| **Status** | Complete |
-| **Progress** | 100% (milestone completo) |
-| **Last activity** | 2026-05-06 — Phase 7 provider migration completo |
+| **Phase** | Not started (defining requirements) |
+| **Plan** | — |
+| **Status** | Defining requirements |
+| **Progress** | 0% |
+| **Last activity** | 2026-05-07 — Milestone v2.0 started |
 
 ---
 
@@ -25,57 +25,67 @@
 | **Stack** | Firebase, Provider, GoRouter |
 | **DI** | get_it |
 | **Testing** | mocktail, flutter_test |
-| **Granularity** | Compact (2-3 phases) |
+| **Granularity** | Compact (2-4 phases) |
 
 ---
 
-## Milestone Goals (v1.1)
+## Milestone Goals (v2.0)
+
+### Core Features
+
+1. **Rota Otimizada** — Sistema de roteirização para técnicos com múltiplas OS
+2. **IA Assistance** — IA para resumir problemas e sugerir soluções
+3. **Real-time Tracking** — Cliente acompanha ETA em tempo real
 
 ### Actions Required
 
-1. **Auditar progresso real** — Verificar o que foi realmente implementado em cada fase
-2. **Corrigir inconsistência ROADMAP vs STATE** — Atualizar para refletir estado real
-3. **Completar Provider migration** — OrderProvider e ClientProvider usando Use Cases
-4. **Criar migration facades** — Compatibilidade temporária com legacy services
+1. Define requirements for route optimization
+2. Define requirements for AI integration
+3. Define requirements for real-time tracking
+4. Create roadmap
 
 ---
 
-## Previous Milestone Context (v1)
+## Previous Milestone Context (v1.1)
 
-### Completed Phases
-- Phase 1: Foundation (DI, failures, test infrastructure) ✓
-- Phase 2: Domain Layer (entities, use cases) ✓
-- Phase 3: Data Layer (repositories) ✓
-- Phase 4: Presentation (providers) ⚠️ Parcial
-- Phase 5: Testing (use case tests) ⚠️ Parcial
+### Completed Work
+- Phase 1-6 completed
+- Clean Architecture verified
+- 76 tests passing
+- Provider → Use Case migration complete
 
-### Known Issues from v1 (AUDIT RESULTS)
-- ROADMAP shows all phases complete but STATE shows 20% — CORRIGIDO: audit mostrou: Phase 1-3 ✓, Phase 4 ⚠️, Phase 5 ✓
-- **Phase 1:** Falta `test/test_utils.dart` (3/4 arquivos)
-- **Phase 4:** Providers não usam use cases completamente:
-  - OrderProvider: createOrder ✓ usa use case, mas loadOrders e updateOrderStatus ✗ usam repository direto
-  - ClientProvider: 0 use cases (usa ClientRepository diretamente)
-- **Phase 5:** 76 testes passando (mais que os 4 originais)
+### Validated Capabilities (v1.1)
+- OS receive - OrderEntity, create_service_order_screen.dart ✓
+- Checklist obrigatório - checklistId, checklistExecution ✓
+- Fotos obrigatórias - image_picker, mandatory_photo_widget.dart ✓
+- Assinatura digital - signature package ✓
+- Geolocalização - geolocator package ✓
+- Grava áudio - speech_to_text, SpeechService ✓
+- Funciona offline (parcial) - cache de tiles, GeoJSON ✓
+
+### Missing Capabilities (v2.0 focus)
+- Route optimization (ROTA-01, ROTA-02)
+- AI problem summarization (IA-01)
+- AI solution suggestions (IA-02)
+- Real-time ETA tracking (TRCK-01, TRCK-02)
 
 ---
 
 ## Accumulated Context
 
-### Decisions Made
+### Decisions Made (v1.x)
 
-- **DI Choice**: get_it for service locator (not injectable for less migration cost)
-- **State Management**: Provider retained (minimal migration)
-- **Testing**: mocktail over mockito (no code generation)
-- **Architecture**: Incremental via strangler fig (no big-bang)
-- **Failure Pattern**: Either<Failure, T> for error handling
-- **Provider Migration**: In progress - needs to complete in v1.1
+- **DI Choice**: get_it for service locator
+- **State Management**: Provider retained
+- **Testing**: mocktail over mockito
+- **Architecture**: Incremental via strangler fig
+- **Failure Pattern**: Either<Failure, T>
 
-### Known Concerns
+### Known Concerns (v2.0)
 
-1. **Provider → Use Case**: OrderProvider and ClientProvider need refactoring
-2. **Legacy Coexistence**: Facades needed for backward compatibility
-3. **STATE vs ROADMAP mismatch**: Need to audit and fix
-4. **Test Coverage**: Expand beyond 4 use case tests
+1. **AI Provider**: Gemini vs OpenAI decision needed
+2. **Routing API**: OSRM vs Google Routes decision needed
+3. **Real-time Architecture**: WebSocket vs Firestore real-time listeners
 
 ### Blockers
 
@@ -85,16 +95,14 @@ None - starting new milestone
 
 ## Session Continuity
 
-### Planning Session
+### Planning Session (v2.0)
 
-**When:** 2026-05-06
-**What:** Started milestone v1.1 - Consolidação da Refatoração
-**Result:** Defining requirements for actions 1 and 2
+**When:** 2026-05-07
+**What:** Started milestone v2.0 - Route, AI, Tracking
+**Result:** Confirmed features: route optimization, AI assistance, real-time tracking
 
 ### Next Session
 
-- [ ] Define requirements for v1.1
-- [ ] Create roadmap for v1.1
-- [ ] Audit Phase 1-5 real progress
-- [ ] Fix ROADMAP/STATE inconsistency
-- [ ] Migrate providers to use use cases
+- [ ] Define detailed requirements for v2.0
+- [ ] Create roadmap for v2.0 phases
+- [ ] Start Phase 1 execution

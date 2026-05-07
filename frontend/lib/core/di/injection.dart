@@ -5,6 +5,7 @@ import 'package:fixit/domain/repositories/client_repository.dart';
 import 'package:fixit/domain/repositories/technician_repository.dart';
 import 'package:fixit/domain/repositories/quotation_repository.dart';
 import 'package:fixit/domain/repositories/equipment_repository.dart';
+import 'package:fixit/domain/repositories/route_repository.dart';
 
 import 'package:fixit/domain/usecases/order/get_orders_usecase.dart';
 import 'package:fixit/domain/usecases/order/get_order_by_id_usecase.dart';
@@ -19,6 +20,7 @@ import 'package:fixit/data/repositories/firestore_client_repository.dart';
 import 'package:fixit/data/repositories/firestore_technician_repository.dart';
 import 'package:fixit/data/repositories/firestore_quotation_repository.dart';
 import 'package:fixit/data/repositories/firestore_equipment_repository.dart';
+import 'package:fixit/data/repositories/firestore_route_repository.dart';
 
 final getIt = GetIt.instance;
 
@@ -41,6 +43,10 @@ Future<void> setupDependencies() async {
 
   getIt.registerLazySingleton<EquipmentRepository>(
     () => FirestoreEquipmentRepository(),
+  );
+
+  getIt.registerLazySingleton<RouteRepository>(
+    () => FirestoreRouteRepository(),
   );
 
   getIt.registerFactory<GetOrdersUseCase>(
