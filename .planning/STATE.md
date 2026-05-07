@@ -9,10 +9,11 @@
 
 | Property | Value |
 |----------|-------|
-| **Phase** | Not started (defining requirements) |
-| **Plan** | — |
-| **Status** | Defining requirements |
-| **Last activity** | 2026-05-06 — Milestone v1.1 started |
+| **Phase** | 6 - Audit e Correção (completo) |
+| **Plan** | 06-01 ✓ |
+| **Status** | Complete |
+| **Progress** | 40% (1/2 phases done) |
+| **Last activity** | 2026-05-06 — Phase 6 audit completo |
 
 ---
 
@@ -48,11 +49,13 @@
 - Phase 4: Presentation (providers) ⚠️ Parcial
 - Phase 5: Testing (use case tests) ⚠️ Parcial
 
-### Known Issues from v1
-- ROADMAP shows all phases complete but STATE shows 20%
-- Providers not fully migrated to use cases
-- Only 4/4 use case tests passing, need more coverage
-- Legacy services still in direct use by screens
+### Known Issues from v1 (AUDIT RESULTS)
+- ROADMAP shows all phases complete but STATE shows 20% — CORRIGIDO: audit mostrou: Phase 1-3 ✓, Phase 4 ⚠️, Phase 5 ✓
+- **Phase 1:** Falta `test/test_utils.dart` (3/4 arquivos)
+- **Phase 4:** Providers não usam use cases completamente:
+  - OrderProvider: createOrder ✓ usa use case, mas loadOrders e updateOrderStatus ✗ usam repository direto
+  - ClientProvider: 0 use cases (usa ClientRepository diretamente)
+- **Phase 5:** 76 testes passando (mais que os 4 originais)
 
 ---
 

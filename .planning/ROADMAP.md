@@ -82,20 +82,18 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 6. Audit e Correção | 0/1 | Pending | ○ |
+| 6. Audit e Correção | 1/1 | Complete | ✓ |
 | 7. Provider Migration | 0/1 | Pending | ○ |
 
 ---
 
-## v1.0 Previous Phases (Reference)
+## v1.0 Previous Phases (Reference) — AUDITADO
 
-- Phase 1: Foundation ✓
-- Phase 2: Domain Layer ✓
-- Phase 3: Data Layer ✓
-- Phase 4: Presentation ⚠️
-- Phase 5: Testing ⚠️
-
-*Note: Phases 4-5 marked as complete in v1 ROADMAP but need verification in v1.1*
+- Phase 1: Foundation ⚠️ 75% (falta test_utils.dart)
+- Phase 2: Domain Layer ✓ Completo
+- Phase 3: Data Layer ✓ Completo
+- Phase 4: Presentation ⚠️ Parcial (providers usam repository direto)
+- Phase 5: Testing ✓ Completo (76 testes passando)
 
 ---
 
