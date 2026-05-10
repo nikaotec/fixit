@@ -1,205 +1,239 @@
----
-title: STRUCTURE
-date: 2026-05-06
----
+# Codebase Structure
 
-# Directory Structure
+**Analysis Date:** 2026-05-10
 
-## Project Root
+## Directory Layout
 
 ```
 fixit/
-├── frontend/                 # Flutter app
-├── functions/                # Firebase Cloud Functions
-├── .env                      # Environment variables
-├── firebase.json             # Firebase config
-├── firestore.rules           # Firestore security rules
-├── firestore.indexes.json    # Firestore indexes
-├── storage.rules             # Storage security rules
-├── docs/
-│   └── PLAN.md               # Project plan
-├── HISTORY.md                # Project history
-├── ARCHITECTURE_RULES.md     # Architecture guidelines
-└── README.md
+├── frontend/                    # Flutter application
+│   └── lib/
+│       ├── main.dart           # App entry point
+│       ├── firebase_options.dart # Firebase configuration
+│       │
+│       ├── core/               # Shared infrastructure
+│       │   ├── di/             # Dependency injection
+│       │   └── error/          # Error handling (failures, exceptions)
+│       │
+│       ├── domain/             # Business logic layer
+│       │   ├── entities/       # Business entities
+│       │   ├── repositories/   # Repository interfaces
+│       │   ├── usecases/        # Business use cases
+│       │   └── value_objects/   # Value objects (IDs, enums)
+│       │
+│       ├── data/               # Data layer
+│       │   ├── mappers/        # Firestore ↔ Entity mappers
+│       │   ├── models/         # Data transfer objects
+│       │   └── repositories/   # Repository implementations
+│       │
+│       ├── presentation/       # Presentation layer (partial)
+│       │   ├── screens/        # Screen widgets
+│       │   ├── providers/       # State management
+│       │   └── widgets/        # Reusable UI components
+│       │
+│       ├── screens/            # Screen widgets (legacy location)
+│       ├── providers/          # State management providers
+│       ├── widgets/            # Reusable UI components
+│       ├── services/           # Application services
+│       ├── models/             # Data models
+│       ├── theme/              # App theming
+│       ├── utils/             # Utility functions
+│       └── l10n/               # Localization (12 languages)
+│
+├── functions/                  # Firebase Cloud Functions
+├── design-system/              # Design system assets
+├── .env                        # Environment variables
+└── firebase.json              # Firebase configuration
 ```
 
----
+## Directory Purposes
 
-## Frontend (`frontend/`)
+### `frontend/lib/core/` - Shared Infrastructure
 
-```
-frontend/
-├── lib/
-│   ├── main.dart                    # Entry point
-│   ├── firebase_options.dart        # Firebase config
-│   ├── providers/
-│   │   └── user_provider.dart       # Global state
-│   ├── screens/
-│   │   ├── login_screen.dart
-│   │   ├── registration_screen.dart
-│   │   ├── dashboard_screen.dart
-│   │   ├── service_orders_screen.dart
-│   │   ├── order_details_screen.dart
-│   │   ├── create_service_order_screen.dart
-│   │   ├── create_client_screen.dart
-│   │   ├── clients_list_screen.dart
-│   │   ├── technicians_screen.dart
-│   │   ├── technician_profile_screen.dart
-│   │   ├── inventory_screen.dart
-│   │   ├── checklist_templates_screen.dart
-│   │   ├── checklist_template_details_screen.dart
-│   │   ├── checklist_screen.dart
-│   │   ├── execution_flow_screen.dart
-│   │   ├── execution_review_screen.dart
-│   │   ├── execution_report_preview_screen.dart
-│   │   ├── maintenance_execution_entry_screen.dart
-│   │   ├── quotation_editor_screen.dart
-│   │   ├── quotation_preview_screen.dart
-│   │   ├── quotation_approval_screen.dart
-│   │   ├── notifications_screen.dart
-│   │   ├── profile_screen.dart
-│   │   ├── add_edit_equipment_screen.dart
-│   │   ├── equipment_details_screen.dart
-│   │   ├── create_checklist_template_screen.dart
-│   │   ├── design_system_demo_screen.dart
-│   │   └── profile/
-│   │       ├── user_profile_screen.dart
-│   │       └── edit_profile_screen.dart
-│   ├── services/
-│   │   ├── google_auth_service.dart
-│   │   ├── firestore_order_service.dart
-│   │   ├── firestore_client_service.dart
-│   │   ├── firestore_technician_service.dart
-│   │   ├── firestore_quotation_service.dart
-│   │   ├── firestore_inventory_service.dart
-│   │   ├── firestore_execution_service.dart
-│   │   ├── firestore_equipment_service.dart
-│   │   ├── firestore_checklist_service.dart
-│   │   ├── firestore_profile_service.dart
-│   │   ├── firestore_notification_service.dart
-│   │   ├── firestore_helper.dart
-│   │   ├── storage_service.dart
-│   │   ├── local_notification_service.dart
-│   │   ├── push_notification_service.dart
-│   │   ├── pdf_generator_service.dart
-│   │   ├── quotation_pdf_service.dart
-│   │   ├── quotation_service.dart
-│   │   ├── analytics_service.dart
-│   │   ├── expert_score_service.dart
-│   │   ├── affiliate_search_service.dart
-│   │   ├── geocoding_service.dart
-│   │   ├── geojson_service.dart
-│   │   ├── speech_service.dart
-│   │   ├── device_service.dart
-│   │   └── order_event_utils.dart
-│   ├── models/
-│   │   ├── order.dart
-│   │   ├── user_profile.dart
-│   │   ├── technician.dart
-│   │   ├── quotation.dart
-│   │   ├── quotation_model.dart
-│   │   ├── inventory_item.dart
-│   │   ├── execution_models.dart
-│   │   ├── order_event.dart
-│   │   └── local_photo.dart
-│   ├── widgets/
-│   │   ├── signature_pad_widget.dart
-│   │   ├── equipment_qr_dialog.dart
-│   │   ├── mandatory_photo_widget.dart
-│   │   ├── company_map_widget.dart
-│   │   ├── status_badge.dart
-│   │   ├── shimmer_loading.dart
-│   │   ├── offline_banner.dart
-│   │   ├── floating_warning_card.dart
-│   │   ├── neumorphic_button.dart
-│   │   ├── neumorphic_input.dart
-│   │   ├── neumorphic_container.dart
-│   │   ├── adaptive_scaffold.dart
-│   │   └── design_system_widgets.dart
-│   ├── theme/
-│   │   ├── app_theme.dart
-│   │   ├── app_colors.dart
-│   │   └── app_typography.dart
-│   ├── utils/
-│   │   └── (utility files)
-│   └── l10n/
-│       ├── app_localizations.dart (generated)
-│       ├── app_localizations_en.dart
-│       ├── app_localizations_pt.dart
-│       └── ... (other locales)
-├── test/                          # Unit tests
-│   ├── models/
-│   │   └── order_event_test.dart
-│   └── services/
-│       └── firestore_order_service_test.dart
-├── integration_test/
-│   └── app_flow_test.dart
-├── pubspec.yaml
-├── l10n.yaml
-├── analysis_options.yaml
-├── firebase.json
-└── .env
-```
+- **Purpose:** Cross-cutting concerns used throughout the app
+- **Contains:** DI setup, error handling, configuration
+- **Key files:** `injection.dart`, `failures.dart`, `exceptions.dart`
 
----
+### `frontend/lib/domain/` - Business Logic Layer
 
-## Backend (`functions/`)
+- **Purpose:** Pure business rules, no external dependencies
+- **Contains:** Entities, repository interfaces, use cases, value objects
+- **Key files:**
+  - `entities/order/order_entity.dart` - Order business entity
+  - `repositories/order_repository.dart` - Repository interface
+  - `usecases/order/get_orders_usecase.dart` - Example use case
 
-```
-functions/
-├── src/
-│   ├── index.ts                 # Main entry point
-│   ├── analytics/
-│   │   └── calculateMTBF.ts    # MTBF calculation
-│   └── notifications/           # Notification handlers
-├── package.json
-├── tsconfig.json
-├── firebase-debug.log
-└── .eslintrc.js
-```
+### `frontend/lib/data/` - Data Layer
 
----
+- **Purpose:** Implementation of repository interfaces, data mapping
+- **Contains:** Firestore implementations, entity mappers
+- **Key files:**
+  - `repositories/firestore_order_repository.dart` - Firestore implementation
+  - `mappers/order_mapper.dart` - Firestore ↔ Entity conversion
 
-## Key Locations
+### `frontend/lib/presentation/` - Presentation Layer (Partial)
 
-| Purpose | File Path |
-|---------|-----------|
-| App entry | `frontend/lib/main.dart` |
-| Auth state | `frontend/lib/providers/user_provider.dart` |
-| Routing | `frontend/lib/main.dart` (GoRouter) |
-| Theme | `frontend/lib/theme/app_theme.dart` |
-| Main Firestore service | `frontend/lib/services/firestore_order_service.dart` |
-| PDF generation | `frontend/lib/services/pdf_generator_service.dart` |
-| Push notifications | `frontend/lib/services/push_notification_service.dart` |
-| Analytics | `functions/src/analytics/calculateMTBF.ts` |
+- **Purpose:** Route-specific screens and widgets
+- **Contains:** Route screen, route widgets, route provider
+- **Note:** Most screens remain in `screens/` for backward compatibility
 
----
+### `frontend/lib/screens/` - Screen Widgets
+
+- **Purpose:** Full-page UI components
+- **Contains:** 28 screen files covering all app features
+- **Key screens:**
+  - `dashboard_screen.dart` - Main dashboard
+  - `service_orders_screen.dart` - Order list
+  - `execution_flow_screen.dart` - Field execution
+  - `checklist_screen.dart` - Checklist management
+
+### `frontend/lib/services/` - Application Services
+
+- **Purpose:** Infrastructure services (Firebase, AI, Maps, PDF)
+- **Contains:** 29 service files
+- **Key services:**
+  - `firestore_order_service.dart` - Order persistence
+  - `ollama_service.dart` - AI integration
+  - `geojson_service.dart` - Map data
+  - `pdf_generator_service.dart` - PDF generation
+
+### `frontend/lib/widgets/` - Reusable UI Components
+
+- **Purpose:** Composable UI elements
+- **Contains:** 16 widget files
+- **Key widgets:**
+  - `ai_suggestion_modal.dart` - AI suggestions
+  - `route_map_widget.dart` - Map display
+  - `signature_pad_widget.dart` - Signature capture
+  - `shimmer_loading.dart` - Loading states
+
+## Key File Locations
+
+### Entry Points
+
+- `frontend/lib/main.dart` - App entry point with Firebase init, routing, providers
+
+### Configuration
+
+- `frontend/lib/firebase_options.dart` - Firebase platform configuration
+- `frontend/pubspec.yaml` - Flutter dependencies
+- `.env` - Environment variables
+
+### Core Logic
+
+- `frontend/lib/core/di/injection.dart` - DI setup with GetIt
+- `frontend/lib/core/error/failures.dart` - Failure types
+
+### Business Logic
+
+- `frontend/lib/domain/entities/order/order_entity.dart` - Order entity
+- `frontend/lib/domain/repositories/order_repository.dart` - Repository interface
+- `frontend/lib/domain/usecases/order/` - Order use cases
+
+### Data Layer
+
+- `frontend/lib/data/repositories/firestore_order_repository.dart` - Firestore implementation
+- `frontend/lib/data/mappers/order_mapper.dart` - Data mapper
+
+### State Management
+
+- `frontend/lib/providers/user_provider.dart` - Auth state (390 lines)
+- `frontend/lib/providers/order_provider.dart` - Order state
+- `frontend/lib/providers/client_provider.dart` - Client state
+- `frontend/lib/providers/route_provider.dart` - Route state
+
+### Screens
+
+- `frontend/lib/screens/dashboard_screen.dart` - Main dashboard (37574 bytes)
+- `frontend/lib/screens/create_service_order_screen.dart` - Order creation (46167 bytes)
+- `frontend/lib/screens/execution_flow_screen.dart` - Execution workflow (40532 bytes)
 
 ## Naming Conventions
 
 ### Files
-- `snake_case.dart` for all files
-- `service_name_service.dart` for services
-- `model_name.dart` for models
-- `screen_name_screen.dart` for screens
+
+- **Screens:** `*_screen.dart` (e.g., `dashboard_screen.dart`)
+- **Widgets:** `*_widget.dart` or `*.dart` (e.g., `order_route_card.dart`)
+- **Providers:** `*_provider.dart` (e.g., `user_provider.dart`)
+- **Services:** `*_service.dart` (e.g., `firestore_order_service.dart`)
+- **Mappers:** `*_mapper.dart` (e.g., `order_mapper.dart`)
+- **Repositories:** `firestore_*_repository.dart`
+- **UseCases:** `*_usecase.dart`
 
 ### Classes
-- `CamelCase` for class names
-- `PascalCase` for enums
 
-### Variables
-- `camelCase` for local variables
-- `_camelCase` for private members
+- **Entities:** `*Entity` (e.g., `OrderEntity`)
+- **Value Objects:** PascalCase (e.g., `OrderId`, `OrderStatus`)
+- **Providers:** `*Provider` (e.g., `UserProvider`)
+- **Repositories:** `Firestore*Repository` or `*Repository`
+- **Mappers:** `*Mapper` (e.g., `OrderMapper`)
+
+### Variables and Methods
+
+- camelCase for variables and methods
+- PascalCase for classes and enums
+- SCREAMING_SNAKE_CASE for static const values
+
+## Where to Add New Code
+
+### New Feature/Entity
+
+1. **Domain Layer** - Create entity in `domain/entities/{entity}/`
+2. **Value Objects** - Add in `domain/value_objects/`
+3. **Repository Interface** - Define in `domain/repositories/`
+4. **UseCases** - Add business logic in `domain/usecases/{entity}/`
+5. **Data Layer** - Implement repository in `data/repositories/`
+6. **Mapper** - Create in `data/mappers/`
+7. **Service** - Optional service in `services/`
+8. **Screen** - UI in `screens/`
+9. **Provider** - State in `providers/`
+10. **DI** - Register in `core/di/injection.dart`
+
+### New Screen
+
+1. Create in `screens/{feature}_screen.dart`
+2. Register route in `main.dart` GoRouter config
+3. Add provider if needed in `providers/`
+
+### New Widget
+
+1. Create in `widgets/{feature}_{name}_widget.dart`
+2. Export from `widgets/` if reusable
+
+### New Service
+
+1. Create in `services/{feature}_service.dart`
+2. Register in `core/di/injection.dart`
+
+### New UseCase
+
+1. Create in `domain/usecases/{feature}/{action}_usecase.dart`
+2. Register factory in `core/di/injection.dart`
+
+## Special Directories
+
+### `l10n/`
+
+- **Purpose:** Internationalization/localization files
+- **Generated:** Yes (flutter_gen)
+- **Contains:** 12 language files (en, pt, es, fr, it, de, zh, ko, ja, hi, fil, th)
+- **Arb file:** `l10n.yaml` configuration
+
+### `theme/`
+
+- **Purpose:** App theming (colors, typography)
+- **Contains:** `app_theme.dart`, `app_colors.dart`, `app_typography.dart`
+
+### `core/error/`
+
+- **Purpose:** Centralized error handling
+- **Contains:** Failure classes, exception mapper
+
+### `core/di/`
+
+- **Purpose:** Dependency injection setup
+- **Contains:** `injection.dart` with GetIt configuration
 
 ---
 
-## Firestore Collections
-
-- `users` — User profiles
-- `technicians` — Technician data
-- `clients` — Client records
-- `orders` — Service orders
-- `quotations` — Quotes/estimates
-- `checklists` — Checklist templates
-- `inventory` — Inventory items
-- `notifications` — Push notification records
+*Structure analysis: 2026-05-10*

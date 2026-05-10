@@ -1,181 +1,159 @@
----
-title: INTEGRATIONS
-date: 2026-05-06
----
-
 # External Integrations
 
-## Overview
+**Analysis Date:** 2026-05-10
 
-FixIt integrates with multiple external services for authentication, mapping, notifications, and document processing.
+## Firebase Platform (Primary Backend)
 
----
+**Firebase Suite:**
+- **Services:** Auth, Firestore, Storage, Messaging, Analytics, Cloud Functions
+- **Auth Methods:**
+  - Email/Password (native Firebase Auth)
+  - Google Sign-In (`google_sign_in` package)
+  - Anonymous authentication (enabled in Firebase config)
+- **Database:** Cloud Firestore (NoSQL)
+- **Storage:** Firebase Storage (evidences, execution photos)
+- **Push Notifications:** Firebase Cloud Messaging (FCM)
+- **Analytics:** Firebase Analytics tracking
+- **Cloud Functions:** Node.js 20 functions for server-side logic
 
-## Firebase Services
+**Firebase Configuration:**
+- File: `frontend/lib/firebase_options.dart`
+- Auth providers: anonymous, emailPassword
+- Firestore location: Configured per platform
 
-### Authentication
-- **Provider**: Firebase Auth
-- **Methods**:
-  - Google Sign-In (`google_sign_in: ^7.2.0`)
-  - Email/password (via Firebase Auth)
-- **File**: `frontend/lib/services/google_auth_service.dart`
+**Firestore Collections:**
+- `users/{uid}` - User profiles
+- `companies/{companyId}` - Company data (multi-tenant)
+- `companies/{companyId}/serviceOrders/{orderId}` - Service orders
+- `companies/{companyId}/executions/{executionId}` - Order executions
+- `companies/{companyId}/executions/{executionId}/items/{itemId}` - Execution items
+- `companies/{companyId}/executions/{executionId}/evidences/{evidenceId}` - Photo evidences
+- `companies/{companyId}/equipment/{id}` - Equipment registry
+- `companies/{companyId}/checklists/{id}` - Checklist templates
+- `companies/{companyId}/clients/{id}` - Client management
+- `companies/{companyId}/quotations/{quotationId}` - Quotations
+- `notifications/{notificationId}` - User notifications
 
-### Firestore (Database)
-- **Type**: Cloud Firestore (NoSQL)
-- **Features**:
-  - Offline persistence enabled
-  - Unlimited cache size
-  - Real-time listeners
-- **Key collections**: `orders`, `users`, `technicians`, `clients`, `checklists`, `quotations`, `inventory`
+**Storage Paths:**
+- `/evidences/{orderId}/{executionId}/{fileName}` - Evidence images/videos (50MB max)
+- `/execution_photos/{orderId}/{executionId}/{fileName}` - Execution photos (20MB max, images only)
 
-### Cloud Storage
-- **Provider**: Firebase Storage
-- **Use cases**:
-  - Photo uploads
-  - Signature storage
-  - PDF storage
-- **Service**: `frontend/lib/services/storage_service.dart`
+**Cloud Functions (Backend Logic):**
+- Location: `functions/`
+- Entry: `functions/src/index.ts`
+- Functions:
+  - `onOrderAssigned` - Triggered when order is assigned
+  - `onExecutionFinalized` - Triggered when execution completes
+  - `onPendingOrderReminder` - Scheduled reminder for pending orders
+  - `calculateMTBF` - Analytics: Mean Time Between Failures
 
-### Cloud Functions
-- **Type**: HTTP-triggered functions
-- **Use cases**:
-  - PDF generation for service orders
-  - Analytics calculations (MTBF)
-  - Push notification handling
-- **Location**: `functions/src/`
+## Maps & Geocoding
 
-### Push Notifications
-- **Provider**: Firebase Cloud Messaging (FCM)
-- **Service**: `frontend/lib/services/push_notification_service.dart`
-- **Background handler**: Defined in `main.dart`
+**OpenStreetMap:**
+- Tile provider: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`
+- Offline caching: `flutter_map_tile_caching`
+- Used in: `route_map_widget.dart`, `company_map_widget.dart`, order screens
 
-### Analytics
-- **Provider**: Firebase Analytics
-- **Observer**: `FirebaseAnalyticsObserver` in router
-- **Service**: `frontend/lib/services/analytics_service.dart`
+**Nominatim (Geocoding):**
+- Service: OpenStreetMap Nominatim API
+- Endpoint: `nominatim.openstreetmap.org`
+- Usage: Address search, reverse geocoding
+- File: `lib/services/geocoding_service.dart`
+- User-Agent: FixitApp/1.0
 
----
+**OSRM (Routing):**
+- Service: Project OSRM
+- Endpoint: `https://router.project-osrm.org`
+- Usage: Route optimization for technicians
+- File: `lib/data/repositories/firestore_route_repository.dart`
 
-## Google Services
+## AI Services
 
-### Google Maps & Location
-- **Map rendering**: `flutter_map` (OpenStreetMap)
-- **Offline caching**: `flutter_map_tile_caching` with ObjectBox
-- **Geocoding**: Custom service using OSM Nominatim
-- **Location**: `geolocator` for GPS
-- **Files**:
-  - `frontend/lib/services/geojson_service.dart`
-  - `frontend/lib/services/geocoding_service.dart`
-  - `frontend/lib/widgets/company_map_widget.dart`
+**Ollama (Local LLM):**
+- Endpoint: `http://109.123.240.215:11434` (configurable)
+- Model: llama3 (default)
+- Usage: AI-powered order summaries, solution suggestions
+- Files:
+  - `lib/services/ollama_service.dart`
+  - `lib/widgets/ai_suggestion_modal.dart`
+  - `lib/data/repositories/ai_summary_repository.dart`
+- Features:
+  - `summarizeProblem()` - Generate problem summaries
+  - `generateSuggestions()` - AI troubleshooting suggestions
 
-### Google Sign-In
-- **Package**: `google_sign_in: ^7.2.0`
-- **File**: `frontend/lib/services/google_auth_service.dart`
+## External APIs
 
-### Google ML Kit
-- **Use case**: OCR for document scanning
-- **Package**: `google_mlkit_text_recognition: ^0.15.1`
+**ViaCEP (Brazilian Postal Code):**
+- Endpoint: `https://viacep.com.br/ws/{cep}/json/`
+- Usage: Automatic address filling from Brazilian ZIP codes
+- File: `lib/screens/create_client_screen.dart`
 
----
+**Mercado Livre (Affiliate Links):**
+- Endpoint: `https://lista.mercadolivre.com.br/{query}`
+- Usage: Part/equipment search affiliate links
+- Files:
+  - `lib/services/affiliate_search_service.dart`
+  - `lib/services/quotation_service.dart`
 
-## Document & Media
+**Amazon Brazil:**
+- Endpoint: `https://www.amazon.com.br/s?k={query}`
+- Usage: Alternative parts search
 
-### QR/Barcode Scanning
-- **Package**: `mobile_scanner: ^7.2.0`
-- **Widget**: `frontend/lib/widgets/equipment_qr_dialog.dart`
+**AliExpress:**
+- Endpoint: `https://www.aliexpress.com/wholesale?SearchText={query}`
+- Usage: Alternative parts search
 
-### Digital Signatures
-- **Package**: `signature: ^6.3.0`
-- **Widget**: `frontend/lib/widgets/signature_pad_widget.dart`
+**Google.com (Connectivity Check):**
+- Endpoint: `https://www.google.com`
+- Usage: Offline detection banner
+- File: `lib/widgets/offline_banner.dart`
 
-### PDF Generation
-- **Client-side**: `pdf: ^3.11.3` via `pdf_generator_service.dart`
-- **Server-side**: `pdfkit` in Cloud Functions
+## Device Features
 
-### PDF Printing/Sharing
-- **Package**: `printing: ^5.14.2`
-- **Service**: `frontend/lib/services/quotation_pdf_service.dart`
+**Camera & Media:**
+- `image_picker` - Camera/gallery access
+- `mobile_scanner` - QR/barcode scanning via camera
+- `google_mlkit_text_recognition` - OCR for text extraction
 
-### Image Handling
-- **Capture**: `image_picker: ^1.1.2`
-- **Compression**: `flutter_image_compress: ^2.3.0`
-- **Widgets**: `mandatory_photo_widget.dart`
+**Location:**
+- `geolocator` - Device GPS location
+- `flutter_map` - Map rendering with tile caching
 
-### Voice Input
-- **Package**: `speech_to_text: ^7.3.0`
-- **Service**: `frontend/lib/services/speech_service.dart`
+**Voice:**
+- `speech_to_text` - Speech-to-text transcription
 
----
+**Sensors:**
+- `device_info_plus` - Device information
 
 ## Local Storage
 
-### SharedPreferences
-- **Use**: User preferences, theme, locale
-- **Provider**: `shared_preferences: ^2.2.2`
+**SharedPreferences:**
+- Key-value storage for user preferences
+- Used for: voice preferences, local settings
 
-### ObjectBox (Map Tiles)
-- **Use**: Offline map tile storage
-- **Backend**: `flutter_map_tile_caching: ^10.1.1`
-- **Initialized**: In `main.dart` via `FMTCObjectBoxBackend`
+**Path Provider:**
+- File system access for PDFs, images
 
----
+## CI/CD & Deployment
 
-## Security
+**Hosting:**
+- Firebase Hosting (configured via `firebase.json`)
+- Firebase CLI for deployment
 
-### Encryption
-- **Package**: `encrypt: ^5.0.3`
-- **Use**: Sensitive data in local storage
+**Deployment Commands:**
+```bash
+# Firebase Functions
+npm run deploy  # Deploy functions
 
-### Environment Variables
-- **Package**: `flutter_dotenv: ^6.0.0`
-- **File**: `frontend/.env`
+# Flutter
+flutter build apk/ipa
+```
 
----
-
-## Other Integrations
-
-### Share (External Apps)
-- **Package**: `share_plus: ^12.0.1`
-- **Use**: Share PDFs via email/messenger
-
-### URL Launcher
-- **Package**: `url_launcher: ^6.3.2`
-- **Use**: Open external links (phone calls, emails, maps)
-
-### Device Info
-- **Package**: `device_info_plus: ^12.3.0`
-- **Service**: `frontend/lib/services/device_service.dart`
+**Firestore Security:**
+- Company-based multi-tenancy
+- Role-based access (ADMIN, technician)
+- File: `firestore.rules`
 
 ---
 
-## Network
-
-### HTTP Client
-- **Package**: `http: ^1.2.2`
-- **Use**: External API calls (geocoding, affiliate search)
-
-### Phone Number Input
-- **Package**: `intl_phone_number_input: ^0.7.5`
-- **Use**: International phone number formatting
-
-### Country Picker
-- **Package**: `country_picker: ^2.0.27`
-- **Use**: Country selection UI
-
----
-
-## Notifications (Local)
-
-### Local Notifications
-- **Package**: `flutter_local_notifications: ^20.1.0`
-- **Service**: `frontend/lib/services/local_notification_service.dart`
-- **Use**: In-app scheduled notifications
-
----
-
-## Analytics Calculations (Backend)
-
-### MTBF Calculation
-- **Type**: Firebase Cloud Function
-- **File**: `functions/src/analytics/calculateMTBF.ts`
-- **Use**: Mean Time Between Failures calculation
+*Integration audit: 2026-05-10*
