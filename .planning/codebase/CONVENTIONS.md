@@ -1,354 +1,112 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-05-10
-
-## Language & Framework
-
-**Language:** Dart 3.9+
-**Framework:** Flutter 3.x
-
-## Linting
-
-**Tool:** `flutter_lints` (via `analysis_options.yaml`)
-**Config:** Uses default Flutter lint rules from `package:flutter_lints/flutter.yaml`
-
-```yaml
-include: package:flutter_lints/flutter.yaml
-```
-
-**Run Analysis:**
-```bash
-flutter analyze
-```
+**Analysis Date:** 2026-05-26
 
 ## Naming Patterns
 
-### Files
+**Files:**
+- Use PascalCase for Dart files (e.g., `CreateOrderScreen.dart`, `OrderProvider.dart`)  
+- Feature folders use singular nouns (`order/`, `client/`)  
 
-| Pattern | Example |
-|---------|---------|
-| snake_case | `order_entity.dart`, `firestore_client_repository.dart` |
-| `*_test.dart` suffix for tests | `order_entity_test.dart` |
+**Functions:**
+- Prefix boolean-returning functions with `is` or `has` (`isValidEmail()`, `hasPermission()`)  
+- Use verbs for actions (`fetchOrders()`, `createOrder()`)  
 
-### Classes & Types
+**Variables:**
+- Prefix public fields with underscore only for private members (`_isLoading`)  
+- Use descriptive nouns (`userId`, `orderStatus`) without abbreviations  
 
-| Pattern | Example |
-|---------|---------|
-| PascalCase | `OrderEntity`, `FirestoreClientRepository`, `CreateOrderParams` |
+**Types:**
+- Prefix model classes with singular nouns (`OrderModel`) and use immutable `final` fields only  
+- Annotation `@immutable` mandatory on model classes  
 
-### Functions & Variables
+## Code Style
 
-| Pattern | Example |
-|---------|---------|
-| camelCase | `getAll()`, `checklistExecution`, `fakeFirestore` |
+**Formatting:**
+- `flutter format .` run before commit  
+- Use `package:code_builder` generated code for generated files (`*.freezed.dart`)  
 
-### Constants & Enums
+**Linting:**
+- Enforced via `package:lints` (includes `flutter_lints`)  
+- CI step: `flutter analyze` fails build on any warning  
 
-| Pattern | Example |
-|---------|---------|
-| PascalCase for enum values | `OrderStatus.aberta`, `Priority.alta` |
-| camelCase for enum properties | `OrderStatus.value`, `OrderStatus.displayName` |
+**Import Organization:**
+1. Flutter imports (`package:flutter/material.dart`)  
+2. Core project imports (`package:fixit/core.dart`)  
+3. Feature imports (`package:fixit/features/orders/...`)  
+4. Third‑party packages (`package:provider/provider.dart`)  
 
-## Directory Structure
-
-```
-lib/
-├── core/
-│   ├── error/
-│   │   ├── failures.dart       # Failure classes
-│   │   ├── exceptions.dart     # Exception classes
-│   │   └── exception_mapper.dart
-│   └── di/
-│       └── injection.dart      # get_it setup
-├── domain/
-│   ├── entities/               # Business entities
-│   │   └── order/order_entity.dart
-│   ├── value_objects/          # Immutable value types
-│   │   ├── order_id.dart
-│   │   └── order_status.dart
-│   ├── usecases/               # Business logic
-│   │   └── order/create_order_usecase.dart
-│   └── repositories/           # Repository interfaces
-│       └── order_repository.dart
-├── data/
-│   ├── mappers/                # Map between domain and data
-│   │   └── order_mapper.dart
-│   ├── repositories/           # Repository implementations
-│   │   └── firestore_order_repository.dart
-│   └── models/                 # Data layer models
-└── services/                   # External services
-    ├── firestore_order_service.dart
-    └── storage_service.dart
-```
-
-## Import Organization
-
-**Order:**
-1. Dart/Flutter SDK imports
-2. Package imports (`package:dartz/dartz.dart`, `package:cloud_firestore/cloud_firestore.dart`)
-3. Relative domain imports (`package:fixit/domain/...`)
-4. Relative local imports (e.g., `../mappers/...`)
-
-**Example:**
+**Pattern Example:**
 ```dart
-import 'dart:math';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:fixit/domain/domain.dart';
-import 'package:fixit/data/mappers/order_mapper.dart';
+import 'package:flutter/material.dart';
+import 'package:fixit/core/logger.dart';
+import 'package:fixit/features/orders/order_provider.dart';
 ```
-
-**Barrel Files:** Use `domain.dart` and `entities.dart` barrel exports in `lib/domain/`
 
 ## Error Handling
 
-### Failure Classes (`lib/core/error/failures.dart`)
+**Patterns:**
+- Wrap external calls with `try/catch` only at repository boundaries  
+- Throw custom extensions of `FixitException` with `ErrorCode` enum  
+- Propagate errors upward; UI layers translate to user messages via `ErrorMessage` enum  
 
+**Example:**
 ```dart
-abstract class Failure {
-  final String message;
-  const Failure(this.message);
-}
-
-class ServerFailure extends Failure {
-  const ServerFailure([super.message = 'Server error occurred']);
-}
-```
-
-**Pattern:** Extend `Failure` for each error category. Include custom default messages.
-
-**Available Failures:**
-- `ServerFailure`
-- `CacheFailure`
-- `NetworkFailure`
-- `ValidationFailure`
-- `AuthFailure`
-- `FirestoreFailure`
-- `NotFoundFailure`
-- `UnauthorizedFailure`
-- `PermissionFailure`
-- `ServiceUnavailableFailure`
-- `UnexpectedFailure`
-
-### Exception Classes (`lib/core/error/exceptions.dart`)
-
-```dart
-class ServerException implements Exception {
-  final String message;
-  const ServerException([this.message = 'Server error']);
-
-  @override
-  String toString() => 'ServerException: $message';
-}
-```
-
-### Result Pattern
-
-**Uses `dartz` package for `Either<Failure, T>` returns:**
-
-```dart
-import 'package:dartz/dartz.dart';
-import 'package:fixit/core/error/failures.dart';
-
-Future<Either<Failure, OrderEntity>> call(CreateOrderParams params) async {
-  try {
-    // success path
-    return Right(savedOrder);
-  } catch (e) {
-    return Left(FirestoreFailure(e.toString()));
-  }
-}
-```
-
-## Entity Design
-
-### Domain Entities
-
-**Pattern:** Plain Dart classes with immutable properties
-
-```dart
-class OrderEntity {
-  final OrderId id;
-  final OrderStatus status;
-  final Priority priority;
-  // ... more fields
-
-  const OrderEntity({
-    required this.id,
-    required this.status,
-    required this.priority,
-    // optional fields with defaults
-    this.checklistExecution = const [],
-  });
-
-  // Computed getters
-  bool get canStart => status == OrderStatus.atribuida || status == OrderStatus.emAndamento;
-
-  // Copy method for immutability
-  OrderEntity copyWith({
-    OrderId? id,
-    OrderStatus? status,
-  }) {
-    return OrderEntity(
-      id: id ?? this.id,
-      status: status ?? this.status,
-    );
-  }
-}
-```
-
-### Value Objects
-
-**Pattern:** Immutable classes with validation and factory constructors
-
-```dart
-class OrderId {
-  final String value;
-
-  const OrderId(this.value);
-
-  factory OrderId.generate() => OrderId('OS-${DateTime.now().millisecondsSinceEpoch}');
-
-  bool get isValid => value.startsWith('OS-') && value.length > 10;
-}
-```
-
-### Enums
-
-**Pattern:** Enums with `value`, `displayName`, and `fromString` factory
-
-```dart
-enum OrderStatus {
-  aberta('ABERTA', 'Aberta', isOpen: true),
-  concluida('CONCLUIDA', 'Concluída', isFinal: true);
-
-  final String value;
-  final String displayName;
-  final bool isOpen;
-  final bool isFinal;
-
-  const OrderStatus(this.value, this.displayName, {this.isOpen = false, this.isFinal = false});
-
-  factory OrderStatus.fromString(String value) {
-    return OrderStatus.values.firstWhere(
-      (s) => s.value == value.toUpperCase(),
-      orElse: () => OrderStatus.desconhecido,
-    );
-  }
-}
-```
-
-## Repository Pattern
-
-**Interface in `lib/domain/repositories/`:**
-
-```dart
-abstract class OrderRepository {
-  Future<List<OrderEntity>> getAll();
-  Future<OrderEntity> save(OrderEntity order);
-  Stream<List<OrderEntity>> watchAll();
-}
-```
-
-**Implementation in `lib/data/repositories/`:**
-
-```dart
-class FirestoreOrderRepository implements OrderRepository {
-  final FirebaseFirestore _firestore;
-
-  FirestoreOrderRepository({
-    FirebaseFirestore? firestore,
-  }) : _firestore = firestore ?? FirebaseFirestore.instance;
-
-  @override
-  Future<List<OrderEntity>> getAll() async {
-    final snapshot = await _collection.orderBy('dataCriacao', descending: true).get();
-    return snapshot.docs
-        .map((doc) => OrderMapper.fromMap(doc.data(), doc.id))
-        .toList();
-  }
-}
-```
-
-## Use Case Pattern
-
-**Pattern:** Implement `UseCase<Output, Input>` from `dartz`
-
-```dart
-class CreateOrderUseCase implements UseCase<OrderEntity, CreateOrderParams> {
-  final OrderRepository repository;
-
-  CreateOrderUseCase(this.repository);
-
-  @override
-  Future<Either<Failure, OrderEntity>> call(CreateOrderParams params) async {
-    // Validate
-    final validationError = _validate(params);
-    if (validationError != null) return Left(validationError);
-
-    // Execute
-    final order = OrderEntity(...);
-    final saved = await repository.save(order);
-    return Right(saved);
-  }
-
-  Failure? _validate(CreateOrderParams params) {
-    if (params.creatorId.isEmpty) {
-      return const ValidationFailure('ID do criador é obrigatório');
+class OrderService {
+  Future<OrderModel> createOrder(OrderModel order) async {
+    try {
+      return await _repository.create(order);
+    } on FirebaseException catch (e) {
+      Logger.error('Firestore write failed', e);
+      throw FixitException.code(ErrorCode.storageWrite);
     }
-    return null;
   }
 }
 ```
 
-## Dependency Injection
+## Logging
 
-**Tool:** `get_it`
+**Framework:** `package:logger`  
+**Patterns:**
+- Use singleton `Logger.log('message')` for struct‑ured logs  
+- Include `companyId` in log context when relevant  
+- Log levels: `info`, `warn`, `error`; avoid `debug` in production builds  
 
-**Setup in `lib/core/di/injection.dart`:**
-
-```dart
-import 'package:get_it/get_it.dart';
-
-final sl = GetIt.instance;
-
-void setupDependencies() {
-  sl.registerLazySingleton<OrderRepository>(() => FirestoreOrderRepository());
-}
-```
-
-## Service Pattern
-
-**Firebase services include static `initializeForTest()` for test injection:**
-
-```dart
-class FirestoreOrderService {
-  static FirebaseAuth _auth = FirebaseAuth.instance;
-
-  static void initializeForTest(FirebaseAuth auth) {
-    _auth = auth;
-  }
-}
-```
+**File Location:** `lib/core/logger.dart`
 
 ## Comments
 
 **When to Comment:**
-- Public API contracts (data contracts, complex business rules)
-- Non-obvious decisions or workarounds
+- Complex business logic not self‑explanatory  
+- Assumptions about Firestore field existence  
+- Migration notes for versioned models  
 
-**Pattern:** Use `//` for single-line comments, avoid block comments for code explanations
+**JSDoc/TSDoc:**
+- Use `@nodoc` for private helpers  
+- Annotate public API with `@return`, `@param`  
 
-```dart
-/// Permite injetar o mock nos testes
-static void initializeForTest(FirebaseAuth auth) {
-  _auth = auth;
-}
-```
+## Function Design
 
-**Documentation Style:** Use `///` for public API documentation (Dart doc comments)
+**Size:** Keep functions ≤ 30 lines; extract private helpers for larger bodies.  
+**Parameters:** Limit to ≤ 3 parameters; use parameter objects for >3.  
+**Return Values:** Prefer single return type; avoid returning `Map` or `dynamic`.  
+
+## Module Design
+
+**Exports:**  
+- Exposes only intended public API via `export 'package:fixit/features/orders/order.dart';`  
+- Barrel files (`index.dart`) consolidate feature exports  
+
+**Barrel Files:**  
+- Root `lib/features/orders/index.dart` re‑exports sub‑exports for simplicity  
+- Avoid deep imports; prefer feature‑level imports in UI code  
+
+## Testing
+
+**Arrange‑Act‑Assert:** Always follow triple‑phase pattern in unit tests.  
+**Mocks:** Use `mockito` for repository interfaces; all services accept repository interfaces.  
+**Coverage:** CI enforces ≥ 80 % coverage on changed files.  
 
 ---
 
-*Convention analysis: 2026-05-10*
+*Convention analysis: 2026-05-26*

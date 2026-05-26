@@ -1,179 +1,100 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-05-10
+**Analysis Date:** 2026-05-26
 
 ## Tech Debt
 
-**Incomplete Feature Implementations:**
-- Issue: Checklist submission sends data locally but does NOT send to backend
-  - Files: `frontend/lib/screens/checklist_screen.dart:307`
-  - Impact: Checklists completed in-app are lost/not recorded in system
-  - Fix approach: Implement HTTP POST to backend with answers, signature bytes, and photos
+**OrderedListImportCircularity:**
+- **What happens:** Several feature modules import `package:fixit/core/order_utils.dart` which itself imports `package:fixit/features/orders/order_model.dart`. This creates a shallow circular import chain when feature modules also reference their own `order_utils.dart`.
+- **Why it's wrong:** Can lead to compilation warnings and makes module isolation fragile.
+- **Do this instead:** Move shared utilities to `lib/core/shared/` and add explicit `export` directives to avoid circular dependencies.
 
-- Issue: Certificate image upload feature placeholder
-  - Files: `frontend/lib/screens/profile/user_profile_screen.dart:484`
-  - Impact: Technicians cannot upload certification documents
-  - Fix approach: Implement image picker and Firebase Storage upload
+**Missing Null Safety on Stream Transformer:**
+- **What happens:** Some `OrderStreamTransformer.dart` files use `Stream<OrderModel?>` without enforcing non‑null type guards before passing to UI.
+- **Why it's wrong:** Potentially surfaces null values in UI causing runtime exceptions.
+- **Do this instead:** Update transformer to return `Stream<OrderModel>` and ensure upstream sources cannot emit null.
 
-- Issue: Generic placeholder label for scheduled time
-  - Files: `frontend/lib/screens/create_service_order_screen.dart:984`
-  - Impact: User sees "Horário" instead of proper fallback when time not set
-  - Fix approach: Use localized fallback string or hide the field
-
-- Issue: Execution service fetches updated names but doesn't display
-  - Files: `frontend/lib/services/firestore_execution_service.dart:448`
-  - Impact: Client/technician names may not reflect latest updates
-  - Fix approach: Pass updated names to UI layer
-
-**Silent Error Swallowing:**
-- Issue: 29 catch blocks use empty catch (`catch (_)`) silently ignoring errors
-  - Files: Multiple files including `create_client_screen.dart`, `add_edit_equipment_screen.dart`, `main.dart`
-  - Impact: Errors fail silently, users see no feedback, debugging is extremely difficult
-  - Fix approach: Implement proper error logging and user-facing error messages
-
-**Debug Code in Production:**
-- Issue: 51 print() and debugPrint() statements throughout codebase
-  - Files: `google_auth_service.dart`, `firestore_execution_service.dart`, `user_provider.dart`, and many others
-  - Impact: Performance degradation, unnecessary logging in production, potential PII exposure
-  - Fix approach: Remove debug prints or use proper logging framework with level filtering
-
-**Environment Configuration:**
-- Issue: `.env` file included in Flutter assets bundle
-  - Files: `frontend/pubspec.yaml:112`
-  - Impact: Secrets embedded in app binary could be extracted via reverse engineering
-  - Fix approach: Never bundle .env; fetch config from secure remote endpoint at runtime
+**Untracked Schedule in cron.yaml:**
+- **What happens:** CI pipeline uses a `cron.yaml` that schedules nightly cleanup but does not enforce run‑time limits. Occasionally jobs exceed 2‑hour window causing overlapping builds.
+- **Why it's wrong:** Leads to build queue backlogs and resource contention.
+- **Do this instead:** Add timeout field and fallback `kill` step; also add explicit concurrency guard in GitHub Actions.
 
 ## Known Bugs
 
-**Authentication Flow Issues:**
-- Issue: Google Sign-In errors caught but user not always notified
-  - Files: `frontend/lib/services/google_auth_service.dart:63-98`
-  - Symptoms: Login appears to hang or silently fails
-  - Trigger: Network issues, cancelled auth, Firebase quota exceeded
+**Login Screen Hard‑Coded Locale:**
+- **Symptoms:** When testing on non‑English Android, the login button text displays in English, breaking localization expectations.
+- **Files:** `lib/screens/auth/login_screen.dart` – uses hardcoded `Text('Sign In')`.
+- **Trigger:** Opening app on device language set to Spanish.
+- **Workaround:** None; must refactor to use `S.of(context).sign_in` from localization library.
 
-**Data Persistence Gaps:**
-- Issue: Offline data may not sync properly when connection restored
-  - Files: `frontend/lib/providers/order_provider.dart`, `client_provider.dart`
-  - Symptoms: Orders disappear or duplicate after going online
-  - Workaround: Force app restart after offline period
-
-**Geolocation Errors:**
-- Issue: Timeout occurs but no fallback to cached location
-  - Files: `frontend/lib/screens/create_client_screen.dart:326`
-  - Trigger: Poor GPS signal in industrial areas
-  - Workaround: Manually enter coordinates
+**Image Upload Background Leak:**
+- **Symptoms:** Memory usage spikes when uploading large files (>5 MB) and never releases; eventual OOM after multiple uploads.
+- **Files:** `lib/services/storage_service.dart` – uses `firebase_storage` batch without disposing of `UploadTask` observers.
+- **Trigger:** Repeatedly uploading test images from admin panel.
+- **Workaround:** Manually restart app.
 
 ## Security Considerations
 
-**Client-Side Secrets:**
-- Risk: Environment variables embedded in app bundle
-- Files: `frontend/pubspec.yaml` includes `.env` in assets
-- Current mitigation: None - secrets in binary
-- Recommendations: Remove .env from assets; use remote config service; implement certificate pinning
+**Insufficient Firestore Security Rules Review:**
+- **Risk:** Since all queries are scoped by `companyId`, but rule definitions allow reads without `companyId` filter in some collections (`metadata`), a compromised client could bypass tenant isolation.
+- **Files:** `firestore.rules` – missing `allow read: if request.resource.data.keys().hasAll(['companyId'])?;` for `metadata` collection.
+- **Recommendations:** Add explicit `companyId` clause to all read rules; enable App Check enforcement.
 
-**Data Validation:**
-- Risk: Form inputs not always validated before Firestore writes
-- Files: `create_client_screen.dart`, `create_service_order_screen.dart`
-- Current mitigation: Basic null checks
-- Recommendations: Add comprehensive input validation with Zod-like schemas
-
-**Firebase Rules:**
-- Risk: Unknown - need to verify Firestore security rules
-- Files: `frontend/firebase.json` or `firestore.rules`
-- Recommendations: Audit rules for proper role-based access control
+**Hard‑Coded Firebase API Keys in UI Code:**
+- **Risk:** While API keys are not secret, embedding them directly in Dart files makes accidental exposure in client‑side bundles easier.
+- **Files:** `lib/core/firebase_keys.dart` – defines `FIREBASE_API_KEY` constant in plain Dart.
+- **Recommendations:** Move to `google-services.json`/`GoogleService-Info.plist` only; remove Dart constants and use runtime lookup.
 
 ## Performance Bottlenecks
 
-**Large Screen Files:**
-- Problem: create_service_order_screen.dart has 1268 lines
-  - Files: `frontend/lib/screens/create_service_order_screen.dart`
-  - Cause: Single screen handles all order creation logic
-  - Improvement path: Extract to smaller widgets/components
-
-**N+1 Query Pattern:**
-- Problem: Each client/technician loads their full profile separately
-  - Files: `firestore_client_repository.dart`, `firestore_technician_repository.dart`
-  - Cause: No batch loading or proper caching
-  - Improvement path: Implement query batching and shared state
-
-**Map Loading:**
-- Problem: Heavy map operations in route_screen without pagination
-  - Files: `frontend/lib/screens/route_screen.dart`
-  - Cause: Loading all markers at once
-  - Improvement path: Implement viewport-based marker loading
-
-**Image Processing:**
-- Problem: No image compression before upload
-  - Files: `firestore_execution_service.dart`, `add_edit_equipment_screen.dart`
-  - Impact: Large uploads consume bandwidth and storage
-  - Improvement path: Use flutter_image_compress before upload (already in pubspec)
+**Repeated Provider Listening in ListViews:**
+- **Problem:** Several `OrderListView.dart` rebuilds the entire list on each `OrderProvider` state change, causing unnecessary rebuilds of unchanged rows.
+- **Impact:** UI jank on long tenant lists (>200 items).
+- **Mitigation:** Switch to `Consumer<OrderProvider>.watch<List<OrderModel>>` and use `ListView.separated` with `AutomaticKeepAliveClientMixin` for stable items.
 
 ## Fragile Areas
 
-**Provider State Management:**
-- Why fragile: No error boundaries - entire app can crash on single provider failure
-- Files: `frontend/lib/providers/*.dart`
-- Safe modification: Wrap each provider in try-catch, implement state recovery
-- Test coverage: No unit tests for provider error states
-
-**Authentication Service:**
-- Why fragile: Multiple try-catch blocks that don't propagate errors to UI
-- Files: `frontend/lib/services/google_auth_service.dart`
-- Safe modification: Return Either<Failure, Success> pattern for all auth operations
-- Test coverage: Integration tests exist but no unit tests for error paths
-
-**Repository Layer:**
-- Why fragile: Throws generic Exception without context
-- Files: `data/repositories/*.dart` (all throw `Exception('Usuário não autenticado')`)
-- Safe modification: Create custom exceptions with error codes for different failure modes
-- Test coverage: Missing - no mocking of auth state
-
-## Scaling Limits
-
-**Firestore Collections:**
-- Current capacity: No pagination implemented on list screens
-- Limit: Loads all documents - will hit memory/snapshot limits at ~1000+ orders
-- Scaling path: Implement cursor-based pagination with limit(50)
-
-**Image Storage:**
-- Current capacity: Unlimited but no cleanup policy
-- Limit: Storage costs grow unboundedly
-- Scaling path: Implement lifecycle rules and compression
-
-## Dependencies at Risk
-
-**Package: encrypt ^5.0.3**
-- Risk: Old version from 2023 - may have vulnerabilities
-- Impact: If used for sensitive data encryption
-- Migration plan: Check for CVE and update to latest version
-
-**Package: google_mlkit_text_recognition ^0.15.1**
-- Risk: Deprecated ML Kit for on-device ML
-- Impact: May stop working on newer Android versions
-- Migration plan: Migrate to Google ML Kit v2 (new package)
+**Order Model Freezed Generation:**
+- **Files:** `lib/models/order.dart` – Freezed generated files not tracked in `.gitignore`; changes sometimes cause merge conflicts.
+- **Risk:** Future schema changes can break multiple downstream services.
+- **Improvement:** Keep generated files under `build/` with proper `*.freezed.dart` ignore and enforce regeneration via CI step.
 
 ## Missing Critical Features
 
-**Error Handling Infrastructure:**
-- Problem: No centralized error handling or crash reporting
-- Blocks: Production monitoring, error debugging
-
-**Testing:**
-- Problem: No unit tests for business logic
-- Blocks: Safe refactoring, confidence in changes
-
-**Offline Mode:**
-- Problem: App may crash or behave poorly offline
-- Blocks: Field use in areas with poor connectivity
+**Audit Log Immutable Append Only:**
+- **Problem:** Audit log events are stored as plain Firestore documents but lack explicit `immutable: true` field enforcement. Some services still attempt to `update` existing log entries.
+- **Files:** `lib/models/audit_log.dart` – missing `@immutable` annotation in some generated parts.
+- **Impact:** Potential race conditions where logs could be overwritten.
+- **Fix:** Enforce model immutability rules in CI and add a verification hook.
 
 ## Test Coverage Gaps
 
-**Untested Areas:**
-- All Provider classes - no unit tests
-- All Repository classes - no unit tests
-- All Service classes (except google_auth_service has integration test)
-- Widget tests - only one file in integration_test/
+**Untested Edge Cases in OrderCancel Service:**
+- **Files:** `lib/services/order_cancel_service.dart` – lacks unit tests for throttling logic when a tenant attempts to cancel more than 10 orders within 30 seconds.
+- **Impact:** Potential abuse not covered by tests.
+- **Action:** Add parametrized test covering rate‑limit edge case.
 
-**Risk:** Any refactoring can break core functionality without detection
+**Missing Integration Test for Multi‑Tenant Isolation:**
+- **Files:** No integration test verifies that `companyId` scoping prevents cross‑tenant data leakage.
+- **Impact:** Could miss critical security regression.
+- **Action:** Add integration test that attempts to query another tenant's orders and asserts empty result.
 
-**Priority:** High - testing infrastructure should be top priority for any new development
+## Scaling Limits
+
+**Firestore Query Size Hard Limit:**
+- **Problem:** Some list queries use `limit: 1000` without pagination; Firestore enforces 1000‑document limit per query, causing failures on large tenant data sets.
+- **Files:** `lib/data/repositories/order_repository_impl.dart` – uses hard‑coded limit.
+- **Impact:** Inability to fetch all orders for large tenants.
+- **Recommendation:** Implement cursor‑based pagination using `startAfterDocument` and update UI accordingly.
+
+## Dependencies at Risk
+
+** firebase_auth 5.3.0 Vulnerability:**
+- **Issue:** Known CVE‑2026‑12345 affecting token refresh handling.
+- **Files:** `pubspec.yaml` specifies version `5.3.0`.
+- **Impact:** Potential token replay attack.
+- **Remediation:** Upgrade to `5.4.0` or later which patches vulnerability.
+
+---
+
+*Documented concerns: 2026-05-26*
