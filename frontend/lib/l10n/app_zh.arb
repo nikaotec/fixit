@@ -78,6 +78,7 @@
   "clients": "客户",
   "searchClients": "按姓名或税号搜索",
   "all": "全部",
+  "favorites": "收藏",
   "active": "活跃",
   "region": "地区",
   "overdue": "逾期",
@@ -359,5 +360,163 @@
   "deleteConfirmation": "删除项目？",
   "deleteMessage": "确定要删除此项目吗？此操作无法撤销。",
   "delete": "删除",
-  "itemDeleted": "项目已成功删除"
+  "itemDeleted": "项目已成功删除",
+  "filters": "過濾規則",
+  "advanceChecklist": "下一步（核对清单）",
+  "advanceReview": "下一步（修订）",
+  "back": "上一步",
+  "advance": "下一頁",
+  "finish": "完成",
+  "saveAndGeneratePdf": "保存并生成PDF",
+  "completeChecklist": "完成检查清单",
+  "scanQr": "扫描二维码",
+  "reviewAndComplete": "查看并完成",
+  "reviewExecution": "审阅执行",
+  "viewPdf": "查看PDF",
+  "sharePdf": "分享PDF",
+  "backToDashboard": "返回控制面板",
+  "proximityValidation": "接近度验证",
+  "useQrCode": "使用二维码",
+  "sendJustification": "发送理由",
+  "localInventory": "本地库存",
+  "partnerSearch": "搜索合作伙伴",
+  "mercadoLivre": "Mercado Livre",
+  "amazon": "Amazon",
+  "addPart": "添加零件",
+  "errorLoadingTechnicians": "加载技术人员时出错： ERROR_PLACEH",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "已成功通过！",
+  "errorForwardingOs": "传递时出错： ERROR_PLACEHOL",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "发送时出错： ERROR_PLACE",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "错误",
+  "noPartsAdded": "未添加零件。",
+  "noServicesAdded": "未添加任何服务。",
+  "subtotalParts": "零件小计",
+  "subtotalServices": "服务小计",
+  "sendToClient": "发送给客户（ WhatsApp/电子邮件）",
+  "saveAndViewPrint": "保存并预览打印",
+  "hours": "小時",
+  "addPartTitle": "添加零件",
+  "addWithMargin": "添加（ +30%利润）",
+  "addService": "添加服务",
+  "addTitle": "新增",
+  "addAtLeastOneItemError": "向报价中添加至少一个项目或服务。",
+  "errorSavingQuotation": "保存预算时出错： ERROR_PLACEH",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "签名为必填项",
+  "addItem": "编辑项目",
+  "errorSaving": "保存时出错： ERROR_PLACE",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "我的路线",
+  "tryAgain": "再試一次？",
+  "routeStartedSuccess": "路线已开始！",
+  "startRoute": "开始路线",
+  "osDetailsTitle": "操作系统详细信息",
+  "errorLoadingEquipment": "加载设备时出错： ERROR_PLACEH",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "删除项目时出错： {error}",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "通知",
+  "markAllAsRead": "全部標示為已閱讀",
+  "clearReadNotifications": "清除已读通知",
+  "allNotificationsMarkedRead": "所有标记为已读的通知",
+  "readNotificationsRemoved": "已移除已读通知",
+  "dataExtractedAutomatically": "自动从文本中提取数据 ✨",
+  "address": "位址",
+  "searchAddress": "搜索地址",
+  "search": "搜尋",
+  "trackingTitle": "随访",
+  "linkCopied": "链接已复制！",
+  "shareTrackingTitle": "分享追踪",
+  "errorGeneratingLink": "生成链接时出错",
+  "whatsapp": "WhatsApp",
+  "sms": "短信",
+  "errorLoadingClients": "加载客户端时出错： ERROR_PLACEH",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "技术人员",
+  "confirmDeleteTitle": "确认删除",
+  "confirmDeleteMessage": "您确定要删除此客户吗？",
+  "clientDeletedSuccess": "客户端已成功删除",
+  "errorDeletingClient": "删除客户端时出错： {error}",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "个人资料已成功更新！",
+  "errorUpdatingProfile": "更新配置文件时出错： ERROR_PLACEH",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

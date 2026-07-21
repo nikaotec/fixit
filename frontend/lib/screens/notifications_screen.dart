@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import '../services/firestore_notification_service.dart';
 import '../theme/app_typography.dart';
 import '../theme/app_colors.dart';
-import '../widgets/neumorphic_container.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -27,10 +26,38 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       appBar: AppBar(
         title: const Text('Notificações'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.done_all),
-            tooltip: 'Marcar todas como lidas',
-            onPressed: _markAllAsRead,
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            tooltip: 'Opções',
+            onSelected: (value) {
+              if (value == 'read_all') {
+                _markAllAsRead();
+              } else if (value == 'clear_read') {
+                _clearReadNotifications();
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'read_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.done_all, size: 20),
+                    SizedBox(width: 8),
+                    Text('Marcar todas como lidas'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'clear_read',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_sweep, size: 20),
+                    SizedBox(width: 8),
+                    Text('Limpar notificações lidas'),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -81,7 +108,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           return ListView.separated(
             itemCount: notifications.length,
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final notification = notifications[index];
               final isRead = notification['read'] == true;
@@ -94,7 +121,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 background: Container(
                   decoration: BoxDecoration(
                     color: Colors.red,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 16),
@@ -102,69 +129,79 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
                 direction: DismissDirection.endToStart,
                 onDismissed: (_) => _deleteNotification(notificationId),
-                child: NeumorphicContainer(
-                  padding: EdgeInsets.zero,
-                  borderRadius: 16,
-                  color: isRead
-                      ? (isDark
-                            ? AppColors.surfaceDarkTheme
-                            : AppColors.surfaceLight)
-                      : (isDark
-                            ? AppColors.primary.withValues(alpha: 0.1)
-                            : AppColors.primary.withValues(alpha: 0.05)),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: CircleAvatar(
-                      backgroundColor: isRead
-                          ? (isDark ? AppColors.slate700 : AppColors.slate200)
-                          : AppColors.primary.withValues(alpha: 0.2),
-                      child: Icon(
-                        Icons.notifications,
-                        color: isRead
-                            ? (isDark ? AppColors.slate400 : AppColors.slate500)
-                            : AppColors.primary,
-                      ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isRead
+                        ? (isDark
+                              ? AppColors.surfaceDarkTheme
+                              : AppColors.surfaceLight)
+                        : (isDark
+                              ? AppColors.primary.withValues(alpha: 0.1)
+                              : AppColors.primary.withValues(alpha: 0.04)),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isRead
+                          ? (isDark ? AppColors.borderLightDark : AppColors.borderLight)
+                          : AppColors.primary.withValues(alpha: 0.3),
+                      width: 1,
                     ),
-                    title: Text(
-                      notification['title'] ?? 'Sem título',
-                      style: AppTypography.bodyText.copyWith(
-                        fontWeight: isRead
-                            ? FontWeight.normal
-                            : FontWeight.bold,
-                        color: isDark ? Colors.white : AppColors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (notification['body'] != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text(
-                              notification['body'],
-                              style: AppTypography.caption.copyWith(
-                                color: isDark
-                                    ? AppColors.slate300
-                                    : AppColors.slate600,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            DateFormat('dd/MM HH:mm').format(date),
-                            style: AppTypography.captionSmall.copyWith(
-                              color: isDark
-                                  ? AppColors.slate500
-                                  : AppColors.slate400,
-                            ),
-                          ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(16),
+                      leading: CircleAvatar(
+                        backgroundColor: isRead
+                            ? (isDark ? AppColors.slate700 : AppColors.slate200)
+                            : AppColors.primary.withValues(alpha: 0.2),
+                        child: Icon(
+                          Icons.notifications,
+                          color: isRead
+                              ? (isDark ? AppColors.slate400 : AppColors.slate500)
+                              : AppColors.primary,
                         ),
-                      ],
+                      ),
+                      title: Text(
+                        notification['title'] ?? 'Sem título',
+                        style: AppTypography.bodyText.copyWith(
+                          fontWeight: isRead
+                              ? FontWeight.normal
+                              : FontWeight.bold,
+                          color: isDark ? Colors.white : AppColors.textPrimary,
+                        ),
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (notification['body'] != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                notification['body'],
+                                style: AppTypography.caption.copyWith(
+                                  color: isDark
+                                      ? AppColors.slate300
+                                      : AppColors.slate600,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              DateFormat('dd/MM HH:mm').format(date),
+                              style: AppTypography.captionSmall.copyWith(
+                                color: isDark
+                                    ? AppColors.slate500
+                                    : AppColors.slate400,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      onTap: () => _markAsRead(notificationId),
                     ),
-                    onTap: () => _markAsRead(notificationId),
                   ),
                 ),
               );
@@ -196,5 +233,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         .collection('notifications')
         .doc(notificationId)
         .delete();
+  }
+
+  Future<void> _clearReadNotifications() async {
+    await FirestoreNotificationService.clearReadNotifications();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Notificações lidas removidas'),
+        ),
+      );
+    }
   }
 }

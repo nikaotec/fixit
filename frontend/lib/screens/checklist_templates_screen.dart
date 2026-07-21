@@ -125,6 +125,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
       ),
       body: _buildBody(surface, border, isDark),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         onPressed: () {
           Navigator.push(
             context,

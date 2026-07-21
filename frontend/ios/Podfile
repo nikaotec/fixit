@@ -1,0 +1,12 @@
+# Uncomment this line to define a global platform for your project
+platform :ios, '13.0'
+
+target 'Runner' do
+  use_frameworks!
+  use_modular_headers!
+
+  flutter_install_all_ios_pods File.dirname(File.expand_path(__FILE__))
+
+  # Dependência nativa para processamento de gestos com MediaPipe
+  pod 'MediaPipeTasksVision', '~> 0.10.14'
+end

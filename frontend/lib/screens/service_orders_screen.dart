@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'qr_scanner_screen.dart';
+import 'create_service_order_screen.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -10,6 +12,8 @@ import '../widgets/neumorphic_input.dart';
 import '../models/order.dart';
 import '../providers/user_provider.dart';
 import '../services/firestore_order_service.dart';
+import '../services/global_voice_service.dart';
+import '../presentation/widgets/voice_command_handler.dart';
 import 'order_details_screen.dart';
 import 'create_service_order_screen.dart';
 import '../widgets/adaptive_scaffold.dart';
@@ -30,12 +34,33 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
   String? _error;
   List<Order> _orders = [];
   StreamSubscription? _ordersSub;
+  StreamSubscription? _voiceSub;
   Order? _selectedOrder;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _subscribeOrders();
+    _voiceSub = GlobalVoiceService().intentStream.listen((intent) {
+      if (!mounted || !widget.isActive) return;
+      if (intent is OpenOrderIntent) {
+        final index0 = intent.orderIndex - 1; // 1-based to 0-based
+        if (index0 >= 0 && index0 < _orders.length) {
+          final orderToOpen = _orders[index0];
+          if (AdaptiveScaffold.isTablet(context)) {
+            setState(() => _selectedOrder = orderToOpen);
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => OrderDetailsScreen(order: orderToOpen),
+              ),
+            ).then((_) => _loadOrders());
+          }
+        }
+      }
+    });
   }
 
   void refreshOrders() {
@@ -45,6 +70,8 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
   @override
   void dispose() {
     _ordersSub?.cancel();
+    _voiceSub?.cancel();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -104,8 +131,25 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
     final orders = _filteredOrders();
     final isTablet = AdaptiveScaffold.isTablet(context);
 
-    final masterContent = Scaffold(
-      backgroundColor: background,
+    final masterContent = VoiceCommandHandler(
+      isActive: widget.isActive,
+      scrollController: _scrollController,
+      commands: {
+        l10n.newOrder.toLowerCase(): () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const CreateServiceOrderScreen()),
+          ).then((result) {
+            if (result == true) _loadOrders();
+          });
+        },
+        l10n.filters.toLowerCase(): () {
+          // filters handled directly in UI
+
+        },
+      },
+      child: Scaffold(
+        backgroundColor: background,
       appBar: AppBar(title: Text(l10n.ordersTitle)),
       body: SafeArea(
         child: Column(
@@ -141,7 +185,7 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.qr_code_scanner, color: Colors.white),
       ),
-    );
+    ));
 
     if (!isTablet) return masterContent;
 
@@ -201,12 +245,14 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
       );
     }
     return ListView.separated(
+      controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       itemCount: orders.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final order = orders[index];
         return _OrderCard(
+          index: index + 1,
           order: order,
           statusColor: _statusColor(order.status, isDark),
           roleLabel: _roleLabelForOrder(order, currentUserId, l10n),
@@ -377,6 +423,7 @@ class _FilterItem {
 }
 
 class _OrderCard extends StatelessWidget {
+  final int index;
   final Order order;
   final VoidCallback onTap;
   final Color statusColor;
@@ -386,6 +433,7 @@ class _OrderCard extends StatelessWidget {
   final String noScheduleLabel;
 
   const _OrderCard({
+    required this.index,
     required this.order,
     required this.onTap,
     required this.statusColor,
@@ -424,12 +472,24 @@ class _OrderCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    order.equipamento.nome,
-                    style: AppTypography.bodyText.copyWith(
-                      color: isDark ? Colors.white : AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${AppLocalizations.of(context)!.orderNumberLabel(index.toString())} • OS #${order.id.length > 5 ? order.id.substring(order.id.length - 5).toUpperCase() : order.id.toUpperCase()}',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        order.equipamento.nome,
+                        style: AppTypography.bodyText.copyWith(
+                          color: isDark ? Colors.white : AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 _StatusChip(status: status),
@@ -468,15 +528,20 @@ class _OrderCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (roleLabel != null) ...[
-                  _roleChip(roleLabel!, isDark),
-                  const SizedBox(width: 8),
-                ],
-                _chip(order.priority, isDark),
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (roleLabel != null) _roleChip(roleLabel!, isDark),
+                      _chip(order.priority, isDark),
+                      _chip('ID #${order.id}', isDark),
+                    ],
+                  ),
+                ),
                 const SizedBox(width: 8),
-                _chip('ID #${order.id}', isDark),
-                const Spacer(),
                 Text(
                   dueIn,
                   style: AppTypography.captionSmall.copyWith(

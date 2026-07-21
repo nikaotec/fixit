@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_button.dart';
+import '../widgets/voice_suffix_icon.dart';
 import 'create_client_screen.dart';
 import '../services/firestore_client_service.dart';
 
@@ -168,6 +170,7 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
               decoration: InputDecoration(
                 hintText: 'Search clients',
                 prefixIcon: const Icon(Icons.search),
+                suffixIcon: VoiceSuffixIcon(controller: _searchController),
                 filled: true,
                 fillColor: isDark ? AppColors.slate800 : AppColors.slate50,
                 border: OutlineInputBorder(
@@ -199,6 +202,7 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         onPressed: () {
           Navigator.push(
             context,

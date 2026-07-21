@@ -592,6 +592,12 @@ abstract class AppLocalizations {
   /// **'All'**
   String get all;
 
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
   /// No description provided for @active.
   ///
   /// In en, this message translates to:
@@ -621,6 +627,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No clients found'**
   String get noClientsFound;
+
+  /// No description provided for @noTechniciansFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No technicians found'**
+  String get noTechniciansFound;
 
   /// No description provided for @noClientsMessage.
   ///
@@ -1372,6 +1384,12 @@ abstract class AppLocalizations {
   /// **'Responsible technician'**
   String get responsibleTechnician;
 
+  /// No description provided for @searchTechnicians.
+  ///
+  /// In en, this message translates to:
+  /// **'Search technicians'**
+  String get searchTechnicians;
+
   /// No description provided for @assignToMe.
   ///
   /// In en, this message translates to:
@@ -1827,6 +1845,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Item deleted successfully'**
   String get itemDeleted;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @advanceChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Next (Checklist)'**
+  String get advanceChecklist;
+
+  /// No description provided for @advanceReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Next (Revision)'**
+  String get advanceReview;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get back;
+
+  /// No description provided for @advance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get advance;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @saveAndGeneratePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and generate PDF'**
+  String get saveAndGeneratePdf;
+
+  /// No description provided for @completeChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish checklist'**
+  String get completeChecklist;
+
+  /// No description provided for @scanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get scanQr;
+
+  /// No description provided for @reviewAndComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & Complete'**
+  String get reviewAndComplete;
+
+  /// No description provided for @reviewExecution.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Execution'**
+  String get reviewExecution;
+
+  /// No description provided for @viewPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'See pdf'**
+  String get viewPdf;
+
+  /// No description provided for @sharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get sharePdf;
+
+  /// No description provided for @backToDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to the Dashboard'**
+  String get backToDashboard;
+
+  /// No description provided for @proximityValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Proximity Validation'**
+  String get proximityValidation;
+
+  /// No description provided for @useQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use QR code'**
+  String get useQrCode;
+
+  /// No description provided for @sendJustification.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Justification'**
+  String get sendJustification;
+
+  /// No description provided for @localInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'On Site Stock'**
+  String get localInventory;
+
+  /// No description provided for @partnerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for partners'**
+  String get partnerSearch;
+
+  /// No description provided for @mercadoLivre.
+  ///
+  /// In en, this message translates to:
+  /// **'Mercado Livre'**
+  String get mercadoLivre;
+
+  /// No description provided for @amazon.
+  ///
+  /// In en, this message translates to:
+  /// **'Amazon'**
+  String get amazon;
+
+  /// No description provided for @addPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Part'**
+  String get addPart;
+
+  /// No description provided for @errorLoadingTechnicians.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading technicians: error_PLACEHOLDER'**
+  String errorLoadingTechnicians(String error);
+
+  /// No description provided for @osForwardedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully passed ON!'**
+  String get osForwardedSuccess;
+
+  /// No description provided for @errorForwardingOs.
+  ///
+  /// In en, this message translates to:
+  /// **'Error passing on: error_PLACEHOLDER'**
+  String errorForwardingOs(String error);
+
+  /// No description provided for @errorSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Error sending: error_PLACEHOLDER'**
+  String errorSending(String error);
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erro'**
+  String get errorTitle;
+
+  /// No description provided for @noPartsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'No parts added.'**
+  String get noPartsAdded;
+
+  /// No description provided for @noServicesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'No services added.'**
+  String get noServicesAdded;
+
+  /// No description provided for @subtotalParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal Parts'**
+  String get subtotalParts;
+
+  /// No description provided for @subtotalServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal Services'**
+  String get subtotalServices;
+
+  /// No description provided for @sendToClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to Customer (WhatsApp / Email)'**
+  String get sendToClient;
+
+  /// No description provided for @saveAndViewPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and Preview Print'**
+  String get saveAndViewPrint;
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'hrs'**
+  String get hours;
+
+  /// No description provided for @addPartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Part'**
+  String get addPartTitle;
+
+  /// No description provided for @addWithMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Add (+30% Margin)'**
+  String get addWithMargin;
+
+  /// No description provided for @addService.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Service'**
+  String get addService;
+
+  /// No description provided for @addTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ons'**
+  String get addTitle;
+
+  /// No description provided for @addAtLeastOneItemError.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one item or service to the quote.'**
+  String get addAtLeastOneItemError;
+
+  /// No description provided for @errorSavingQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Error saving budget: error_PLACEHOLDER'**
+  String errorSavingQuotation(String error);
+
+  /// No description provided for @signatureRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature is required'**
+  String get signatureRequired;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addItem;
+
+  /// No description provided for @errorSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Error saving: error_PLACEHOLDER'**
+  String errorSaving(String error);
+
+  /// No description provided for @myRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'My Route'**
+  String get myRoute;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @routeStartedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Route started!'**
+  String get routeStartedSuccess;
+
+  /// No description provided for @startRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Route'**
+  String get startRoute;
+
+  /// No description provided for @osDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OS Details'**
+  String get osDetailsTitle;
+
+  /// No description provided for @errorLoadingEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading equipment: error_PLACEHOLDER'**
+  String errorLoadingEquipment(String error);
+
+  /// No description provided for @errorDeletingItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Error deleting item: error_PLACEHOLDER'**
+  String errorDeletingItem(String error);
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @markAllAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark All As Read'**
+  String get markAllAsRead;
+
+  /// No description provided for @clearReadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear read notifications'**
+  String get clearReadNotifications;
+
+  /// No description provided for @allNotificationsMarkedRead.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications have been marked as read.'**
+  String get allNotificationsMarkedRead;
+
+  /// No description provided for @readNotificationsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed read notifications'**
+  String get readNotificationsRemoved;
+
+  /// No description provided for @dataExtractedAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Data extracted from text automatically ✨'**
+  String get dataExtractedAutomatically;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// No description provided for @searchAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Address'**
+  String get searchAddress;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookup'**
+  String get search;
+
+  /// No description provided for @trackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get trackingTitle;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied link!'**
+  String get linkCopied;
+
+  /// No description provided for @shareTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Tracking'**
+  String get shareTrackingTitle;
+
+  /// No description provided for @errorGeneratingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Error generating link'**
+  String get errorGeneratingLink;
+
+  /// No description provided for @whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsapp;
+
+  /// No description provided for @sms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get sms;
+
+  /// No description provided for @errorLoadingClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading clients: error_PLACEHOLDER'**
+  String errorLoadingClients(String error);
+
+  /// No description provided for @techniciansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technicians  '**
+  String get techniciansTitle;
+
+  /// No description provided for @confirmDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Delete'**
+  String get confirmDeleteTitle;
+
+  /// No description provided for @confirmDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this client?'**
+  String get confirmDeleteMessage;
+
+  /// No description provided for @clientDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Client successfully deleted'**
+  String get clientDeletedSuccess;
+
+  /// No description provided for @errorDeletingClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Error deleting client: error_PLACEHOLDER'**
+  String errorDeletingClient(String error);
+
+  /// No description provided for @profileUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully updated your profile'**
+  String get profileUpdatedSuccess;
+
+  /// No description provided for @errorUpdatingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Error updating profile: error_PLACEHOLDER'**
+  String errorUpdatingProfile(String error);
+
+  /// No description provided for @myProfessionalProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Meu Perfil Profissional'**
+  String get myProfessionalProfile;
+
+  /// No description provided for @errorLoadingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Não foi possível carregar o perfil.'**
+  String get errorLoadingProfile;
+
+  /// No description provided for @expertScoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Score de Especialista'**
+  String get expertScoreTitle;
+
+  /// No description provided for @officialAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquistas Oficiais'**
+  String get officialAchievements;
+
+  /// No description provided for @addBioPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Adicione uma breve descrição sobre sua experiência...'**
+  String get addBioPlaceholder;
+
+  /// No description provided for @noSpecialtiesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nenhuma especialidade adicionada.'**
+  String get noSpecialtiesAdded;
+
+  /// No description provided for @noCertificatesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nenhum certificado adicionado.'**
+  String get noCertificatesAdded;
+
+  /// No description provided for @upgradeProForLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.'**
+  String get upgradeProForLogo;
+
+  /// No description provided for @checkPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFERIR PLANOS'**
+  String get checkPlans;
+
+  /// No description provided for @changeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Trocar Logo'**
+  String get changeLogo;
+
+  /// No description provided for @addLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Adicionar Logo'**
+  String get addLogo;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Idioma'**
+  String get language;
+
+  /// No description provided for @adminModules.
+  ///
+  /// In en, this message translates to:
+  /// **'Módulos Administrativos'**
+  String get adminModules;
+
+  /// No description provided for @menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menu;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Configurações do App'**
+  String get settings;
 }
 
 class _AppLocalizationsDelegate

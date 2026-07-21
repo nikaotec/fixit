@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/company_subscription.dart';
 import '../services/google_auth_service.dart';
 import '../services/push_notification_service.dart';
 
@@ -28,7 +30,12 @@ class UserProvider with ChangeNotifier {
   String? _name;
   String? _email;
   String? _companyId;
+  String? _subscriptionType;
+  String? _subscriptionStatus;
+  String? _subscriptionExpiresAt;
   List<String> _favoriteTechnicianUids = [];
+  CompanySubscriptionModel _companySubscription = CompanySubscriptionModel.empty();
+  StreamSubscription<DocumentSnapshot>? _subscriptionSub;
 
   String? get id => _auth.currentUser?.uid;
   bool get isAuthenticated => _auth.currentUser != null;
@@ -37,7 +44,32 @@ class UserProvider with ChangeNotifier {
   String? get email => _email ?? _auth.currentUser?.email;
   String? get photoURL => _auth.currentUser?.photoURL;
   String? get companyId => _companyId;
+  String? get subscriptionType => _subscriptionType;
+  String? get subscriptionStatus => _subscriptionStatus;
+  String? get subscriptionExpiresAt => _subscriptionExpiresAt;
   List<String> get favoriteTechnicianUids => _favoriteTechnicianUids;
+  CompanySubscriptionModel get companySubscription => _companySubscription;
+
+  void _listenToCompanySubscription() {
+    _subscriptionSub?.cancel();
+    if (_companyId == null) return;
+
+    _subscriptionSub = _firestore
+        .collection('companies')
+        .doc(_companyId)
+        .snapshots()
+        .listen((doc) {
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>? ?? {};
+        _companySubscription = CompanySubscriptionModel.fromMap(data);
+      } else {
+        _companySubscription = CompanySubscriptionModel.empty();
+      }
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('Failed to listen to company subscription: $e');
+    });
+  }
 
   bool isTechnicianFavorite(String technicianUid) {
     return _favoriteTechnicianUids.contains(technicianUid);
@@ -50,7 +82,14 @@ class UserProvider with ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
   Locale? _locale;
-  Locale get locale => _locale ?? const Locale('en');
+  Locale get locale {
+    if (_locale != null) return _locale!;
+    final sysLocale = WidgetsBinding.instance.platformDispatcher.locale;
+    if (_supportedLanguageTags.contains(sysLocale.languageCode)) {
+      return Locale(sysLocale.languageCode);
+    }
+    return const Locale('en'); // fallback
+  }
 
   Future<void> loadPreferences() async {
     final prefs = await SharedPreferences.getInstance();
@@ -129,6 +168,11 @@ class UserProvider with ChangeNotifier {
         _email = data['email'] ?? user.email;
         _role = data['role'] ?? 'TECHNICIAN';
         _companyId = data['companyId'];
+        _subscriptionType = data['subscriptionType'] ?? 'free';
+        _subscriptionStatus = data['subscriptionStatus'] ?? 'active';
+        _subscriptionExpiresAt = data['subscriptionExpiresAt'] is Timestamp
+            ? (data['subscriptionExpiresAt'] as Timestamp).toDate().toIso8601String()
+            : data['subscriptionExpiresAt']?.toString();
         _favoriteTechnicianUids = List<String>.from(
           data['favoriteTechnicianUids'] ?? [],
         );
@@ -162,6 +206,8 @@ class UserProvider with ChangeNotifier {
           'email': _email ?? '',
           'role': _role,
           'companyId': _companyId,
+          'subscriptionType': 'free',
+          'subscriptionStatus': 'active',
           'favoriteTechnicianUids': [],
           'createdAt': FieldValue.serverTimestamp(),
         });
@@ -172,10 +218,17 @@ class UserProvider with ChangeNotifier {
       if (_email != null) await prefs.setString('email', _email!);
       if (_role != null) await prefs.setString('role', _role!);
       if (_companyId != null) await prefs.setString('companyId', _companyId!);
+      if (_subscriptionType != null) await prefs.setString('subscriptionType', _subscriptionType!);
+      if (_subscriptionStatus != null) await prefs.setString('subscriptionStatus', _subscriptionStatus!);
+      if (_subscriptionExpiresAt != null) await prefs.setString('subscriptionExpiresAt', _subscriptionExpiresAt!);
       await prefs.setStringList(
         'favoriteTechnicianUids',
         _favoriteTechnicianUids,
       );
+
+      if (_companyId != null) {
+        _listenToCompanySubscription();
+      }
 
       notifyListeners();
     } catch (e) {
@@ -241,6 +294,7 @@ class UserProvider with ChangeNotifier {
         'role': 'ADMIN',
         'companyId': companyId,
         'language': language,
+        'favoriteTechnicianUids': [],
         'createdAt': FieldValue.serverTimestamp(),
       });
 
@@ -248,6 +302,7 @@ class UserProvider with ChangeNotifier {
       _email = email;
       _role = 'ADMIN';
       _companyId = companyId;
+      _listenToCompanySubscription();
 
       PushNotificationService.initialize();
       notifyListeners();
@@ -306,6 +361,7 @@ class UserProvider with ChangeNotifier {
           'email': user.email ?? '',
           'role': 'ADMIN',
           'companyId': companyDoc.id,
+          'favoriteTechnicianUids': [],
           'createdAt': FieldValue.serverTimestamp(),
         });
       }
@@ -332,20 +388,23 @@ class UserProvider with ChangeNotifier {
       _favoriteTechnicianUids.add(technicianUid);
     }
 
+    debugPrint('Favorites updated locally: $_favoriteTechnicianUids');
     notifyListeners();
 
     try {
-      await _firestore.collection('users').doc(user.uid).update({
+      await _firestore.collection('users').doc(user.uid).set({
         'favoriteTechnicianUids': _favoriteTechnicianUids,
-      });
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(
-        'favoriteTechnicianUids',
-        _favoriteTechnicianUids,
-      );
+      }, SetOptions(merge: true));
     } catch (e) {
-      debugPrint('Failed to update favorite technicians: $e');
+      debugPrint('Firestore save failed: $e');
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('favoriteTechnicianUids', _favoriteTechnicianUids);
+      debugPrint('SharedPreferences saved: $_favoriteTechnicianUids');
+    } catch (e) {
+      debugPrint('SharedPreferences save failed: $e');
     }
   }
 
@@ -356,10 +415,17 @@ class UserProvider with ChangeNotifier {
     } catch (_) {}
     await _auth.signOut();
 
+    _subscriptionSub?.cancel();
+    _subscriptionSub = null;
+    _companySubscription = CompanySubscriptionModel.empty();
+
     _role = null;
     _name = null;
     _email = null;
     _companyId = null;
+    _subscriptionType = null;
+    _subscriptionStatus = null;
+    _subscriptionExpiresAt = null;
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
@@ -378,6 +444,12 @@ class UserProvider with ChangeNotifier {
     _email = prefs.getString('email') ?? user.email;
     _role = prefs.getString('role');
     _companyId = prefs.getString('companyId');
+    if (_companyId != null) {
+      _listenToCompanySubscription();
+    }
+    _subscriptionType = prefs.getString('subscriptionType') ?? 'free';
+    _subscriptionStatus = prefs.getString('subscriptionStatus') ?? 'active';
+    _subscriptionExpiresAt = prefs.getString('subscriptionExpiresAt');
     _favoriteTechnicianUids =
         prefs.getStringList('favoriteTechnicianUids') ?? [];
 

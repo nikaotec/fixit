@@ -64,6 +64,14 @@ class AppTypography {
     height: 1.5,
   );
 
+  // Body Text Bold
+  static const TextStyle bodyTextBold = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: bold,
+    height: 1.5,
+  );
+
   // Body Text Small
   static const TextStyle bodyTextSmall = TextStyle(
     fontFamily: fontFamily,

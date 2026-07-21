@@ -247,6 +247,9 @@ class AppLocalizationsFil extends AppLocalizations {
   String get all => 'Lahat';
 
   @override
+  String get favorites => 'Mga Paborito';
+
+  @override
   String get active => 'Aktibo';
 
   @override
@@ -260,6 +263,9 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get noClientsFound => 'Walang nahanap na kliyente';
+
+  @override
+  String get noTechniciansFound => 'No technicians found';
 
   @override
   String get noClientsMessage =>
@@ -671,6 +677,9 @@ class AppLocalizationsFil extends AppLocalizations {
   String get responsibleTechnician => 'Responsableng technician';
 
   @override
+  String get searchTechnicians => 'Search technicians';
+
+  @override
   String get assignToMe => 'I-assign sa akin';
 
   @override
@@ -925,4 +934,295 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get itemDeleted => 'Matagumpay na nabura ang item';
+
+  @override
+  String get filters => 'Mga Filter';
+
+  @override
+  String get advanceChecklist => 'Susunod (Checklist)';
+
+  @override
+  String get advanceReview => 'Susunod (Rebisyon)';
+
+  @override
+  String get back => 'Bumalik';
+
+  @override
+  String get advance => 'Susunod';
+
+  @override
+  String get finish => 'Tapusin';
+
+  @override
+  String get saveAndGeneratePdf => 'I - save at bumuo ng PDF';
+
+  @override
+  String get completeChecklist => 'Tapusin ang checklist';
+
+  @override
+  String get scanQr => 'I - scan ang QR';
+
+  @override
+  String get reviewAndComplete => 'Suriin at kumpletuhin';
+
+  @override
+  String get reviewExecution => 'Suriin ang Pagpapatupad';
+
+  @override
+  String get viewPdf => 'Tingnan ang PDF';
+
+  @override
+  String get sharePdf => 'Ibahagi ang PDF';
+
+  @override
+  String get backToDashboard => 'Bumalik sa dashboard';
+
+  @override
+  String get proximityValidation => 'Pagpapatunay ng Proximity';
+
+  @override
+  String get useQrCode => 'Gamitin ang QR Code';
+
+  @override
+  String get sendJustification => 'Magpadala ng Katwiran';
+
+  @override
+  String get localInventory => 'Lokal na Imbentaryo';
+
+  @override
+  String get partnerSearch => 'Maghanap ng Mga Kasosyo';
+
+  @override
+  String get mercadoLivre => 'Mercado Livre';
+
+  @override
+  String get amazon => 'Amazon';
+
+  @override
+  String get addPart => 'Magdagdag ng bahagi';
+
+  @override
+  String errorLoadingTechnicians(String error) {
+    return 'Error sa paglo - load ng mga technician: $error';
+  }
+
+  @override
+  String get osForwardedSuccess => 'Matagumpay NA naipasa!';
+
+  @override
+  String errorForwardingOs(String error) {
+    return 'Error sa pagpasa ng: $error';
+  }
+
+  @override
+  String errorSending(String error) {
+    return 'Error sa pagpapadala: $error';
+  }
+
+  @override
+  String get errorTitle => '[ERROR]';
+
+  @override
+  String get noPartsAdded => 'Walang idinagdag na mga bahagi.';
+
+  @override
+  String get noServicesAdded => 'Walang idinagdag na serbisyo.';
+
+  @override
+  String get subtotalParts => 'Mga Bahagi ng Subtotal';
+
+  @override
+  String get subtotalServices => 'Mga Serbisyo sa Subtotal';
+
+  @override
+  String get sendToClient => 'Ipadala sa Customer (WhatsApp / Email)';
+
+  @override
+  String get saveAndViewPrint => 'I - save at I - preview ang I - print';
+
+  @override
+  String get hours => 'oras';
+
+  @override
+  String get addPartTitle => 'Magdagdag ng Bahagi';
+
+  @override
+  String get addWithMargin => 'Magdagdag (+30% Margin)';
+
+  @override
+  String get addService => 'Magdagdag ng Serbisyo';
+
+  @override
+  String get addTitle => 'Magdagdag';
+
+  @override
+  String get addAtLeastOneItemError =>
+      'Magdagdag ng kahit man lang isang item o serbisyo sa quote.';
+
+  @override
+  String errorSavingQuotation(String error) {
+    return 'Error sa pag - save ng badyet: $error';
+  }
+
+  @override
+  String get signatureRequired => 'Kailangan ang lagda';
+
+  @override
+  String get addItem => 'Magdagdag ng item';
+
+  @override
+  String errorSaving(String error) {
+    return 'Error sa pag - save: $error';
+  }
+
+  @override
+  String get myRoute => 'Aking Ruta';
+
+  @override
+  String get tryAgain => 'Subukan ulit';
+
+  @override
+  String get routeStartedSuccess => 'Nagsimula ang ruta!';
+
+  @override
+  String get startRoute => 'Simulan ang Ruta';
+
+  @override
+  String get osDetailsTitle => 'Mga Detalye ng OS';
+
+  @override
+  String errorLoadingEquipment(String error) {
+    return 'Error sa paglo - load ng kagamitan: $error';
+  }
+
+  @override
+  String errorDeletingItem(String error) {
+    return 'Error sa pagtanggal ng item: $error';
+  }
+
+  @override
+  String get notificationsTitle => 'Mga Notipikasyon';
+
+  @override
+  String get markAllAsRead => 'Markahan ang lahat bilang nabasa';
+
+  @override
+  String get clearReadNotifications =>
+      'I - clear ang mga nabasa na notipikasyon';
+
+  @override
+  String get allNotificationsMarkedRead =>
+      'Lahat ng notipikasyon ay minarkahan bilang nabasa';
+
+  @override
+  String get readNotificationsRemoved => 'Inalis ang mga nabasang notipikasyon';
+
+  @override
+  String get dataExtractedAutomatically =>
+      'Awtomatikong nakuha ang data mula sa teksto ✨';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get searchAddress => 'Address ng Paghahanap';
+
+  @override
+  String get search => 'Maghanap';
+
+  @override
+  String get trackingTitle => 'Follow - up';
+
+  @override
+  String get linkCopied => 'Nakopya na ang link!';
+
+  @override
+  String get shareTrackingTitle => 'Magbahagi ng Pagsubaybay';
+
+  @override
+  String get errorGeneratingLink => 'Error sa pagbuo ng link';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String get sms => 'SMS';
+
+  @override
+  String errorLoadingClients(String error) {
+    return 'Error sa paglo - load ng mga kliyente: $error';
+  }
+
+  @override
+  String get techniciansTitle => 'Mga Technician';
+
+  @override
+  String get confirmDeleteTitle => 'Kumpirmahin ang pagtanggal';
+
+  @override
+  String get confirmDeleteMessage =>
+      'Sigurado ka bang gusto mong tanggalin ang client na ito?';
+
+  @override
+  String get clientDeletedSuccess => 'Matagumpay na natanggal ang kliyente';
+
+  @override
+  String errorDeletingClient(String error) {
+    return 'Error sa pagtanggal ng client: $error';
+  }
+
+  @override
+  String get profileUpdatedSuccess => 'Matagumpay na na - update ang profile!';
+
+  @override
+  String errorUpdatingProfile(String error) {
+    return 'Error sa pag - update ng profile: $error';
+  }
+
+  @override
+  String get myProfessionalProfile => 'Meu Perfil Profissional';
+
+  @override
+  String get errorLoadingProfile => 'Não foi possível carregar o perfil.';
+
+  @override
+  String get expertScoreTitle => 'Score de Especialista';
+
+  @override
+  String get officialAchievements => 'Conquistas Oficiais';
+
+  @override
+  String get addBioPlaceholder =>
+      'Adicione uma breve descrição sobre sua experiência...';
+
+  @override
+  String get noSpecialtiesAdded => 'Nenhuma especialidade adicionada.';
+
+  @override
+  String get noCertificatesAdded => 'Nenhum certificado adicionado.';
+
+  @override
+  String get upgradeProForLogo =>
+      'Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.';
+
+  @override
+  String get checkPlans => 'CONFERIR PLANOS';
+
+  @override
+  String get changeLogo => 'Trocar Logo';
+
+  @override
+  String get addLogo => 'Adicionar Logo';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get adminModules => 'Módulos Administrativos';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get settings => 'Configurações do App';
 }

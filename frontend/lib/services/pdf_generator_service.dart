@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/material.dart' show TextEditingController;
+import 'package:intl/intl.dart';
 
 import '../models/execution_models.dart';
 import '../models/local_photo.dart';
@@ -31,8 +32,9 @@ class PdfGeneratorService {
     final digest = sha256.convert(hashBytes);
     final verificationHash = digest.toString().substring(0, 16).toUpperCase();
 
-    // Primary Brand Color (Cobalt Blue derivative)
-    final primaryColor = PdfColor.fromHex('#0047AB');
+    // Primary Brand Colors (Tesla-inspired Cyber Blue and Deep Grey)
+    final primaryColor = PdfColor.fromHex('#1C1C1E');
+    final accentColor = PdfColor.fromHex('#1D9BF0');
 
     pdf.addPage(
       pw.MultiPage(
@@ -48,21 +50,22 @@ class PdfGeneratorService {
                   pw.Text(
                     'FIXIT SOLUTION',
                     style: pw.TextStyle(
-                      color: primaryColor,
-                      fontSize: 24,
+                      color: accentColor,
+                      fontSize: 20,
                       fontWeight: pw.FontWeight.bold,
                     ),
                   ),
                   pw.Text(
                     'Relatório de Execução',
-                    style: const pw.TextStyle(
+                    style: pw.TextStyle(
                       fontSize: 14,
-                      color: PdfColors.grey700,
+                      fontWeight: pw.FontWeight.bold,
+                      color: primaryColor,
                     ),
                   ),
                 ],
               ),
-              pw.Divider(color: primaryColor, thickness: 2),
+              pw.Divider(color: accentColor, thickness: 1),
               pw.SizedBox(height: 16),
             ],
           );
@@ -160,23 +163,39 @@ class PdfGeneratorService {
       padding: const pw.EdgeInsets.all(12),
       decoration: const pw.BoxDecoration(
         color: PdfColors.grey100,
-        borderRadius: pw.BorderRadius.all(pw.Radius.circular(8)),
+        borderRadius: pw.BorderRadius.all(pw.Radius.circular(6)),
       ),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            'Detalhes da Ordem de Serviço',
-            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+            'DETALHES DO ATENDIMENTO',
+            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromHex('#1C1C1E')),
           ),
           pw.SizedBox(height: 8),
           pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [pw.Text('OS ID: $orderId'), pw.Text('Tipo: $orderType')],
-          ),
-          pw.SizedBox(height: 4),
-          pw.Text(
-            'Data de Finalização: ${DateTime.now().toString().split('.')[0]}',
+            children: [
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('Ordem de Serviço (OS): SO-$orderId', style: const pw.TextStyle(fontSize: 10)),
+                  pw.SizedBox(height: 4),
+                  pw.Text('Tipo de Serviço: $orderType', style: const pw.TextStyle(fontSize: 10)),
+                ],
+              ),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Text('Execução ID: ${executionId.toUpperCase()}', style: const pw.TextStyle(fontSize: 10)),
+                  pw.SizedBox(height: 4),
+                  pw.Text(
+                    'Emissão: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}',
+                    style: const pw.TextStyle(fontSize: 10),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
@@ -215,55 +234,66 @@ class PdfGeneratorService {
     Map<String, bool> itemStatus,
     Map<String, TextEditingController> observations,
   ) {
-    return items.map((item) {
-      final status = itemStatus[item.id] ?? false;
-      final obs = observations[item.id]?.text ?? '';
-      return pw.Container(
-        margin: const pw.EdgeInsets.only(bottom: 8),
-        padding: const pw.EdgeInsets.all(8),
-        decoration: pw.BoxDecoration(
-          border: pw.Border.all(color: PdfColors.grey300),
-          borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+    return [
+      pw.Table(
+        border: const pw.TableBorder(
+          horizontalInside: pw.BorderSide(color: PdfColors.grey200, width: 0.5),
+          bottom: pw.BorderSide(color: PdfColors.grey300, width: 1),
         ),
-        child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Row(
-              children: [
-                pw.Container(
-                  width: 12,
-                  height: 12,
-                  decoration: pw.BoxDecoration(
-                    color: status ? PdfColors.green : PdfColors.grey300,
-                    shape: pw.BoxShape.circle,
-                  ),
-                ),
-                pw.SizedBox(width: 8),
-                pw.Expanded(
-                  child: pw.Text(
-                    item.descricao,
-                    style: pw.TextStyle(
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (obs.isNotEmpty) ...[
-              pw.SizedBox(height: 4),
-              pw.Text(
-                'Obs: $obs',
-                style: const pw.TextStyle(
-                  fontSize: 10,
-                  color: PdfColors.grey700,
-                ),
+        columnWidths: {
+          0: const pw.FlexColumnWidth(3),
+          1: const pw.FlexColumnWidth(1),
+          2: const pw.FlexColumnWidth(2),
+        },
+        children: [
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(color: PdfColors.grey100),
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                child: pw.Text('Descrição do Item', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                child: pw.Text('Status', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10), textAlign: pw.TextAlign.center),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                child: pw.Text('Observações', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
               ),
             ],
-          ],
-        ),
-      );
-    }).toList();
+          ),
+          ...items.map((item) {
+            final status = itemStatus[item.id] ?? false;
+            final obs = observations[item.id]?.text ?? '';
+            return pw.TableRow(
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  child: pw.Text(item.descricao, style: const pw.TextStyle(fontSize: 9)),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  child: pw.Text(
+                    status ? 'CONFORME' : 'NÃO CONFORME',
+                    style: pw.TextStyle(
+                      fontSize: 9,
+                      fontWeight: pw.FontWeight.bold,
+                      color: status ? PdfColors.green : PdfColors.red,
+                    ),
+                    textAlign: pw.TextAlign.center,
+                  ),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  child: pw.Text(obs.isNotEmpty ? obs : '-', style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+                ),
+              ],
+            );
+          }),
+        ],
+      )
+    ];
   }
 
   static pw.Widget _buildPhotosGrid(
@@ -335,19 +365,19 @@ class PdfGeneratorService {
         crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
           pw.Container(
-            height: 100,
+            height: 80,
             child: pw.Image(pw.MemoryImage(signatureBytes)),
           ),
           pw.SizedBox(height: 4),
-          pw.Container(width: 250, height: 1, color: PdfColors.black),
+          pw.Container(width: 200, height: 0.5, color: PdfColors.grey700),
           pw.SizedBox(height: 4),
           pw.Text(
             'Assinatura do Cliente / Responsável',
-            style: const pw.TextStyle(fontSize: 10, color: PdfColors.black),
+            style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.grey800),
           ),
           pw.Text(
-            'Assinado digitalmente via app',
-            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+            'Confirmado por criptografia via aplicativo Fixit',
+            style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey500),
           ),
         ],
       ),
@@ -356,7 +386,10 @@ class PdfGeneratorService {
 
   static pw.Widget _buildPartsSection(List<InventoryItem> parts) {
     return pw.Table(
-      border: pw.TableBorder.all(color: PdfColors.grey300),
+      border: const pw.TableBorder(
+        horizontalInside: pw.BorderSide(color: PdfColors.grey200, width: 0.5),
+        bottom: pw.BorderSide(color: PdfColors.grey300, width: 1),
+      ),
       columnWidths: {
         0: const pw.FlexColumnWidth(3),
         1: const pw.FlexColumnWidth(1),
@@ -367,9 +400,9 @@ class PdfGeneratorService {
           decoration: const pw.BoxDecoration(color: PdfColors.grey100),
           children: [
             pw.Padding(
-              padding: const pw.EdgeInsets.all(6),
+              padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               child: pw.Text(
-                'Item',
+                'Item / Material',
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 10,
@@ -377,19 +410,20 @@ class PdfGeneratorService {
               ),
             ),
             pw.Padding(
-              padding: const pw.EdgeInsets.all(6),
+              padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               child: pw.Text(
                 'Valor Unit.',
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 10,
                 ),
+                textAlign: pw.TextAlign.right,
               ),
             ),
             pw.Padding(
-              padding: const pw.EdgeInsets.all(6),
+              padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               child: pw.Text(
-                'Link Sugerido',
+                'Link do Fabricante / Referência',
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 10,
@@ -402,23 +436,24 @@ class PdfGeneratorService {
           (p) => pw.TableRow(
             children: [
               pw.Padding(
-                padding: const pw.EdgeInsets.all(6),
-                child: pw.Text(p.name, style: const pw.TextStyle(fontSize: 10)),
+                padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                child: pw.Text(p.name, style: const pw.TextStyle(fontSize: 9)),
               ),
               pw.Padding(
-                padding: const pw.EdgeInsets.all(6),
+                padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                 child: pw.Text(
                   p.price != null && p.price! > 0
                       ? 'R\$ ${p.price!.toStringAsFixed(2)}'
                       : '-',
-                  style: const pw.TextStyle(fontSize: 10),
+                  style: const pw.TextStyle(fontSize: 9),
+                  textAlign: pw.TextAlign.right,
                 ),
               ),
               pw.Padding(
-                padding: const pw.EdgeInsets.all(6),
+                padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                 child: pw.Text(
                   p.affiliateUrl ?? '-',
-                  style: const pw.TextStyle(fontSize: 8, color: PdfColors.blue),
+                  style: const pw.TextStyle(fontSize: 8, color: PdfColors.blue700),
                 ),
               ),
             ],

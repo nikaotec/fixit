@@ -9,17 +9,17 @@
 ## Milestones
 
 - ✅ **v1.1 Consolidação** — Phases 6-7 (shipped 2026-05-06)
-- 📋 **v2.0** — Route optimization, AI, real-time tracking (current)
+- ✅ **v2.0** — Route optimization, AI, real-time tracking (shipped 2026-05-14)
 
 ---
 
 ## Phases
 
-### v2.0 (Current Milestone)
+### v2.0 (Complete ✓)
 
-- [ ] Phase 7: Route Optimization — Route system for multi-OS routes
-- [ ] Phase 8: AI Assistance — Gemini integration for problem summarization
-- [ ] Phase 9: Real-time Tracking — ETA tracking for clients
+- [x] Phase 7: Route Optimization — Route system for multi-OS routes
+- [x] Phase 8: AI Assistance — Gemini integration for problem summarization
+- [x] Phase 9: Real-time Tracking — ETA tracking for clients
 
 ---
 
@@ -76,9 +76,9 @@
 
 | Phase | Plans | Status | Progress |
 |-------|-------|--------|----------|
-| 7. Route Optimization | 2/2 | 📋 | 100% |
-| 8. AI Assistance | — | ○ | 0% |
-| 9. Real-time Tracking | — | ○ | 0% |
+| 7. Route Optimization | 2/2 | ✅ | 100% |
+| 8. AI Assistance | 1/1 | ✅ | 100% |
+| 9. Real-time Tracking | 2/2 | ✅ | 100% |
 
 ---
 

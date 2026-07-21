@@ -20,14 +20,17 @@ import '../services/firestore_execution_service.dart';
 import '../services/firestore_helper.dart';
 import '../services/speech_service.dart';
 import '../services/voice_preferences.dart';
+import '../services/gesture_detection_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_button.dart';
 import '../widgets/neumorphic_input.dart';
+import '../widgets/voice_suffix_icon.dart';
 import '../widgets/mandatory_photo_widget.dart';
 import 'execution_review_screen.dart';
 import 'execution_report_preview_screen.dart';
+import '../presentation/widgets/voice_command_handler.dart';
 
 class ExecutionFlowScreen extends StatefulWidget {
   final String? orderId;
@@ -51,6 +54,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
   final _orderIdController = TextEditingController();
   final _serviceDescriptionController = TextEditingController();
   final SpeechService _speechService = SpeechService();
+  final ScrollController _scrollController = ScrollController();
   bool _listeningService = false;
   bool _speechAvailable = true;
   bool _checkedSpeech = false;
@@ -70,10 +74,18 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
       0; // 0 = Start, 1 = Info/Description, 2 = Checklist (Maintenance only), 3 = Pending Review
   StreamSubscription? _ordersSub;
 
-  final Map<String, bool> _itemStatus = {};
+  final Map<String, bool?> _itemStatus = {};
   final Map<String, TextEditingController> _observations = {};
   final Map<String, List<LocalPhoto>> _pendingEvidence = {};
+  final Map<String, GlobalKey> _itemKeys = {};
   bool _loadedLocale = false;
+
+  // Controle de Gestos (MediaPipe)
+  final GestureDetectionService _gestureService = GestureDetectionService();
+  StreamSubscription? _gestureSubscription;
+  DateTime? _lastGestureTime;
+  static const Duration _gestureCooldown = Duration(milliseconds: 1500);
+  int _activeChecklistItemIndex = 0;
 
   @override
   void initState() {
@@ -102,13 +114,151 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
 
   @override
   void dispose() {
+    _gestureService.stopDetection();
+    _gestureSubscription?.cancel();
     _orderIdController.dispose();
     _serviceDescriptionController.dispose();
+    _scrollController.dispose();
     for (final controller in _observations.values) {
       controller.dispose();
     }
     _ordersSub?.cancel();
     super.dispose();
+  }
+
+  void _setupGestureSubscription() {
+    _gestureSubscription?.cancel();
+    _gestureSubscription = _gestureService.gestureStream.listen((gesture) {
+      if (!mounted) return;
+
+      final now = DateTime.now();
+      if (_lastGestureTime != null && now.difference(_lastGestureTime!) < _gestureCooldown) {
+        return;
+      }
+      _lastGestureTime = now;
+
+      if (_activeChecklistItemIndex >= 0) {
+        if (gesture == 'ok' || gesture == 'joinha') {
+           final items = _execution!.checklistItems;
+           if (items.isNotEmpty && _activeChecklistItemIndex < items.length) {
+             final currentItem = items[_activeChecklistItemIndex];
+             setState(() => _itemStatus[currentItem.id] = true);
+           }
+        } else if (gesture == 'dedao_baixo') {
+           final items = _execution!.checklistItems;
+           if (items.isNotEmpty && _activeChecklistItemIndex < items.length) {
+             final currentItem = items[_activeChecklistItemIndex];
+             setState(() => _itemStatus[currentItem.id] = false);
+           }
+        }
+        return;
+      }
+
+      if (_isFinalized) return;
+
+      if (_execution == null) {
+        if (gesture == 'ok' || gesture == 'joinha') {
+          if (!_isStarting) _startExecution();
+        }
+        return;
+      }
+
+      switch (_currentStep) {
+        case 0:
+          if (gesture == 'swipe_left' || gesture == 'ok') {
+            setState(() => _currentStep = 1);
+          }
+          break;
+        case 1:
+          if (gesture == 'swipe_right') {
+            setState(() => _currentStep = 0);
+          } else if (gesture == 'swipe_left' || gesture == 'ok') {
+            setState(() {
+              _currentStep = _isMaintenanceOrder() ? 2 : 3;
+            });
+          }
+          break;
+        case 2:
+          final items = _execution!.checklistItems;
+          if (items.isEmpty) return;
+
+          switch (gesture) {
+            case 'swipe_left':
+              if (_activeChecklistItemIndex < items.length - 1) {
+                setState(() {
+                  _activeChecklistItemIndex++;
+                });
+                _scrollToChecklistItem(items[_activeChecklistItemIndex].id);
+              } else {
+                if (_canReview()) _openReview();
+              }
+              break;
+            case 'swipe_right':
+              if (_activeChecklistItemIndex > 0) {
+                setState(() {
+                  _activeChecklistItemIndex--;
+                });
+                _scrollToChecklistItem(items[_activeChecklistItemIndex].id);
+              } else {
+                setState(() => _currentStep = 1);
+              }
+              break;
+            case 'joinha':
+              final activeItemId = items[_activeChecklistItemIndex].id;
+              setState(() {
+                _itemStatus[activeItemId] = true;
+              });
+              break;
+            case 'dedao_baixo':
+              final activeItemId = items[_activeChecklistItemIndex].id;
+              setState(() {
+                _itemStatus[activeItemId] = false;
+              });
+              break;
+            case 'ok':
+              if (_canReview()) {
+                _openReview();
+              } else {
+                _showSnack('Verifique os itens obrigatórios e fotos antes de revisar.');
+              }
+              break;
+          }
+          break;
+        case 3:
+          if (gesture == 'ok' || gesture == 'joinha') {
+            if (_canReview()) {
+              _openReview();
+            } else {
+              if (_hasPendingUploads()) {
+                _showSnack('Aguarde o envio das fotos em andamento.');
+              } else {
+                _showSnack('Preencha as evidências obrigatórias para prosseguir.');
+              }
+            }
+          } else if (gesture == 'swipe_right') {
+            setState(() => _currentStep = _isMaintenanceOrder() ? 2 : 1);
+          }
+          break;
+      }
+    });
+  }
+
+  String _translateGesture(String gesture) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (gesture) {
+      case 'swipe_left':
+        return l10n.advance;
+      case 'swipe_right':
+        return l10n.back;
+      case 'joinha':
+        return 'Conforme';
+      case 'dedao_baixo':
+        return 'Não Conforme';
+      case 'ok':
+        return l10n.save;
+      default:
+        return gesture;
+    }
   }
 
   Future<void> _toggleServiceDictation() async {
@@ -302,118 +452,228 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final title = _executionTitle();
 
-    return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
-      appBar: AppBar(title: Text(title)),
-      body: Column(
+    return VoiceCommandHandler(
+      scrollController: _scrollController,
+      commands: {
+        l10n.advance.toLowerCase(): () {
+          if (_currentStep == 1) {
+            setState(() {
+              _currentStep = isMaintenance ? 2 : 3;
+            });
+          } else if (_currentStep == 2 && _canReview()) {
+            _openReview();
+          }
+        },
+        'avançar': () {
+          if (_currentStep == 1) {
+            setState(() {
+              _currentStep = isMaintenance ? 2 : 3;
+            });
+          } else if (_currentStep == 2 && _canReview()) {
+            _openReview();
+          }
+        },
+        'avançar passo': () {
+          if (_currentStep == 1) {
+            setState(() {
+              _currentStep = isMaintenance ? 2 : 3;
+            });
+          } else if (_currentStep == 2 && _canReview()) {
+            _openReview();
+          }
+        },
+        l10n.completeChecklist.toLowerCase(): () {
+          if (_canReview()) _openReview();
+        },
+        'concluir checklist': () {
+          if (_canReview()) _openReview();
+        },
+        'concluir': () {
+          if (_canReview()) _openReview();
+        },
+        'finalizar': () {
+          if (_canReview()) _openReview();
+        },
+      },
+      child: Scaffold(
+        backgroundColor: isDark
+            ? AppColors.backgroundDarkTheme
+            : AppColors.backgroundLight,
+        appBar: AppBar(title: Text(title)),
+      body: Stack(
         children: [
-          if (_execution != null && !_isFinalized)
-            _buildStepperIndicators(isDark, isMaintenance),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_execution == null) _buildStartCard(isDark),
-                  const SizedBox(height: 16),
-                  if (_execution != null) ...[
-                    _buildExecutionHeader(isDark),
-                    const SizedBox(height: 16),
-                    if (_isFinalized)
-                      _buildFinalizedActions(isDark)
-                    else ...[
-                      if (_currentStep == 1) ...[
-                        _buildServiceDescription(isDark),
-                        const SizedBox(height: 20),
-                        NeumorphicButton(
-                          onPressed: () {
-                            setState(() {
-                              _currentStep = isMaintenance ? 2 : 3;
-                            });
-                          },
-                          isPrimary: true,
-                          isSolid: true,
-                          child: const Text('Avançar (Checklist)'),
-                        ),
-                      ],
-                      if (_currentStep == 2 && isMaintenance) ...[
-                        _buildChecklist(isDark),
-                        const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () =>
-                                    setState(() => _currentStep = 1),
-                                child: const Text('Voltar'),
-                              ),
+          Column(
+            children: [
+              if (_execution != null && !_isFinalized)
+                _buildStepperIndicators(isDark, isMaintenance),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_execution == null) _buildStartCard(isDark),
+                      const SizedBox(height: 16),
+                      if (_execution != null) ...[
+                        _buildExecutionHeader(isDark),
+                        const SizedBox(height: 16),
+                        if (_isFinalized)
+                          _buildFinalizedActions(isDark)
+                        else ...[
+                          if (_currentStep == 1) ...[
+                            _buildServiceDescription(isDark),
+                            const SizedBox(height: 20),
+                            NeumorphicButton(
+                              onPressed: () {
+                                setState(() {
+                                  _currentStep = isMaintenance ? 2 : 3;
+                                });
+                              },
+                              isPrimary: true,
+                              isSolid: true,
+                              child: Text(AppLocalizations.of(context)!.advanceChecklist),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: NeumorphicButton(
-                                onPressed: () =>
-                                    setState(() => _currentStep = 3),
-                                isPrimary: true,
-                                isSolid: true,
-                                child: const Text('Avançar (Revisão)'),
+                          ],
+                          if (_currentStep == 2 && isMaintenance) ...[
+                            _buildChecklist(isDark),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () =>
+                                        setState(() => _currentStep = 1),
+                                    child: Text(AppLocalizations.of(context)!.back),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: NeumorphicButton(
+                                    onPressed: () =>
+                                        setState(() => _currentStep = 3),
+                                    isPrimary: true,
+                                    isSolid: true,
+                                    child: Text(AppLocalizations.of(context)!.advanceReview),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          if (_currentStep == 3) ...[
+                            NeumorphicContainer(
+                              padding: const EdgeInsets.all(16),
+                              color: isDark
+                                  ? AppColors.surfaceDarkTheme
+                                  : AppColors.surfaceLight,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    'Tudo pronto para revisar',
+                                    style: AppTypography.headline3.copyWith(
+                                      color: isDark
+                                          ? Colors.white
+                                          : AppColors.textPrimary,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton(
+                                          onPressed: () => setState(
+                                            () => _currentStep = isMaintenance
+                                                ? 2
+                                                : 1,
+                                          ),
+                                          child: Text(AppLocalizations.of(context)!.back),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(child: _buildReviewButton()),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
                           ],
-                        ),
-                      ],
-                      if (_currentStep == 3) ...[
-                        NeumorphicContainer(
-                          padding: const EdgeInsets.all(16),
-                          color: isDark
-                              ? AppColors.surfaceDarkTheme
-                              : AppColors.surfaceLight,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                'Tudo pronto para revisar',
-                                style: AppTypography.headline3.copyWith(
-                                  color: isDark
-                                      ? Colors.white
-                                      : AppColors.textPrimary,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: () => setState(
-                                        () => _currentStep = isMaintenance
-                                            ? 2
-                                            : 1,
-                                      ),
-                                      child: const Text('Voltar'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: _buildReviewButton()),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                        ],
                       ],
                     ],
-                  ],
-                ],
+                  ),
+                ),
               ),
-            ),
+            ],
+          ),
+          // Bolha de status do controle por gestos em tempo real
+          ValueListenableBuilder<bool>(
+            valueListenable: _gestureService.isSensorActive,
+            builder: (context, isActive, child) {
+              if (!isActive) return const SizedBox.shrink();
+              return ValueListenableBuilder<String>(
+                valueListenable: _gestureService.debugStats,
+                builder: (context, stats, child) {
+                  return Positioned(
+                    bottom: 24,
+                    right: 16,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: AppColors.primary,
+                          width: 2.0,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.15),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: const BoxDecoration(
+                              color: AppColors.success,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            stats,
+                            style: AppTypography.caption.copyWith(
+                              color: isDark
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildStepperIndicators(bool isDark, bool isMaintenance) {
@@ -504,7 +764,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _showScanner,
                     icon: const Icon(Icons.qr_code_scanner),
-                    label: const Text('Scan QR'),
+                    label: Text(AppLocalizations.of(context)!.scanQr),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -584,7 +844,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                 const SizedBox(width: 8),
                 Text(
                   _isStarting ? 'Iniciando...' : 'Iniciar',
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: Colors.white),
                 ),
               ],
             ),
@@ -713,62 +973,8 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
               isSolid: true, // Functional solid input
               labelText: 'Descreva o que foi feito',
               hintText: 'Detalhe o serviço realizado...',
+              suffixIcon: VoiceSuffixIcon(controller: _serviceDescriptionController),
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _speechAvailable ? _toggleServiceDictation : null,
-                  icon: Icon(_listeningService ? Icons.mic : Icons.mic_none),
-                  label: Text(
-                    _listeningService
-                        ? (l10n?.listening ?? 'Ouvindo...')
-                        : (l10n?.voiceInput ?? 'Entrada por voz'),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: _speechService.isListening
-                      ? () async {
-                          await _speechService.stop();
-                          if (mounted) {
-                            setState(() {
-                              _listeningService = false;
-                              _servicePartial = '';
-                            });
-                          }
-                        }
-                      : null,
-                  icon: const Icon(Icons.stop_circle_outlined),
-                  label: Text(l10n?.stopListening ?? 'Parar'),
-                ),
-                _buildLocaleSelector(l10n),
-                if (_listeningService)
-                  _buildListeningBadge(isDark, l10n?.listening ?? 'Ouvindo...'),
-              ],
-            ),
-            if (!_speechAvailable) ...[
-              const SizedBox(height: 6),
-              Text(
-                l10n?.voiceNotAvailable ?? 'Entrada de voz indisponível',
-                style: AppTypography.caption.copyWith(
-                  color: isDark ? AppColors.slate400 : AppColors.slate600,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ],
-            if (_servicePartial.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                '${l10n?.transcribing ?? 'Transcrevendo'}: $_servicePartial',
-                style: AppTypography.caption.copyWith(
-                  color: isDark ? AppColors.slate300 : AppColors.slate600,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ],
           ] else ...[
             Text(
               'Esta ordem possui um checklist obrigatório de ${_execution!.checklistItems.length} itens.',
@@ -784,6 +990,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
 
   Widget _buildChecklist(bool isDark) {
     final items = _execution!.checklistItems;
+    final Set<String> renderedIds = {};
 
     return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
@@ -792,91 +999,231 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Checklist de Manutenção',
-            style: AppTypography.headline3.copyWith(
-              color: isDark ? Colors.white : AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Checklist de Manutenção',
+                style: AppTypography.headline3.copyWith(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: _gestureService.isSensorActive,
+                builder: (context, isActive, child) {
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: _gestureService.isListening,
+                    builder: (context, isListening, child) {
+                      return Row(
+                        children: [
+                          Icon(
+                            isActive
+                                ? (isListening ? Icons.hearing : Icons.visibility)
+                                : Icons.back_hand,
+                            size: 18,
+                            color: isActive
+                                ? (isListening ? AppColors.primary : Colors.amber)
+                                : (isDark ? AppColors.slate400 : AppColors.slate500),
+                          ),
+                          const SizedBox(width: 6),
+                          Switch(
+                            value: isActive,
+                            onChanged: (val) async {
+                              if (val) {
+                                try {
+                                  await _gestureService.startDetection();
+                                  _setupGestureSubscription();
+                                } catch (e) {
+                                  _showSnack('Não foi possível iniciar controle de gestos: $e');
+                                }
+                              } else {
+                                await _gestureService.stopDetection();
+                                _gestureSubscription?.cancel();
+                              }
+                              setState(() {});
+                            },
+                            activeColor: AppColors.primary,
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          for (final item in items) _buildChecklistItem(item, isDark),
+          for (int i = 0; i < items.length; i++)
+            _buildChecklistItem(items[i], i, renderedIds, isDark),
         ],
       ),
     );
   }
 
-  Widget _buildChecklistItem(ExecutionChecklistItem item, bool isDark) {
+  Widget _buildChecklistItem(
+      ExecutionChecklistItem item, int index, Set<String> renderedIds, bool isDark) {
     final observationController = _observations.putIfAbsent(
       item.id,
       () => TextEditingController(),
     );
+    
+    Key? widgetKey;
+    if (!renderedIds.contains(item.id)) {
+      renderedIds.add(item.id);
+      widgetKey = _itemKeys.putIfAbsent(item.id, () => GlobalKey());
+    } else {
+      widgetKey = ValueKey('${item.id}_dup_$index');
+    }
 
-    return NeumorphicContainer(
+    final isActiveItem = _gestureService.isSensorActive.value && _activeChecklistItemIndex == index;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      isDebossed: true,
-      color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
-      borderRadius: 10,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            item.descricao,
-            style: AppTypography.bodyText.copyWith(
-              color: isDark ? Colors.white : AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          CheckboxListTile(
-            value: _itemStatus[item.id] ?? false,
-            onChanged: (value) {
-              if (value == true) {
-                HapticFeedback.heavyImpact();
-              }
-              setState(() => _itemStatus[item.id] = value ?? false);
-            },
-            contentPadding: const EdgeInsets.symmetric(vertical: 8),
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(
-              'Marcar como feito',
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isActiveItem ? AppColors.primary : Colors.transparent,
+          width: 2.0,
+        ),
+      ),
+      child: NeumorphicContainer(
+        key: widgetKey,
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(12),
+        isDebossed: true,
+        color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
+        borderRadius: 10,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              item.descricao,
               style: AppTypography.bodyText.copyWith(
-                color: isDark ? AppColors.slate300 : AppColors.slate700,
+                color: isDark ? Colors.white : AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            activeColor: AppColors.success,
-            checkColor: Colors.white,
-          ),
-
-          NeumorphicInput(
-            controller: observationController,
-            maxLines: 2,
-            isSolid: true,
-            labelText: 'Observação (opcional)',
-            hintText: 'Detalhes ou justificativas...',
-            suffixIcon: IconButton(
-              icon: Icon(
-                _listeningItem == item.id ? Icons.mic : Icons.mic_none,
-                color: _listeningItem == item.id
-                    ? Colors.red
-                    : AppColors.primary,
-              ),
-              iconSize: 32,
-              onPressed: () =>
-                  _toggleItemDictation(item.id, observationController),
+            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      HapticFeedback.mediumImpact();
+                      setState(() => _itemStatus[item.id] = true);
+                    },
+                    borderRadius: BorderRadius.circular(8),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: _itemStatus[item.id] == true
+                            ? AppColors.success
+                            : (isDark ? AppColors.slate700 : AppColors.slate200),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: _itemStatus[item.id] == true
+                              ? AppColors.success
+                              : Colors.transparent,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.check_circle,
+                            color: _itemStatus[item.id] == true
+                                ? Colors.white
+                                : (isDark ? AppColors.slate400 : AppColors.slate600),
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Conforme',
+                            style: AppTypography.bodyText.copyWith(
+                              color: _itemStatus[item.id] == true
+                                  ? Colors.white
+                                  : (isDark ? AppColors.slate300 : AppColors.slate700),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      HapticFeedback.mediumImpact();
+                      setState(() => _itemStatus[item.id] = false);
+                    },
+                    borderRadius: BorderRadius.circular(8),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: _itemStatus[item.id] == false
+                            ? AppColors.danger
+                            : (isDark ? AppColors.slate700 : AppColors.slate200),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: _itemStatus[item.id] == false
+                              ? AppColors.danger
+                              : Colors.transparent,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.cancel,
+                            color: _itemStatus[item.id] == false
+                                ? Colors.white
+                                : (isDark ? AppColors.slate400 : AppColors.slate600),
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Falha',
+                            style: AppTypography.bodyText.copyWith(
+                              color: _itemStatus[item.id] == false
+                                  ? Colors.white
+                                  : (isDark ? AppColors.slate300 : AppColors.slate700),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
+            const SizedBox(height: 12),
 
-          const SizedBox(height: 8),
-          MandatoryPhotoWidget(
-            isMandatory: item.obrigatorioFoto,
-            currentPhotos: _pendingEvidence[item.id] ?? [],
-            onAddPhoto: () => _queueEvidence(item),
-            onRemovePhoto: (index) => _removeEvidence(item.id, index),
-          ),
-        ],
+            NeumorphicInput(
+              controller: observationController,
+              maxLines: 2,
+              isSolid: true,
+              labelText: 'Observação (opcional)',
+              hintText: 'Detalhes ou justificativas...',
+              suffixIcon: VoiceSuffixIcon(controller: observationController),
+            ),
+
+            const SizedBox(height: 8),
+            MandatoryPhotoWidget(
+              isMandatory: item.obrigatorioFoto,
+              currentPhotos: _pendingEvidence[item.id] ?? [],
+              onAddPhoto: () => _queueEvidence(item),
+              onRemovePhoto: (index) => _removeEvidence(item.id, index),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -887,15 +1234,31 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     });
   }
 
+  bool _hasPendingUploads() {
+    for (final list in _pendingEvidence.values) {
+      for (final photo in list) {
+        if (photo.isUploading) return true;
+      }
+    }
+    return false;
+  }
+
   bool _canReview() {
     if (_execution == null) return false;
+    if (_hasPendingUploads()) return false;
     if (_execution!.orderType != 'MANUTENCAO') return true;
     final items = _execution!.checklistItems;
     for (final item in items) {
-      if (_itemStatus[item.id] != true) return false;
-      if (item.obrigatorioFoto) {
-        final count = _pendingEvidence[item.id]?.length ?? 0;
-        if (count == 0) return false;
+      if (_itemStatus[item.id] == null) return false;
+      
+      final count = _pendingEvidence[item.id]?.length ?? 0;
+      final obs = _observations[item.id]?.text.trim() ?? '';
+      
+      if (item.obrigatorioFoto && count == 0) return false;
+      
+      // If failed, require an observation or a photo
+      if (_itemStatus[item.id] == false && count == 0 && obs.isEmpty) {
+        return false;
       }
     }
     return true;
@@ -907,19 +1270,23 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
       onPressed: canReview
           ? _openReview
           : () {
-              _showSnack(
-                'Marque todos os itens e adicione evidencias obrigatórias para prosseguir.',
-              );
+              if (_hasPendingUploads()) {
+                _showSnack('Aguarde o envio das fotos em andamento.');
+              } else {
+                _showSnack(
+                  'Marque todos os itens e adicione evidencias obrigatórias para prosseguir.',
+                );
+              }
             },
       isPrimary: true,
       isSolid: true,
       isDisabled: !canReview,
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.check_circle_outline, color: Colors.white),
-          SizedBox(width: 8),
-          Text('Revisar e concluir', style: TextStyle(color: Colors.white)),
+          const Icon(Icons.check_circle_outline, color: Colors.white),
+          const SizedBox(width: 8),
+          Text(AppLocalizations.of(context)!.reviewAndComplete, style: const TextStyle(color: Colors.white)),
         ],
       ),
     );
@@ -944,19 +1311,19 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
           ElevatedButton.icon(
             onPressed: _viewReport,
             icon: const Icon(Icons.picture_as_pdf),
-            label: const Text('Visualizar PDF'),
+            label: Text(AppLocalizations.of(context)!.viewPdf),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _downloadReport,
             icon: const Icon(Icons.share_outlined),
-            label: const Text('Compartilhar PDF'),
+            label: Text(AppLocalizations.of(context)!.sharePdf),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _goToDashboard,
             icon: const Icon(Icons.dashboard_outlined),
-            label: const Text('Voltar ao dashboard'),
+            label: Text(AppLocalizations.of(context)!.backToDashboard),
           ),
         ],
       ),
@@ -994,7 +1361,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(AppLocalizations.of(context)!.cancel),
                 ),
               ],
             ),
@@ -1004,13 +1371,13 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     );
   }
 
-  Future<void> _startExecution() async {
+  Future<void> _startExecution({bool isManualBypass = false, String? bypassReason}) async {
     final orderId = _orderIdController.text.trim();
     if (orderId.isEmpty) {
       _showSnack('Provide order id');
       return;
     }
-    if (_isMaintenanceOrder() && (_qrPayload == null || _qrPayload!.isEmpty)) {
+    if (_isMaintenanceOrder() && (_qrPayload == null || _qrPayload!.isEmpty) && !isManualBypass) {
       _showSnack(
         AppLocalizations.of(context)?.equipmentCodeHint ??
             'Informe o código do equipamento ou leia o QR',
@@ -1020,15 +1387,32 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
 
     setState(() => _isStarting = true);
     try {
-      final position = await _getPosition();
+      Position? position;
+      try {
+        position = await _getPosition();
+      } catch (e) {
+        print('🔴 GPS capture failed (proceeding to manual check): $e');
+      }
+
+      if (position == null && !isManualBypass && _isMaintenanceOrder()) {
+        if (mounted) setState(() => _isStarting = false);
+        _showGpsBypassDialog(
+          orderId,
+          'Não foi possível obter sua localização GPS (verifique se as permissões e o GPS estão ativos).',
+        );
+        return;
+      }
+
       final deviceId = await DeviceService.getDeviceId();
       final response = await FirestoreExecutionService.startExecution(
         maintenanceOrderId: orderId,
         qrCodePayload: _qrPayload,
         deviceId: deviceId,
-        latitude: position.latitude,
-        longitude: position.longitude,
-        accuracy: position.accuracy,
+        latitude: position?.latitude ?? 0.0,
+        longitude: position?.longitude ?? 0.0,
+        accuracy: position?.accuracy,
+        isManualBypass: isManualBypass,
+        bypassReason: bypassReason,
       );
 
       _connectRealtime(response.maintenanceOrderId);
@@ -1038,21 +1422,87 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
         _currentStep = 1; // Auto-advance to step 1
         _serviceDescriptionController.text = '';
         for (final item in response.checklistItems) {
-          _itemStatus.putIfAbsent(item.id, () => false);
+          _itemStatus.putIfAbsent(item.id, () => null);
         }
       });
     } catch (e) {
-      debugPrint('Start execution error: $e');
+      print('🔴 Start execution error: $e');
       final msg = e
           .toString()
           .replaceAll('Exception: ', '')
           .replaceAll('Instance of ', '');
-      _showSnack(msg);
+      if (msg.contains('metros do equipamento') || msg.contains('50 metros')) {
+        _showGpsBypassDialog(orderId, msg);
+      } else {
+        _showSnack(msg);
+      }
     } finally {
       if (mounted) {
         setState(() => _isStarting = false);
       }
     }
+  }
+
+  Future<void> _showGpsBypassDialog(String orderId, String errorMsg) async {
+    final reasonController = TextEditingController();
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(context)!.proximityValidation),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '$errorMsg\n\nCaso você esteja no local correto mas o sinal do GPS esteja instável, escolha uma alternativa para iniciar:',
+                style: const TextStyle(fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: reasonController,
+                decoration: const InputDecoration(
+                  labelText: 'Justificativa para início manual',
+                  border: OutlineInputBorder(),
+                  hintText: 'Ex: Sinal GPS fraco no galpão',
+                ),
+                maxLines: 2,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppLocalizations.of(context)!.cancel),
+            ),
+            ElevatedButton.icon(
+              onPressed: () async {
+                Navigator.pop(ctx);
+                await _showScanner();
+                if (_qrPayload != null && _qrPayload!.isNotEmpty) {
+                  _startExecution();
+                }
+              },
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(AppLocalizations.of(context)!.useQrCode),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final reason = reasonController.text.trim();
+                if (reason.isEmpty) {
+                  _showSnack('Insira uma justificativa para prosseguir.');
+                  return;
+                }
+                Navigator.pop(ctx);
+                _startExecution(isManualBypass: true, bypassReason: reason);
+              },
+              child: Text(AppLocalizations.of(context)!.sendJustification),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _queueEvidence(ExecutionChecklistItem item) async {
@@ -1072,29 +1522,64 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
       quality: 75,
     );
 
+    final localPhoto = LocalPhoto(
+      bytes: compressedBytes,
+      name: photo.name,
+      mimeType: 'image/jpeg',
+      isUploading: true,
+    );
+
     setState(() {
       final list = _pendingEvidence.putIfAbsent(item.id, () => []);
-      list.add(
-        LocalPhoto(
-          bytes: compressedBytes,
-          name: photo.name,
-          mimeType: 'image/jpeg',
-        ),
-      );
+      list.add(localPhoto);
     });
+
+    if (_execution != null) {
+      unawaited(
+        FirestoreExecutionService.uploadRawFile(
+          orderId: _execution!.maintenanceOrderId,
+          executionId: _execution!.executionId,
+          fileBytes: compressedBytes,
+          fileName: photo.name,
+          mimeType: 'image/jpeg',
+        ).then((url) {
+          if (mounted) {
+            setState(() {
+              final list = _pendingEvidence[item.id] ?? [];
+              final idx = list.indexWhere((p) => p.name == photo.name);
+              if (idx != -1) {
+                list[idx] = list[idx].copyWith(isUploading: false, storageUrl: url);
+              }
+            });
+          }
+        }).catchError((e) {
+          debugPrint('Background photo upload error: $e');
+          if (mounted) {
+            setState(() {
+              final list = _pendingEvidence[item.id] ?? [];
+              final idx = list.indexWhere((p) => p.name == photo.name);
+              if (idx != -1) {
+                list[idx] = list[idx].copyWith(isUploading: false);
+              }
+            });
+            _showSnack('Erro ao enviar foto: $e');
+          }
+        })
+      );
+    }
   }
 
   Future<void> _openReview() async {
     if (_execution == null) return;
     final items = _execution!.checklistItems;
-    final result = await Navigator.push<bool>(
+    final result = await Navigator.push<dynamic>(
       context,
       MaterialPageRoute(
         builder: (_) => ExecutionReviewScreen(
           orderId: _execution!.maintenanceOrderId,
           executionId: _execution!.executionId,
           items: items,
-          itemStatus: _itemStatus,
+          itemStatus: _itemStatus.map((k, v) => MapEntry(k, v ?? false)),
           observations: _observations,
           pendingEvidence: _pendingEvidence,
           orderType: _execution!.orderType,
@@ -1105,7 +1590,32 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     if (result == true && mounted) {
       setState(() => _isFinalized = true);
       _showSnack('Execução finalizada');
+    } else if (result is String && mounted) {
+      _scrollToChecklistItem(result);
     }
+  }
+
+  void _scrollToChecklistItem(String itemId) {
+    final key = _itemKeys[itemId];
+    if (key == null) return;
+    
+    final isMaintenance = _isMaintenanceOrder();
+    if (isMaintenance && _currentStep != 2) {
+      setState(() {
+        _currentStep = 2;
+      });
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = key.currentContext;
+      if (context != null) {
+        Scrollable.ensureVisible(
+          context,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+        );
+      }
+    });
   }
 
   void _viewReport() {
@@ -1141,7 +1651,9 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
       throw Exception('Location permission permanently denied');
     }
 
-    return Geolocator.getCurrentPosition();
+    return Geolocator.getCurrentPosition(
+      timeLimit: const Duration(seconds: 5),
+    );
   }
 
   void _showSnack(String message) {

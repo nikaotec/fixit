@@ -78,6 +78,7 @@
   "clients": "ग्राहक",
   "searchClients": "नाम या टैक्स ID से खोजें",
   "all": "सभी",
+  "favorites": "पसंदीदा",
   "active": "सक्रिय",
   "region": "क्षेत्र",
   "overdue": "अतिदेय",
@@ -381,9 +382,166 @@
   "addressNotFound": "पता नहीं मिला। अधिक विशिष्ट बनाने का प्रयास करें।",
   "selectAddress": "पता चुनें",
   "addressSearchError": "पता खोजने में त्रुटि",
-  "assignToMe": "मुझे असाइन करें",
   "deleteConfirmation": "आइटम हटाएं?",
   "deleteMessage": "क्या आप वाकई इस आइटम को हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।",
   "delete": "हटाएं",
-  "itemDeleted": "आइटम सफलतापूर्वक हटाया गया"
+  "itemDeleted": "आइटम सफलतापूर्वक हटाया गया",
+  "filters": "असफल",
+  "advanceChecklist": "अगला (चेकलिस्ट)",
+  "advanceReview": "अगला (संशोधन)",
+  "back": "Voltar",
+  "advance": "Avançar",
+  "finish": "Finalizar",
+  "saveAndGeneratePdf": "Salvar e gerar PDF",
+  "completeChecklist": "Concluir checklist",
+  "scanQr": "Scan QR",
+  "reviewAndComplete": "Revisar e concluir",
+  "reviewExecution": "Revisar execução",
+  "viewPdf": "Visualizar PDF",
+  "sharePdf": "Compartilhar PDF",
+  "backToDashboard": "Voltar ao dashboard",
+  "proximityValidation": "Validação de Proximidade",
+  "useQrCode": "Usar QR Code",
+  "sendJustification": "Enviar Justificativa",
+  "localInventory": "Estoque Local",
+  "partnerSearch": "Busca Parceiros",
+  "mercadoLivre": "Mercado Livre",
+  "amazon": "Amazon",
+  "addPart": "Adicionar peça",
+  "errorLoadingTechnicians": "Erro ao carregar técnicos: {error}",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "OS repassada com sucesso!",
+  "errorForwardingOs": "Erro ao repassar: {error}",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "Erro ao enviar: {error}",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "Erro",
+  "noPartsAdded": "Nenhuma peça adicionada.",
+  "noServicesAdded": "Nenhum serviço adicionado.",
+  "subtotalParts": "Subtotal Peças",
+  "subtotalServices": "Subtotal Serviços",
+  "sendToClient": "Enviar para Cliente (WhatsApp / E-mail)",
+  "saveAndViewPrint": "Salvar e Visualizar Impressão",
+  "hours": "horas",
+  "addPartTitle": "Adicionar Peça",
+  "addWithMargin": "Adicionar (+30% Margem)",
+  "addService": "Adicionar Serviço",
+  "addTitle": "Adicionar",
+  "addAtLeastOneItemError": "Adicione pelo menos um item ou serviço ao orçamento.",
+  "errorSavingQuotation": "Erro ao salvar orçamento: {error}",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "Assinatura é obrigatória",
+  "addItem": "Adicionar item",
+  "errorSaving": "Erro ao salvar: {error}",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "Minha Rota",
+  "tryAgain": "Tentar novamente",
+  "routeStartedSuccess": "Rota iniciada!",
+  "startRoute": "Iniciar Rota",
+  "osDetailsTitle": "Detalhes da OS",
+  "errorLoadingEquipment": "Erro ao carregar equipamento: {error}",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "Erro ao deletar item: {error}",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notificações",
+  "markAllAsRead": "Marcar todas como lidas",
+  "clearReadNotifications": "Limpar notificações lidas",
+  "allNotificationsMarkedRead": "Todas as notificações marcadas como lidas",
+  "readNotificationsRemoved": "Notificações lidas removidas",
+  "dataExtractedAutomatically": "Dados extraídos do texto automaticamente ✨",
+  "address": "Endereço",
+  "searchAddress": "Buscar Endereço",
+  "search": "Buscar",
+  "trackingTitle": "Acompanhamento",
+  "linkCopied": "Link copiado!",
+  "shareTrackingTitle": "Compartilhar Tracking",
+  "errorGeneratingLink": "Erro ao gerar link",
+  "whatsapp": "WhatsApp",
+  "sms": "SMS",
+  "errorLoadingClients": "Erro ao carregar clientes: {error}",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Técnicos",
+  "confirmDeleteTitle": "Confirmar exclusão",
+  "confirmDeleteMessage": "Tem certeza que deseja deletar este cliente?",
+  "clientDeletedSuccess": "Cliente deletado com sucesso",
+  "errorDeletingClient": "Erro ao deletar cliente: {error}",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "Perfil atualizado com sucesso!",
+  "errorUpdatingProfile": "Erro ao atualizar perfil: {error}",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

@@ -97,6 +97,11 @@ service cloud.firestore {
       match /quotations/{quotationId} {
         allow read, write: if belongsToCompany(companyId);
       }
+
+      // ── Resumos de IA ─────────────────────────────────────────────────────
+      match /aiSummaries/{summaryId} {
+        allow read, write: if belongsToCompany(companyId);
+      }
     }
 
     // ─── Notificações ─────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../l10n/app_localizations.dart';
 
 import '../../models/user_profile.dart';
 import '../../providers/user_provider.dart';
@@ -10,6 +11,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/neumorphic_container.dart';
 import '../../widgets/neumorphic_button.dart';
+import '../premium_paywall_screen.dart';
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -62,11 +64,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final textColor = isDark
         ? AppColors.textPrimaryDark
         : AppColors.textPrimary;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
         title: Text(
-          'Meu Perfil Profissional',
+          l10n.myProfessionalProfile,
           style: AppTypography.headline3.copyWith(
             color: textColor,
             fontWeight: FontWeight.bold,
@@ -134,7 +137,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     const SizedBox(height: 16),
                     _buildSpecialtiesSection(isDark, textColor),
                     const SizedBox(height: 16),
-                    _buildCertificationsSection(isDark, textColor),
+                    const SizedBox(height: 16),
+                    _buildAppSettingsSection(isDark, textColor),
                     const SizedBox(height: 16),
                     _buildBrandingPanel(isDark, textColor),
                     const SizedBox(height: 32),
@@ -153,15 +157,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           Icon(Icons.error_outline, size: 48, color: AppColors.danger),
           const SizedBox(height: 16),
           Text(
-            'Não foi possível carregar o perfil.',
+            AppLocalizations.of(context)!.errorLoadingProfile,
             style: AppTypography.bodyText.copyWith(color: textColor),
           ),
           const SizedBox(height: 16),
           NeumorphicButton(
             onPressed: _loadData,
             isPrimary: true,
-            child: const Text(
-              'Tentar Novamente',
+            child: Text(
+              AppLocalizations.of(context)!.tryAgain,
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -247,27 +251,36 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         break;
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(badgeIcon, color: badgeColor, size: 20),
-          const SizedBox(width: 8),
-          Text(
-            badgeText.toUpperCase(),
-            style: AppTypography.bodyText.copyWith(
-              color: badgeColor,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.1,
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const PremiumPaywallScreen()),
+        ).then((_) => _loadData());
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        decoration: BoxDecoration(
+          color: badgeColor.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(badgeIcon, color: badgeColor, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              badgeText.toUpperCase(),
+              style: AppTypography.bodyText.copyWith(
+                color: badgeColor,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.1,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -277,7 +290,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ? AppColors.surfaceDarkTheme
         : AppColors.surfaceLight;
     final totalOS = _expertStats?['totalCompleted'] ?? 0;
-    final badges = _expertStats?['awardedBadges'] as List<String>? ?? [];
+    final badgesRaw = _expertStats?['awardedBadges'];
+    final badges = badgesRaw is List 
+        ? badgesRaw.map((b) => b.toString()).toList() 
+        : <String>[];
 
     return NeumorphicContainer(
       color: surfaceColor,
@@ -291,7 +307,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               Icon(Icons.workspace_premium, color: AppColors.warning, size: 24),
               const SizedBox(width: 8),
               Text(
-                'Score de Especialista',
+                AppLocalizations.of(context)!.expertScoreTitle,
                 style: AppTypography.headline3.copyWith(
                   color: textColor,
                   fontWeight: FontWeight.bold,
@@ -330,7 +346,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             const Divider(),
             const SizedBox(height: 12),
             Text(
-              'Conquistas Oficiais',
+              AppLocalizations.of(context)!.officialAchievements,
               style: AppTypography.caption.copyWith(
                 color: isDark
                     ? AppColors.textSecondaryDark
@@ -414,7 +430,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                 )
               : Text(
-                  'Adicione uma breve descrição sobre sua experiência...',
+                  AppLocalizations.of(context)!.addBioPlaceholder,
                   style: AppTypography.bodyText.copyWith(
                     color: AppColors.slate400,
                     fontStyle: FontStyle.italic,
@@ -434,7 +450,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           Padding(
             padding: const EdgeInsets.only(left: 4.0),
             child: Text(
-              'Nenhuma especialidade adicionada.',
+              AppLocalizations.of(context)!.noSpecialtiesAdded,
               style: AppTypography.caption.copyWith(color: AppColors.slate400),
             ),
           ),
@@ -490,7 +506,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4.0),
             child: Text(
-              'Nenhum certificado adicionado.',
+              AppLocalizations.of(context)!.noCertificatesAdded,
               style: AppTypography.caption.copyWith(color: AppColors.slate400),
             ),
           )
@@ -560,7 +576,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 Icon(Icons.lock, color: AppColors.slate400, size: 32),
                 const SizedBox(height: 12),
                 Text(
-                  'Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.',
+                  AppLocalizations.of(context)!.upgradeProForLogo,
                   textAlign: TextAlign.center,
                   style: AppTypography.caption.copyWith(
                     color: isDark ? AppColors.slate400 : AppColors.slate600,
@@ -568,15 +584,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ),
                 const SizedBox(height: 16),
                 NeumorphicButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const PremiumPaywallScreen(),
+                      ),
+                    ).then((_) => _loadData());
+                  },
                   isPrimary: true,
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.workspace_premium, color: AppColors.warning),
                       SizedBox(width: 8),
                       Text(
-                        'COBRIR PLANOS',
+                        AppLocalizations.of(context)!.checkPlans,
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -597,8 +620,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   isPrimary: true,
                   child: Text(
                     _profile!.customLogoUrl != null
-                        ? 'Trocar Logo'
-                        : 'Enviar Logo',
+                        ? AppLocalizations.of(context)!.changeLogo
+                        : AppLocalizations.of(context)!.addLogo,
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -606,6 +629,74 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                 ),
               ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAppSettingsSection(bool isDark, Color textColor) {
+    final userProvider = Provider.of<UserProvider>(context);
+    final currentLanguage = userProvider.locale.languageCode;
+
+    final languageLabels = {
+      'pt': 'Português',
+      'en': 'English',
+      'es': 'Español',
+      'fr': 'Français',
+      'it': 'Italiano',
+      'de': 'Deutsch',
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(AppLocalizations.of(context)!.settings, textColor),
+        NeumorphicContainer(
+          color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+          borderRadius: 12,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              Icon(
+                Icons.language,
+                color: isDark ? AppColors.slate300 : AppColors.slate600,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.language,
+                  style: AppTypography.bodyText.copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              DropdownButton<String>(
+                value: languageLabels.containsKey(currentLanguage)
+                    ? currentLanguage
+                    : 'pt',
+                underline: const SizedBox(),
+                dropdownColor:
+                    isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+                style: AppTypography.bodyText.copyWith(color: textColor),
+                icon: Icon(
+                  Icons.arrow_drop_down,
+                  color: isDark ? AppColors.slate300 : AppColors.slate600,
+                ),
+                items: languageLabels.entries.map((entry) {
+                  return DropdownMenuItem<String>(
+                    value: entry.key,
+                    child: Text(entry.value),
+                  );
+                }).toList(),
+                onChanged: (String? newLanguage) {
+                  if (newLanguage != null) {
+                    userProvider.setLocale(Locale(newLanguage));
+                  }
+                },
+              ),
             ],
           ),
         ),

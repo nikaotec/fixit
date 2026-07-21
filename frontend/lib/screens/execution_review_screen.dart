@@ -223,7 +223,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
       backgroundColor: isDark
           ? AppColors.backgroundDarkTheme
           : AppColors.backgroundLight,
-      appBar: AppBar(title: const Text('Revisar execução')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.reviewExecution)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
@@ -326,42 +326,56 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     final observation = widget.observations[item.id]?.text ?? '';
     final evidenceCount = widget.pendingEvidence[item.id]?.length ?? 0;
     final subtitle = isDark ? AppColors.slate300 : AppColors.slate600;
-    return NeumorphicContainer(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      isDebossed: true,
-      color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
-      borderRadius: 10,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            item.descricao,
-            style: AppTypography.bodyText.copyWith(
-              color: isDark ? Colors.white : AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
+    return InkWell(
+      onTap: () {
+        Navigator.pop(context, item.id);
+      },
+      borderRadius: BorderRadius.circular(10),
+      child: NeumorphicContainer(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(12),
+        isDebossed: true,
+        color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
+        borderRadius: 10,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    item.descricao,
+                    style: AppTypography.bodyText.copyWith(
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.primary),
+              ],
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            done ? 'Marcado como feito' : 'Não marcado',
-            style: AppTypography.caption.copyWith(
-              color: done ? AppColors.success : AppColors.danger,
-            ),
-          ),
-          if (observation.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              'Obs: $observation',
+              done ? 'Marcado como feito' : 'Não marcado',
+              style: AppTypography.caption.copyWith(
+                color: done ? AppColors.success : AppColors.danger,
+              ),
+            ),
+            if (observation.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Obs: $observation',
+                style: AppTypography.caption.copyWith(color: subtitle),
+              ),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              'Evidências: $evidenceCount',
               style: AppTypography.caption.copyWith(color: subtitle),
             ),
           ],
-          const SizedBox(height: 6),
-          Text(
-            'Evidências: $evidenceCount',
-            style: AppTypography.caption.copyWith(color: subtitle),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -677,6 +691,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
               fileBytes: Uint8List.fromList(photo.bytes),
               fileName: photo.name,
               mimeType: photo.mimeType,
+              existingUrl: photo.storageUrl,
             );
           }
         }
@@ -861,12 +876,12 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
               OutlinedButton.icon(
                 onPressed: _showLocalPartSelectionModal,
                 icon: const Icon(Icons.inventory_2_outlined),
-                label: const Text('Estoque Local'),
+                label: Text(AppLocalizations.of(context)!.localInventory),
               ),
               OutlinedButton.icon(
                 onPressed: _showAffiliatePartSelectionModal,
                 icon: const Icon(Icons.travel_explore),
-                label: const Text('Busca Parceiros'),
+                label: Text(AppLocalizations.of(context)!.partnerSearch),
               ),
             ],
           ),
@@ -1061,7 +1076,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
                       Navigator.pop(context);
                     },
                     icon: const Icon(Icons.store),
-                    label: const Text('Mercado Livre'),
+                    label: Text(AppLocalizations.of(context)!.mercadoLivre),
                   ),
                   OutlinedButton.icon(
                     onPressed: () {
@@ -1072,7 +1087,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
                       Navigator.pop(context);
                     },
                     icon: const Icon(Icons.shopping_cart),
-                    label: const Text('Amazon'),
+                    label: Text(AppLocalizations.of(context)!.amazon),
                   ),
                 ],
               ),

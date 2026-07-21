@@ -247,6 +247,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get all => 'ทั้งหมด';
 
   @override
+  String get favorites => 'รายการโปรด';
+
+  @override
   String get active => 'ใช้งาน';
 
   @override
@@ -260,6 +263,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get noClientsFound => 'ไม่พบลูกค้า';
+
+  @override
+  String get noTechniciansFound => 'No technicians found';
 
   @override
   String get noClientsMessage =>
@@ -662,6 +668,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get responsibleTechnician => 'ช่างที่รับผิดชอบ';
 
   @override
+  String get searchTechnicians => 'Search technicians';
+
+  @override
   String get assignToMe => 'มอบหมายให้ฉัน';
 
   @override
@@ -913,4 +922,293 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get itemDeleted => 'ลบรายการสำเร็จ';
+
+  @override
+  String get filters => '& ขาว';
+
+  @override
+  String get advanceChecklist => 'ถัดไป (รายการตรวจสอบ)';
+
+  @override
+  String get advanceReview => 'ถัดไป (การแก้ไข)';
+
+  @override
+  String get back => 'ย้อนกลับ';
+
+  @override
+  String get advance => '& ค้นหาไปข้างหน้า';
+
+  @override
+  String get finish => 'เสร็จสิ้น';
+
+  @override
+  String get saveAndGeneratePdf => 'บันทึกและสร้าง PDF';
+
+  @override
+  String get completeChecklist => 'ทำเช็คลิสต์ให้เสร็จ';
+
+  @override
+  String get scanQr => 'สแกน QR';
+
+  @override
+  String get reviewAndComplete => 'ตรวจสอบและดำเนินการให้เสร็จสิ้น';
+
+  @override
+  String get reviewExecution => 'ตรวจสอบการดำเนินการ';
+
+  @override
+  String get viewPdf => 'ดู PDF';
+
+  @override
+  String get sharePdf => 'แชร์ PDF';
+
+  @override
+  String get backToDashboard => 'กลับไปที่แดชบอร์ด';
+
+  @override
+  String get proximityValidation => 'การตรวจสอบความใกล้เคียง';
+
+  @override
+  String get useQrCode => 'ใช้รหัส QR';
+
+  @override
+  String get sendJustification => 'ส่งเหตุผล';
+
+  @override
+  String get localInventory => 'สินค้าคงคลังในประเทศ';
+
+  @override
+  String get partnerSearch => 'ค้นหาพาร์ทเนอร์';
+
+  @override
+  String get mercadoLivre => 'Mercado Livre';
+
+  @override
+  String get amazon => 'Amazon';
+
+  @override
+  String get addPart => 'เพิ่มส่วน';
+
+  @override
+  String errorLoadingTechnicians(String error) {
+    return 'เกิดข้อผิดพลาดในการโหลดช่าง: ERROR_PLACEH';
+  }
+
+  @override
+  String get osForwardedSuccess => 'ส่งต่อเรียบร้อยแล้ว!';
+
+  @override
+  String errorForwardingOs(String error) {
+    return 'เกิดข้อผิดพลาดในการส่งต่อ: ERROR_PLACEHOLD';
+  }
+
+  @override
+  String errorSending(String error) {
+    return 'เกิดข้อผิดพลาดในการส่ง: ERROR_PLACEH';
+  }
+
+  @override
+  String get errorTitle => 'ผิดพลาด';
+
+  @override
+  String get noPartsAdded => 'ไม่มีการเพิ่มชิ้นส่วน';
+
+  @override
+  String get noServicesAdded => 'ไม่มีการเพิ่มบริการ';
+
+  @override
+  String get subtotalParts => 'ส่วนย่อยทั้งหมด';
+
+  @override
+  String get subtotalServices => 'บริการยอดรวมย่อย';
+
+  @override
+  String get sendToClient => 'ส่งให้ลูกค้า (WhatsApp/อีเมล)';
+
+  @override
+  String get saveAndViewPrint => 'บันทึกและดูตัวอย่างงานพิมพ์';
+
+  @override
+  String get hours => 'à¸à¸±à¹à¸§à¹à¸¡à¸';
+
+  @override
+  String get addPartTitle => 'เพิ่มชิ้นส่วน';
+
+  @override
+  String get addWithMargin => 'เพิ่ม (+30% มาร์จิ้น)';
+
+  @override
+  String get addService => 'เพิ่มบริการ';
+
+  @override
+  String get addTitle => 'à¹à¸à¸´à¹à¸¡';
+
+  @override
+  String get addAtLeastOneItemError =>
+      'เพิ่มรายการหรือบริการอย่างน้อย 1 รายการในใบเสนอราคา';
+
+  @override
+  String errorSavingQuotation(String error) {
+    return 'เกิดข้อผิดพลาดในการบันทึกงบประมาณ: ERROR_PLACEHOLD';
+  }
+
+  @override
+  String get signatureRequired => 'ต้องมีลายเซ็น';
+
+  @override
+  String get addItem => 'เพิ่มรายการ';
+
+  @override
+  String errorSaving(String error) {
+    return 'เกิดข้อผิดพลาดในการบันทึก: ERROR_PLACEH';
+  }
+
+  @override
+  String get myRoute => 'เส้นทางของฉัน';
+
+  @override
+  String get tryAgain => 'ลองใหม่';
+
+  @override
+  String get routeStartedSuccess => 'เส้นทางเริ่มต้นแล้ว!';
+
+  @override
+  String get startRoute => 'เส้นทางเริ่มต้น';
+
+  @override
+  String get osDetailsTitle => 'รายละเอียดระบบปฏิบัติการ';
+
+  @override
+  String errorLoadingEquipment(String error) {
+    return 'เกิดข้อผิดพลาดในการโหลดอุปกรณ์: ERROR_PLACEH';
+  }
+
+  @override
+  String errorDeletingItem(String error) {
+    return 'เกิดข้อผิดพลาดในการลบรายการ: $error';
+  }
+
+  @override
+  String get notificationsTitle => 'การแจ้งให้ทราบต่าง ๆ';
+
+  @override
+  String get markAllAsRead => 'ทำเครื่องหมายทั้งหมดว่ายังไม่ได้อ่าน';
+
+  @override
+  String get clearReadNotifications => 'ล้างการแจ้งเตือนที่อ่านแล้ว';
+
+  @override
+  String get allNotificationsMarkedRead =>
+      'การแจ้งเตือนทั้งหมดถูกทำเครื่องหมายว่าอ่านแล้ว';
+
+  @override
+  String get readNotificationsRemoved => 'ลบการแจ้งเตือนแบบอ่านแล้ว';
+
+  @override
+  String get dataExtractedAutomatically =>
+      'ข้อมูลที่ดึงมาจากข้อความโดยอัตโนมัติ ✨';
+
+  @override
+  String get address => 'ที่อยู่';
+
+  @override
+  String get searchAddress => 'ค้นหาที่อยู่';
+
+  @override
+  String get search => 'ค้นหา';
+
+  @override
+  String get trackingTitle => 'การติดตาม';
+
+  @override
+  String get linkCopied => 'คัดลอกลิงค์แล้ว!';
+
+  @override
+  String get shareTrackingTitle => 'แชร์การติดตาม';
+
+  @override
+  String get errorGeneratingLink => 'เกิดข้อผิดพลาดในการสร้างลิงก์';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String get sms => 'ข้อความ SMS';
+
+  @override
+  String errorLoadingClients(String error) {
+    return 'เกิดข้อผิดพลาดในการโหลดไคลเอ็นต์: ERROR_PL';
+  }
+
+  @override
+  String get techniciansTitle => 'ช่างเทคนิค';
+
+  @override
+  String get confirmDeleteTitle => 'ยืนยันการลบ';
+
+  @override
+  String get confirmDeleteMessage => 'คุณแน่ใจหรือไม่ว่าต้องการลบไคลเอนต์นี้?';
+
+  @override
+  String get clientDeletedSuccess => 'ลบไคลเอ็นต์เรียบร้อยแล้ว';
+
+  @override
+  String errorDeletingClient(String error) {
+    return 'เกิดข้อผิดพลาดในการลบไคลเอ็นต์: $error';
+  }
+
+  @override
+  String get profileUpdatedSuccess => 'อัปเดตโปรไฟล์เรียบร้อยแล้ว!';
+
+  @override
+  String errorUpdatingProfile(String error) {
+    return 'เกิดข้อผิดพลาดในการอัปเดตโปรไฟล์: $error';
+  }
+
+  @override
+  String get myProfessionalProfile => 'Meu Perfil Profissional';
+
+  @override
+  String get errorLoadingProfile => 'Não foi possível carregar o perfil.';
+
+  @override
+  String get expertScoreTitle => 'Score de Especialista';
+
+  @override
+  String get officialAchievements => 'Conquistas Oficiais';
+
+  @override
+  String get addBioPlaceholder =>
+      'Adicione uma breve descrição sobre sua experiência...';
+
+  @override
+  String get noSpecialtiesAdded => 'Nenhuma especialidade adicionada.';
+
+  @override
+  String get noCertificatesAdded => 'Nenhum certificado adicionado.';
+
+  @override
+  String get upgradeProForLogo =>
+      'Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.';
+
+  @override
+  String get checkPlans => 'CONFERIR PLANOS';
+
+  @override
+  String get changeLogo => 'Trocar Logo';
+
+  @override
+  String get addLogo => 'Adicionar Logo';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get adminModules => 'Módulos Administrativos';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get settings => 'Configurações do App';
 }

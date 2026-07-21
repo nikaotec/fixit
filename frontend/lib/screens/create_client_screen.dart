@@ -14,6 +14,7 @@ import 'package:country_picker/country_picker.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_button.dart';
 import '../widgets/neumorphic_input.dart';
+import '../widgets/voice_suffix_icon.dart';
 
 /// Screen for creating a new client (individual or corporate)
 /// Follows the Fixit design system with premium mobile UI
@@ -759,7 +760,7 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
       onChanged: onChanged,
       maxLines: maxLines,
       keyboardType: keyboardType,
-      suffixIcon: suffixIcon,
+      suffixIcon: suffixIcon ?? VoiceSuffixIcon(controller: controller),
     );
   }
 

@@ -247,6 +247,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get all => 'Tutti';
 
   @override
+  String get favorites => 'Preferiti';
+
+  @override
   String get active => 'Attivi';
 
   @override
@@ -260,6 +263,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noClientsFound => 'Nessun cliente trovato';
+
+  @override
+  String get noTechniciansFound => 'No technicians found';
 
   @override
   String get noClientsMessage =>
@@ -666,6 +672,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get responsibleTechnician => 'Tecnico responsabile';
 
   @override
+  String get searchTechnicians => 'Search technicians';
+
+  @override
   String get assignToMe => 'Assegna a me';
 
   @override
@@ -922,4 +931,294 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get itemDeleted => 'Elemento eliminato con successo';
+
+  @override
+  String get filters => 'Filtri';
+
+  @override
+  String get advanceChecklist => 'Avanti (elenco di controllo)';
+
+  @override
+  String get advanceReview => 'Successivo (Revisione)';
+
+  @override
+  String get back => 'Torna indietro';
+
+  @override
+  String get advance => 'Avanti';
+
+  @override
+  String get finish => 'Fine';
+
+  @override
+  String get saveAndGeneratePdf => 'Salva e genera PDF';
+
+  @override
+  String get completeChecklist => 'Completa la checklist';
+
+  @override
+  String get scanQr => 'Scansiona QR';
+
+  @override
+  String get reviewAndComplete => 'Controlla e completa';
+
+  @override
+  String get reviewExecution => 'Esecuzione della revisione';
+
+  @override
+  String get viewPdf => 'Visualizza PDF';
+
+  @override
+  String get sharePdf => 'Condividi PDF';
+
+  @override
+  String get backToDashboard => 'Torna alla dashboard';
+
+  @override
+  String get proximityValidation => 'Convalida di prossimità';
+
+  @override
+  String get useQrCode => 'Usa il codice QR';
+
+  @override
+  String get sendJustification => 'Invia giustificazione';
+
+  @override
+  String get localInventory => 'Inventario locale';
+
+  @override
+  String get partnerSearch => 'Cerca partner';
+
+  @override
+  String get mercadoLivre => 'Libero mercato';
+
+  @override
+  String get amazon => 'Amazon.com';
+
+  @override
+  String get addPart => 'Aggiungi parte';
+
+  @override
+  String errorLoadingTechnicians(String error) {
+    return 'Errore durante il caricamento dei tecnici: error_PLACEHOLDER';
+  }
+
+  @override
+  String get osForwardedSuccess => 'Trasmesso con successo!';
+
+  @override
+  String errorForwardingOs(String error) {
+    return 'Errore durante la trasmissione: error_PLACEHOLDER';
+  }
+
+  @override
+  String errorSending(String error) {
+    return 'Errore durante l\'invio: error_PLACEHOLDER';
+  }
+
+  @override
+  String get errorTitle => 'Errore';
+
+  @override
+  String get noPartsAdded => 'Nessuna parte aggiunta.';
+
+  @override
+  String get noServicesAdded => 'Nessun servizio aggiunto.';
+
+  @override
+  String get subtotalParts => 'Subtotale parti';
+
+  @override
+  String get subtotalServices => 'Subtotale servizi';
+
+  @override
+  String get sendToClient => 'Invia al cliente (WhatsApp / e-mail)';
+
+  @override
+  String get saveAndViewPrint => 'Salva e visualizza in anteprima la stampa';
+
+  @override
+  String get hours => 'ore';
+
+  @override
+  String get addPartTitle => 'Aggiungi parte';
+
+  @override
+  String get addWithMargin => 'Aggiungi (+30% di margine)';
+
+  @override
+  String get addService => 'Aggiungi servizio';
+
+  @override
+  String get addTitle => 'Aggiungi';
+
+  @override
+  String get addAtLeastOneItemError =>
+      'Aggiungi almeno un articolo o servizio al preventivo.';
+
+  @override
+  String errorSavingQuotation(String error) {
+    return 'Errore durante il salvataggio del budget: error_PLACEHOLDER';
+  }
+
+  @override
+  String get signatureRequired => 'La firma è obbligatoria';
+
+  @override
+  String get addItem => 'Aggiungi elemento';
+
+  @override
+  String errorSaving(String error) {
+    return 'Errore durante il salvataggio: error_PLACEHOLDER';
+  }
+
+  @override
+  String get myRoute => 'Il mio percorso';
+
+  @override
+  String get tryAgain => 'Riprova';
+
+  @override
+  String get routeStartedSuccess => 'Percorso iniziato!';
+
+  @override
+  String get startRoute => 'Inizia percorso';
+
+  @override
+  String get osDetailsTitle => 'Dettagli SO';
+
+  @override
+  String errorLoadingEquipment(String error) {
+    return 'Errore durante il caricamento dell\'apparecchiatura: error_PLACEHOLDER';
+  }
+
+  @override
+  String errorDeletingItem(String error) {
+    return 'Errore durante l\'eliminazione dell\'elemento: error_PLACEHOLDER';
+  }
+
+  @override
+  String get notificationsTitle => 'Notifiche';
+
+  @override
+  String get markAllAsRead => 'Segna tutti come letti';
+
+  @override
+  String get clearReadNotifications => 'Cancella notifiche di lettura';
+
+  @override
+  String get allNotificationsMarkedRead =>
+      'Tutte le notifiche contrassegnate come lette';
+
+  @override
+  String get readNotificationsRemoved => 'Notifiche di lettura rimosse';
+
+  @override
+  String get dataExtractedAutomatically =>
+      'Dati estratti dal testo automaticamente ✨';
+
+  @override
+  String get address => 'Indirizzo';
+
+  @override
+  String get searchAddress => 'Cerca indirizzo';
+
+  @override
+  String get search => 'Cerco';
+
+  @override
+  String get trackingTitle => 'Monitoraggio';
+
+  @override
+  String get linkCopied => 'Link copiato!';
+
+  @override
+  String get shareTrackingTitle => 'Condividi monitoraggio';
+
+  @override
+  String get errorGeneratingLink => 'Errore durante la generazione del link';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String get sms => 'Messaggi di testo';
+
+  @override
+  String errorLoadingClients(String error) {
+    return 'Errore durante il caricamento dei client: error_PLACEHOLDER';
+  }
+
+  @override
+  String get techniciansTitle => 'Impiegati';
+
+  @override
+  String get confirmDeleteTitle => 'Conferma eliminazione';
+
+  @override
+  String get confirmDeleteMessage =>
+      'Sei sicuro di voler eliminare questo cliente?';
+
+  @override
+  String get clientDeletedSuccess => 'Cliente eliminato con successo';
+
+  @override
+  String errorDeletingClient(String error) {
+    return 'Errore durante l\'eliminazione del client: error_PLACEHOLDER';
+  }
+
+  @override
+  String get profileUpdatedSuccess => 'Profilo aggiornato con successo!';
+
+  @override
+  String errorUpdatingProfile(String error) {
+    return 'Errore durante l\'aggiornamento del profilo: error_PLACEHOLDER';
+  }
+
+  @override
+  String get myProfessionalProfile => 'Meu Perfil Profissional';
+
+  @override
+  String get errorLoadingProfile => 'Não foi possível carregar o perfil.';
+
+  @override
+  String get expertScoreTitle => 'Score de Especialista';
+
+  @override
+  String get officialAchievements => 'Conquistas Oficiais';
+
+  @override
+  String get addBioPlaceholder =>
+      'Adicione uma breve descrição sobre sua experiência...';
+
+  @override
+  String get noSpecialtiesAdded => 'Nenhuma especialidade adicionada.';
+
+  @override
+  String get noCertificatesAdded => 'Nenhum certificado adicionado.';
+
+  @override
+  String get upgradeProForLogo =>
+      'Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.';
+
+  @override
+  String get checkPlans => 'CONFERIR PLANOS';
+
+  @override
+  String get changeLogo => 'Trocar Logo';
+
+  @override
+  String get addLogo => 'Adicionar Logo';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get adminModules => 'Módulos Administrativos';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get settings => 'Configurações do App';
 }

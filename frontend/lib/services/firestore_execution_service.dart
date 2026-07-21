@@ -1,15 +1,19 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
+import '../models/order.dart';
 import '../models/execution_models.dart';
 import '../models/inventory_item.dart';
-import 'firestore_helper.dart';
 import 'firestore_technician_service.dart';
+import 'firestore_helper.dart';
+import 'offline_sync_manager.dart';
 
 class FirestoreExecutionService {
   static Future<CollectionReference> _executionsCollection(
@@ -29,6 +33,8 @@ class FirestoreExecutionService {
     required double latitude,
     required double longitude,
     double? accuracy,
+    bool isManualBypass = false,
+    String? bypassReason,
   }) async {
     final col = await _executionsCollection(maintenanceOrderId);
 
@@ -44,7 +50,9 @@ class FirestoreExecutionService {
 
     final eqLat = orderData['equipamento']?['latitude'];
     final eqLon = orderData['equipamento']?['longitude'];
-    if (eqLat != null && eqLon != null) {
+    bool isQrBypass = qrCodePayload != null && qrCodePayload.isNotEmpty;
+
+    if (eqLat != null && eqLon != null && !isQrBypass && !isManualBypass) {
       final distance = Geolocator.distanceBetween(
         latitude,
         longitude,
@@ -73,6 +81,9 @@ class FirestoreExecutionService {
       'longitude': longitude,
       if (accuracy != null) 'accuracy': accuracy,
       if (qrCodePayload != null) 'qrCodePayload': qrCodePayload,
+      'isQrCodeBypass': isQrBypass,
+      'isManualBypass': isManualBypass,
+      if (bypassReason != null) 'bypassReason': bypassReason,
       'status': 'IN_PROGRESS',
       'startedAt': FieldValue.serverTimestamp(),
       'checklistItems': items,
@@ -98,6 +109,11 @@ class FirestoreExecutionService {
       'newStatus': 'EM_EXECUCAO',
       'timestamp': FieldValue.serverTimestamp(),
       'userId': FirestoreHelper.uid,
+      'payload': {
+        'isQrCodeBypass': isQrBypass,
+        'isManualBypass': isManualBypass,
+        if (bypassReason != null) 'bypassReason': bypassReason,
+      },
     });
 
     final snap = await docRef.get();
@@ -184,6 +200,47 @@ class FirestoreExecutionService {
     return ExecutionItemResponse.fromMap({}, docRef.id);
   }
 
+  static Future<String> uploadRawFile({
+    required String orderId,
+    required String executionId,
+    required Uint8List fileBytes,
+    required String fileName,
+    required String mimeType,
+  }) async {
+    final sOrderId = _sanitizePath(orderId);
+    final sExecutionId = _sanitizePath(executionId);
+    final sFileName = _sanitizePath(fileName);
+
+    final storagePath = 'evidences/$sOrderId/$sExecutionId/$sFileName';
+    final ref = FirebaseStorage.instance.ref(storagePath);
+    final uploadTask = ref.putData(
+      fileBytes,
+      SettableMetadata(contentType: mimeType),
+    );
+
+    try {
+      final snapshot = await uploadTask;
+      if (snapshot.state != TaskState.success) {
+        throw Exception('Falha no upload da evidência: ${snapshot.state}');
+      }
+      return await _getDownloadURLWithRetry(ref);
+    } catch (e) {
+      print('⚠️ Falha no Firebase Storage (uploadRawFile), enfileirando offline: $e');
+      final localPath = await _saveLocalFile(fileBytes, storagePath);
+      final companyRef = await FirestoreHelper.companyRef();
+      final firestoreDocPath = '${companyRef.path}/serviceOrders/$orderId/executions/$executionId';
+      await OfflineSyncManager.enqueueUpload(
+        localPath: localPath,
+        storagePath: storagePath,
+        firestoreDocPath: firestoreDocPath,
+        firestoreField: 'raw_file',
+        additionalData: {'fileName': fileName, 'mimeType': mimeType},
+      );
+      final base64Image = base64Encode(fileBytes);
+      return 'data:$mimeType;base64,$base64Image';
+    }
+  }
+
   static Future<EvidenceResponse> uploadEvidence({
     required String orderId,
     required String executionId,
@@ -191,31 +248,57 @@ class FirestoreExecutionService {
     required Uint8List fileBytes,
     required String fileName,
     required String mimeType,
+    String? existingUrl,
   }) async {
-    // Upload to Firebase Storage
-    final sOrderId = _sanitizePath(orderId);
-    final sExecutionId = _sanitizePath(executionId);
-    final sFileName = _sanitizePath(fileName);
+    String url;
+    String storagePath = 'evidences/${_sanitizePath(orderId)}/${_sanitizePath(executionId)}/${_sanitizePath(fileName)}';
 
-    final storagePath = 'evidences/$sOrderId/$sExecutionId/$sFileName';
-    print('[STORAGE] Uploading evidence: $storagePath (Mime: $mimeType)');
+    if (existingUrl != null && existingUrl.isNotEmpty) {
+      url = existingUrl;
+    } else {
+      final sOrderId = _sanitizePath(orderId);
+      final sExecutionId = _sanitizePath(executionId);
+      final sFileName = _sanitizePath(fileName);
 
-    final ref = FirebaseStorage.instance.ref(storagePath);
-    final uploadTask = ref.putData(
-      fileBytes,
-      SettableMetadata(contentType: mimeType),
-    );
+      final storagePath = 'evidences/$sOrderId/$sExecutionId/$sFileName';
+      print('[STORAGE] Uploading evidence: $storagePath (Mime: $mimeType)');
 
-    final snapshot = await uploadTask;
-    print('[STORAGE] Evidence upload complete: ${snapshot.state}');
+      final ref = FirebaseStorage.instance.ref(storagePath);
+      final uploadTask = ref.putData(
+        fileBytes,
+        SettableMetadata(contentType: mimeType),
+      );
 
-    if (snapshot.state != TaskState.success) {
-      throw Exception('Falha no upload da evidência: ${snapshot.state}');
+      try {
+        final snapshot = await uploadTask;
+        print('[STORAGE] Evidence upload complete: ${snapshot.state}');
+
+        if (snapshot.state != TaskState.success) {
+          throw Exception('Falha no upload da evidência: ${snapshot.state}');
+        }
+
+        url = await _getDownloadURLWithRetry(ref);
+        print('[STORAGE] Evidence URL obtained: $url');
+      } catch (e) {
+        print('⚠️ Falha no Firebase Storage (uploadEvidence), enfileirando offline: $e');
+        final localPath = await _saveLocalFile(fileBytes, storagePath);
+        final companyRef = await FirestoreHelper.companyRef();
+        final firestoreDocPath = '${companyRef.path}/serviceOrders/$orderId/executions/$executionId';
+        await OfflineSyncManager.enqueueUpload(
+          localPath: localPath,
+          storagePath: storagePath,
+          firestoreDocPath: firestoreDocPath,
+          firestoreField: 'evidences',
+          additionalData: {
+            'checklistExecutionItemId': checklistExecutionItemId,
+            'fileName': fileName,
+            'mimeType': mimeType,
+          },
+        );
+        final base64Image = base64Encode(fileBytes);
+        url = 'data:$mimeType;base64,$base64Image';
+      }
     }
-
-    // Retry URL retrieval due to potential propagation delay
-    final url = await _getDownloadURLWithRetry(ref);
-    print('[STORAGE] Evidence URL obtained: $url');
 
     // Save reference in Firestore
     final col = await _executionsCollection(orderId);
@@ -252,14 +335,31 @@ class FirestoreExecutionService {
       SettableMetadata(contentType: mimeType),
     );
 
-    final snapshot = await uploadTask;
-    print('[STORAGE] Photo upload complete: ${snapshot.state}');
+    String url;
+    try {
+      final snapshot = await uploadTask;
+      print('[STORAGE] Photo upload complete: ${snapshot.state}');
 
-    if (snapshot.state != TaskState.success) {
-      throw Exception('Falha no upload da foto: ${snapshot.state}');
+      if (snapshot.state != TaskState.success) {
+        throw Exception('Falha no upload da foto: ${snapshot.state}');
+      }
+
+      url = await _getDownloadURLWithRetry(ref);
+    } catch (e) {
+      print('⚠️ Falha no Firebase Storage (uploadExecutionPhoto), enfileirando offline: $e');
+      final localPath = await _saveLocalFile(fileBytes, storagePath);
+      final companyRef = await FirestoreHelper.companyRef();
+      final firestoreDocPath = '${companyRef.path}/serviceOrders/$orderId/executions/$executionId';
+      await OfflineSyncManager.enqueueUpload(
+        localPath: localPath,
+        storagePath: storagePath,
+        firestoreDocPath: firestoreDocPath,
+        firestoreField: 'photos',
+        additionalData: {'fileName': fileName},
+      );
+      final base64Image = base64Encode(fileBytes);
+      url = 'data:$mimeType;base64,$base64Image';
     }
-
-    final url = await _getDownloadURLWithRetry(ref);
 
     final col = await _executionsCollection(orderId);
     await col.doc(executionId).update({
@@ -297,15 +397,38 @@ class FirestoreExecutionService {
         SettableMetadata(contentType: 'image/png'),
       );
 
-      final snapshot = await uploadTask;
-      print('[STORAGE] Signature upload complete: ${snapshot.state}');
+      try {
+        final snapshot = await uploadTask;
+        print('[STORAGE] Signature upload complete: ${snapshot.state}');
 
-      if (snapshot.state != TaskState.success) {
-        throw Exception('Falha no upload da assinatura: ${snapshot.state}');
+        if (snapshot.state != TaskState.success) {
+          throw Exception('Falha no upload da assinatura: ${snapshot.state}');
+        }
+
+        signatureUrl = await _getDownloadURLWithRetry(ref);
+        print('[STORAGE] Signature URL obtained: $signatureUrl');
+      } catch (storageError) {
+        print('⚠️ Falha no Firebase Storage (finalizeExecution), enfileirando offline: $storageError');
+        final localPath = await _saveLocalFile(signatureBytes, storagePath);
+        final companyRef = await FirestoreHelper.companyRef();
+        final executionDocPath = '${companyRef.path}/serviceOrders/$orderId/executions/$executionId';
+        await OfflineSyncManager.enqueueUpload(
+          localPath: localPath,
+          storagePath: storagePath,
+          firestoreDocPath: executionDocPath,
+          firestoreField: 'signature_url',
+        );
+        // Também enfileira a atualização na OS principal
+        final orderDocPath = '${companyRef.path}/serviceOrders/$orderId';
+        await OfflineSyncManager.enqueueUpload(
+          localPath: localPath,
+          storagePath: storagePath,
+          firestoreDocPath: orderDocPath,
+          firestoreField: 'signature_url',
+        );
+        final base64Image = base64Encode(signatureBytes);
+        signatureUrl = 'data:image/png;base64,$base64Image';
       }
-
-      signatureUrl = await _getDownloadURLWithRetry(ref);
-      print('[STORAGE] Signature URL obtained: $signatureUrl');
     }
 
     final col = await _executionsCollection(orderId);
@@ -559,6 +682,20 @@ class FirestoreExecutionService {
 
   static String _sanitizePath(String path) {
     return path.replaceAll(RegExp(r'[^\w\s\.\-\/]'), '_').replaceAll(' ', '_');
+  }
+
+  /// Salva bytes de mídia em disco local temporário para sincronização offline posterior
+  static Future<String> _saveLocalFile(Uint8List bytes, String storagePath) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final offlineDir = Directory('${dir.path}/offline_uploads');
+    if (!await offlineDir.exists()) {
+      await offlineDir.create(recursive: true);
+    }
+    final sanitized = storagePath.replaceAll('/', '_');
+    final file = File('${offlineDir.path}/$sanitized');
+    await file.writeAsBytes(bytes);
+    print('💾 Arquivo salvo localmente para sincronização offline: ${file.path}');
+    return file.path;
   }
 
   static Future<String> _getDownloadURLWithRetry(

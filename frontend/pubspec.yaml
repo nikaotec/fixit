@@ -60,7 +60,7 @@ dependencies:
   printing: ^5.14.2
   pdf: ^3.11.3
   image_picker: ^1.1.2
-  speech_to_text: ^7.3.0
+  speech_to_text: 7.3.0
   device_info_plus: ^12.3.0
   flutter_dotenv: ^6.0.0
   http: ^1.2.2
@@ -77,8 +77,11 @@ dependencies:
   get_it: ^8.0.3
   dartz: ^0.10.1
   ulid: ^2.0.0
+  mqtt_client: ^10.0.0
 
   crypto: any
+  flutter_native_splash: ^2.4.4
+  permission_handler: ^12.0.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -95,6 +98,18 @@ dev_dependencies:
   fake_cloud_firestore: ^3.1.0
   firebase_auth_mocks: ^0.14.1
 
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#0F172A"
+  image: assets/images/splash_logo.png
+  image_dark: assets/images/splash_logo.png
+  android_12:
+    image: assets/images/splash_logo.png
+    icon_background_color: "#FFFFFF"
+    image_dark: assets/images/splash_logo.png
+    icon_background_color_dark: "#0F172A"
+  web: false
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
@@ -110,6 +125,8 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - .env
+    - assets/models/gesture_recognizer.task
+    - assets/images/splash_logo.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

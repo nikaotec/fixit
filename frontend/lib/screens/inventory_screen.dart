@@ -8,6 +8,7 @@ import 'equipment_details_screen.dart';
 import 'maintenance_execution_entry_screen.dart';
 import '../widgets/equipment_qr_dialog.dart';
 import '../widgets/neumorphic_container.dart';
+import '../widgets/voice_suffix_icon.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -363,6 +364,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
                     isDense: true,
+                    suffixIcon: VoiceSuffixIcon(controller: _searchController),
                   ),
                 ),
               ),
@@ -519,32 +521,35 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item['nome'] ?? 'Unnamed',
-                              style: AppTypography.bodyText.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
-                                fontSize: 16,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item['nome'] ?? 'Unnamed',
+                                style: AppTypography.bodyText.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
+                                  fontSize: 16,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              '${item['codigo'] ?? 'No Serial'} • ${item['cliente']?['nome'] ?? 'Unknown Client'}',
-                              style: const TextStyle(
-                                color: Color(0xFF92ADC9),
-                                fontSize: 12,
+                              Text(
+                                '${item['codigo'] ?? 'No Serial'} • ${item['cliente']?['nome'] ?? 'Unknown Client'}',
+                                style: const TextStyle(
+                                  color: Color(0xFF92ADC9),
+                                  fontSize: 12,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         IconButton(
                           onPressed: () =>
                               EquipmentQrDialog.show(context, item),

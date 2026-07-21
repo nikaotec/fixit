@@ -7,6 +7,7 @@ import '../providers/user_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_button.dart';
+import 'premium_paywall_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -179,7 +180,21 @@ class ProfileScreen extends StatelessWidget {
                     textColor: textColor,
                     borderColor: borderColor,
                     context: context,
+                  ),
+                  _buildListTile(
+                    icon: Icons.workspace_premium_outlined,
+                    title: 'Plano de Assinatura',
+                    isDark: isDark,
+                    textColor: textColor,
+                    borderColor: borderColor,
+                    context: context,
                     isLast: true,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const PremiumPaywallScreen()),
+                      );
+                    },
                   ),
                 ],
               ),

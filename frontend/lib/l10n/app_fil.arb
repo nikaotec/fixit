@@ -78,6 +78,7 @@
   "clients": "Mga Kliyente",
   "searchClients": "Maghanap ayon sa pangalan o tax ID",
   "all": "Lahat",
+  "favorites": "Mga Paborito",
   "active": "Aktibo",
   "region": "Rehiyon",
   "overdue": "Nalagpasan na",
@@ -106,26 +107,46 @@
   "equipmentNameRequired": "Mangyaring magpasok ng pangalan ng kagamitan",
   "qrCodeTitle": "QR Code",
   "qrCodeSubtitle": "Label ng kagamitan: {name}",
-  "@qrCodeSubtitle": {"placeholders": {"name": {}}},
+  "@qrCodeSubtitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "shareQrCode": "Ibahagi ang QR Code",
   "printQrCode": "I-print ang QR Code",
   "errorSharingQrCode": "Hindi ma-ibahagi ang QR Code.",
   "errorPrintingQrCode": "Hindi ma-print ang QR Code.",
   "ok": "OK",
   "equipmentNameLabel": "Kagamitan: {name}",
-  "@equipmentNameLabel": {"placeholders": {"name": {}}},
+  "@equipmentNameLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "locationServicesDisabled": "Naka-disable ang mga serbisyo ng lokasyon.",
   "locationPermissionsDenied": "Tinanggihan ang mga pahintulot sa lokasyon.",
   "locationPermissionsDeniedForever": "Permanenteng tinanggihan ang mga pahintulot sa lokasyon.",
   "errorGettingLocation": "Error sa pagkuha ng lokasyon: {error}",
-  "@errorGettingLocation": {"placeholders": {"error": {}}},
+  "@errorGettingLocation": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "errorSavingEquipment": "Error sa pag-save ng kagamitan: {error}",
-  "@errorSavingEquipment": {"placeholders": {"error": {}}},
+  "@errorSavingEquipment": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "deleteEquipmentTitle": "Burahin ang Kagamitan?",
   "deleteEquipmentBody": "Sigurado ka bang gusto mong burahin ang kagamitang ito? Hindi na ito maaaring bawiin.",
   "deleteAction": "Burahin",
   "errorDeletingEquipment": "Error sa pagbubura: {error}",
-  "@errorDeletingEquipment": {"placeholders": {"error": {}}},
+  "@errorDeletingEquipment": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "save": "I-save",
   "equipmentInventory": "Imbentaryo ng Kagamitan",
   "searchEquipmentPlaceholder": "Maghanap ayon sa pangalan o serial...",
@@ -133,7 +154,13 @@
   "category": "Kategorya",
   "status": "Katayuan",
   "itemsFound": "{count} na item ang nahanap",
-  "@itemsFound": {"placeholders": {"count": {"type": "int"}}},
+  "@itemsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ordersTitle": "Mga Order",
   "serviceOrdersTitle": "Mga Service Order",
   "searchOrdersPlaceholder": "Maghanap ng mga order",
@@ -150,7 +177,11 @@
   "unassigned": "Hindi naka-assign",
   "reassign": "Muling mag-assign",
   "createdBy": "Nilikha ni {name}",
-  "@createdBy": {"placeholders": {"name": {}}},
+  "@createdBy": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "roleCreator": "Lumikha",
   "roleResponsible": "Responsable",
   "roleCreatorResponsible": "Lumikha at responsable",
@@ -206,9 +237,17 @@
   "orderCreatedSuccess": "Matagumpay na nagawa ang order",
   "userNotAuthenticated": "Hindi authenticated ang user",
   "errorLoadingData": "Error sa pag-load ng data: {error}",
-  "@errorLoadingData": {"placeholders": {"error": {}}},
+  "@errorLoadingData": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "errorCreatingOrder": "Error sa paggawa ng order: {error}",
-  "@errorCreatingOrder": {"placeholders": {"error": {}}},
+  "@errorCreatingOrder": {
+    "placeholders": {
+      "error": {}
+    }
+  },
   "serverRejectedTechnician": "Hindi tinanggap ng server ang napiling technician",
   "scheduledDate": "Nakatakdang petsa",
   "selectDate": "Pumili ng petsa",
@@ -223,7 +262,11 @@
   "doNotAssignNow": "Huwag mag-assign ngayon",
   "meLabel": "Ako",
   "meWithName": "Ako ({name})",
-  "@meWithName": {"placeholders": {"name": {}}},
+  "@meWithName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "meUnavailable": "Ako (hindi available)",
   "recentOrdersError": "Error sa pag-load ng mga kamakailang order",
   "noRecentOrders": "Walang kamakailang order",
@@ -256,21 +299,45 @@
   "searchAnotherEquipmentButton": "Maghanap ng ibang kagamitan",
   "statusUnavailable": "Hindi available ang katayuan",
   "scheduledNotDefined": "Hindi nakatakda",
-  "@orderNumberLabel": {"placeholders": {"id": {}}},
-  "@clientLabel": {"placeholders": {"name": {}}},
-  "@scheduledForLabel": {"placeholders": {"date": {}}},
+  "@orderNumberLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "@clientLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "@scheduledForLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "chooseEquipmentIdentification": "Piliin kung paano matukoy ang kagamitan",
   "continueButton": "Magpatuloy",
   "equipmentCodeValue": "Code ng kagamitan: {code}",
-  "@equipmentCodeValue": {"placeholders": {"code": {}}},
+  "@equipmentCodeValue": {
+    "placeholders": {
+      "code": {}
+    }
+  },
   "qrCodeValue": "QR code: {code}",
-  "@qrCodeValue": {"placeholders": {"code": {}}},
+  "@qrCodeValue": {
+    "placeholders": {
+      "code": {}
+    }
+  },
   "loginFailed": "Nabigo ang pag-login. Suriin ang iyong mga kredensyal.",
   "appTagline": "Propesyonal na pagpapanatili at serbisyo\npara sa mga pandaigdigang koponan.",
   "continueWithGoogle": "Magpatuloy sa Google",
   "emailHintLogin": "name@company.com",
   "percentOfTotal": "{percent} ng kabuuan",
-  "@percentOfTotal": {"placeholders": {"percent": {}}},
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "noItemsFound": "Walang nahanap na item",
   "noEquipmentYet": "Wala pang nairehistrong kagamitan",
   "noEquipmentMessage": "I-tap ang + na button para irehistro ang iyong unang kagamitan.",
@@ -278,11 +345,29 @@
   "locationUnavailable": "Hindi available ang lokasyon",
   "locationFetchError": "Error sa pagkuha ng lokasyon",
   "daysAgo": "{count} araw",
-  "@daysAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hoursAgo": "{count} oras",
-  "@hoursAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "minutesAgo": "{count} minuto",
-  "@minutesAgo": {"placeholders": {"count": {"type": "int"}}},
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "locationCaptured": "Nakuha ang lokasyon",
   "locationNotCaptured": "Walang nakatakdang lokasyon",
   "noClientSelected": "Wala (walang kliyente)",
@@ -300,5 +385,163 @@
   "deleteConfirmation": "Burahin ang Item?",
   "deleteMessage": "Sigurado ka bang gusto mong burahin ang item na ito? Hindi na ito maaaring bawiin.",
   "delete": "Burahin",
-  "itemDeleted": "Matagumpay na nabura ang item"
+  "itemDeleted": "Matagumpay na nabura ang item",
+  "filters": "Mga Filter",
+  "advanceChecklist": "Susunod (Checklist)",
+  "advanceReview": "Susunod (Rebisyon)",
+  "back": "Bumalik",
+  "advance": "Susunod",
+  "finish": "Tapusin",
+  "saveAndGeneratePdf": "I - save at bumuo ng PDF",
+  "completeChecklist": "Tapusin ang checklist",
+  "scanQr": "I - scan ang QR",
+  "reviewAndComplete": "Suriin at kumpletuhin",
+  "reviewExecution": "Suriin ang Pagpapatupad",
+  "viewPdf": "Tingnan ang PDF",
+  "sharePdf": "Ibahagi ang PDF",
+  "backToDashboard": "Bumalik sa dashboard",
+  "proximityValidation": "Pagpapatunay ng Proximity",
+  "useQrCode": "Gamitin ang QR Code",
+  "sendJustification": "Magpadala ng Katwiran",
+  "localInventory": "Lokal na Imbentaryo",
+  "partnerSearch": "Maghanap ng Mga Kasosyo",
+  "mercadoLivre": "Mercado Livre",
+  "amazon": "Amazon",
+  "addPart": "Magdagdag ng bahagi",
+  "errorLoadingTechnicians": "Error sa paglo - load ng mga technician: {error}",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "Matagumpay NA naipasa!",
+  "errorForwardingOs": "Error sa pagpasa ng: {error}",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "Error sa pagpapadala: {error}",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "[ERROR]",
+  "noPartsAdded": "Walang idinagdag na mga bahagi.",
+  "noServicesAdded": "Walang idinagdag na serbisyo.",
+  "subtotalParts": "Mga Bahagi ng Subtotal",
+  "subtotalServices": "Mga Serbisyo sa Subtotal",
+  "sendToClient": "Ipadala sa Customer (WhatsApp / Email)",
+  "saveAndViewPrint": "I - save at I - preview ang I - print",
+  "hours": "oras",
+  "addPartTitle": "Magdagdag ng Bahagi",
+  "addWithMargin": "Magdagdag (+30% Margin)",
+  "addService": "Magdagdag ng Serbisyo",
+  "addTitle": "Magdagdag",
+  "addAtLeastOneItemError": "Magdagdag ng kahit man lang isang item o serbisyo sa quote.",
+  "errorSavingQuotation": "Error sa pag - save ng badyet: {error}",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "Kailangan ang lagda",
+  "addItem": "Magdagdag ng item",
+  "errorSaving": "Error sa pag - save: {error}",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "Aking Ruta",
+  "tryAgain": "Subukan ulit",
+  "routeStartedSuccess": "Nagsimula ang ruta!",
+  "startRoute": "Simulan ang Ruta",
+  "osDetailsTitle": "Mga Detalye ng OS",
+  "errorLoadingEquipment": "Error sa paglo - load ng kagamitan: {error}",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "Error sa pagtanggal ng item: {error}",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Mga Notipikasyon",
+  "markAllAsRead": "Markahan ang lahat bilang nabasa",
+  "clearReadNotifications": "I - clear ang mga nabasa na notipikasyon",
+  "allNotificationsMarkedRead": "Lahat ng notipikasyon ay minarkahan bilang nabasa",
+  "readNotificationsRemoved": "Inalis ang mga nabasang notipikasyon",
+  "dataExtractedAutomatically": "Awtomatikong nakuha ang data mula sa teksto ✨",
+  "address": "Address",
+  "searchAddress": "Address ng Paghahanap",
+  "search": "Maghanap",
+  "trackingTitle": "Follow - up",
+  "linkCopied": "Nakopya na ang link!",
+  "shareTrackingTitle": "Magbahagi ng Pagsubaybay",
+  "errorGeneratingLink": "Error sa pagbuo ng link",
+  "whatsapp": "WhatsApp",
+  "sms": "SMS",
+  "errorLoadingClients": "Error sa paglo - load ng mga kliyente: {error}",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Mga Technician",
+  "confirmDeleteTitle": "Kumpirmahin ang pagtanggal",
+  "confirmDeleteMessage": "Sigurado ka bang gusto mong tanggalin ang client na ito?",
+  "clientDeletedSuccess": "Matagumpay na natanggal ang kliyente",
+  "errorDeletingClient": "Error sa pagtanggal ng client: {error}",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "Matagumpay na na - update ang profile!",
+  "errorUpdatingProfile": "Error sa pag - update ng profile: {error}",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

@@ -56,6 +56,10 @@ class RouteModel {
       int byte;
 
       do {
+        if (index >= encoded.length) {
+          byte = 0;
+          break;
+        }
         byte = encoded.codeUnitAt(index++) - 63;
         result |= (byte & 0x1f) << shift;
         shift += 5;
@@ -67,6 +71,10 @@ class RouteModel {
       result = 0;
 
       do {
+        if (index >= encoded.length) {
+          byte = 0;
+          break;
+        }
         byte = encoded.codeUnitAt(index++) - 63;
         result |= (byte & 0x1f) << shift;
         shift += 5;

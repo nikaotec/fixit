@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +11,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'firebase_options.dart';
 import 'providers/user_provider.dart';
+import 'presentation/providers/route_provider.dart';
 import 'screens/login_screen.dart';
+import 'screens/splash_screen.dart';
+import 'presentation/widgets/voice_command_overlay.dart';
 import 'theme/app_theme.dart';
 import 'screens/dashboard_screen.dart';
 import 'services/local_notification_service.dart';
@@ -18,9 +22,15 @@ import 'services/push_notification_service.dart';
 import 'screens/quotation_editor_screen.dart';
 import 'screens/quotation_preview_screen.dart';
 import 'screens/profile/edit_profile_screen.dart';
+import 'screens/route_screen.dart';
+import 'screens/tracking_share_screen.dart';
+import 'screens/order_tracking_screen.dart';
+import 'screens/technician_search_screen.dart';
 import 'models/user_profile.dart';
 
 import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
+import 'core/di/injection.dart';
+import 'services/offline_sync_manager.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -28,7 +38,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
   await FMTCObjectBoxBackend().initialise();
   try {
     await dotenv.load(fileName: '.env');
@@ -43,11 +55,14 @@ void main() async {
   );
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   await LocalNotificationService.initialize();
+  await setupDependencies();
+  await OfflineSyncManager.initialize();
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => UserProvider()..tryAutoLogin()),
+        ChangeNotifierProvider(create: (_) => RouteProvider()),
       ],
       child: const MyApp(),
     ),
@@ -73,9 +88,13 @@ class _MyAppState extends State<MyApp> {
       final userProvider = Provider.of<UserProvider>(context, listen: false);
       _router = GoRouter(
         refreshListenable: userProvider,
-        initialLocation: '/',
+        initialLocation: '/splash',
         observers: [FirebaseAnalyticsObserver(analytics: _analytics)],
         routes: [
+          GoRoute(
+            path: '/splash',
+            builder: (context, state) => const AnimatedSplashScreen(),
+          ),
           GoRoute(
             path: '/',
             builder: (context, state) => const DashboardScreen(),
@@ -99,9 +118,33 @@ class _MyAppState extends State<MyApp> {
             builder: (context, state) =>
                 EditProfileScreen(profile: state.extra as UserProfileModel),
           ),
+          GoRoute(
+            path: '/route',
+            builder: (context, state) => const RouteScreen(),
+          ),
+          GoRoute(
+            path: '/tracking-share/:orderId',
+            builder: (context, state) => TrackingShareScreen(
+              orderId: state.pathParameters['orderId']!,
+            ),
+          ),
+          GoRoute(
+            path: '/track/:orderId/:hash',
+            builder: (context, state) => OrderTrackingScreen(
+              orderId: state.pathParameters['orderId']!,
+              trackingHash: state.pathParameters['hash']!,
+            ),
+          ),
+          GoRoute(
+            path: '/technician-search',
+            builder: (context, state) => const TechnicianSearchScreen(),
+          ),
         ],
         redirect: (context, state) {
-          final isLoggingIn = state.uri.toString() == '/login';
+          final loc = state.uri.toString();
+          if (loc == '/splash') return null;
+
+          final isLoggingIn = loc == '/login';
           if (!userProvider.isAuthenticated) {
             return isLoggingIn ? null : '/login';
           }
@@ -123,6 +166,7 @@ class _MyAppState extends State<MyApp> {
     final userProvider = Provider.of<UserProvider>(context);
 
     return MaterialApp.router(
+      key: ValueKey(userProvider.locale),
       title: 'FixIt',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
@@ -136,6 +180,9 @@ class _MyAppState extends State<MyApp> {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _router,
+      builder: (context, child) {
+        return VoiceCommandOverlay(child: child!);
+      },
     );
   }
 }

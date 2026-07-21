@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/quotation_model.dart';
 import '../services/firestore_quotation_service.dart';
 import '../theme/app_typography.dart';
 import '../theme/app_colors.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_button.dart';
+import '../widgets/voice_suffix_icon.dart';
 
 class QuotationEditorScreen extends StatefulWidget {
   final String orderId;
@@ -156,7 +158,7 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
                 NeumorphicButton(
                   onPressed: _saveAndPreview,
                   isPrimary: true,
-                  child: const Text('Salvar e Visualizar Impressão'),
+                  child: Text(AppLocalizations.of(context)!.saveAndViewPrint),
                 ),
               ],
             ),
@@ -235,7 +237,7 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text('${labor.hours} horas', style: AppTypography.caption),
+                Text('${labor.hours} ${AppLocalizations.of(context)!.hours}', style: AppTypography.caption),
               ],
             ),
           ),
@@ -333,14 +335,15 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Adicionar Peça'),
+          title: Text(AppLocalizations.of(context)!.addPartTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Descrição da Peça',
+                  suffixIcon: VoiceSuffixIcon(controller: nameController),
                 ),
               ),
               Row(
@@ -371,7 +374,7 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
+              child: Text(AppLocalizations.of(context)!.cancel),
             ),
             ElevatedButton(
               onPressed: () {
@@ -400,7 +403,7 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
                   Navigator.pop(context);
                 }
               },
-              child: const Text('Adicionar (+30% Margem)'),
+              child: Text(AppLocalizations.of(context)!.addWithMargin),
             ),
           ],
         );
@@ -419,13 +422,16 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Adicionar Serviço'),
+          title: Text(AppLocalizations.of(context)!.addService),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: descController,
-                decoration: const InputDecoration(labelText: 'Descrição'),
+                decoration: InputDecoration(
+                  labelText: 'Descrição',
+                  suffixIcon: VoiceSuffixIcon(controller: descController),
+                ),
               ),
               Row(
                 children: [
@@ -459,7 +465,7 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
+              child: Text(AppLocalizations.of(context)!.cancel),
             ),
             ElevatedButton(
               onPressed: () {
@@ -489,7 +495,7 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
                   Navigator.pop(context);
                 }
               },
-              child: const Text('Adicionar'),
+              child: Text(AppLocalizations.of(context)!.addTitle),
             ),
           ],
         );
@@ -500,8 +506,8 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
   Future<void> _saveAndPreview() async {
     if (_items.isEmpty && _laborItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Adicione pelo menos um item ou serviço ao orçamento.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.addAtLeastOneItemError),
         ),
       );
       return;
@@ -530,7 +536,7 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao salvar orçamento: \$e')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.errorSavingQuotation(e.toString()))),
         );
       }
     } finally {

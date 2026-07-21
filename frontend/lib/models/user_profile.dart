@@ -13,6 +13,8 @@ class UserProfileModel {
   final List<String> certifications;
   final double rating;
   final SubscriptionType subscriptionType;
+  final String subscriptionStatus;
+  final DateTime? subscriptionExpiresAt;
   final String? customLogoUrl;
   final bool isPublic;
   final List<String> favoriteTechnicianUids;
@@ -29,6 +31,8 @@ class UserProfileModel {
     this.certifications = const [],
     this.rating = 0.0,
     this.subscriptionType = SubscriptionType.free,
+    this.subscriptionStatus = 'active',
+    this.subscriptionExpiresAt,
     this.customLogoUrl,
     this.isPublic = true,
     this.favoriteTechnicianUids = const [],
@@ -46,6 +50,8 @@ class UserProfileModel {
     List<String>? certifications,
     double? rating,
     SubscriptionType? subscriptionType,
+    String? subscriptionStatus,
+    DateTime? subscriptionExpiresAt,
     String? customLogoUrl,
     bool? isPublic,
     List<String>? favoriteTechnicianUids,
@@ -62,6 +68,9 @@ class UserProfileModel {
       certifications: certifications ?? this.certifications,
       rating: rating ?? this.rating,
       subscriptionType: subscriptionType ?? this.subscriptionType,
+      subscriptionStatus: subscriptionStatus ?? this.subscriptionStatus,
+      subscriptionExpiresAt:
+          subscriptionExpiresAt ?? this.subscriptionExpiresAt,
       customLogoUrl: customLogoUrl ?? this.customLogoUrl,
       isPublic: isPublic ?? this.isPublic,
       favoriteTechnicianUids:
@@ -82,6 +91,9 @@ class UserProfileModel {
       'certifications': certifications,
       'rating': rating,
       'subscriptionType': subscriptionType.name,
+      'subscriptionStatus': subscriptionStatus,
+      if (subscriptionExpiresAt != null)
+        'subscriptionExpiresAt': subscriptionExpiresAt?.toIso8601String(),
       if (customLogoUrl != null) 'customLogoUrl': customLogoUrl,
       'isPublic': isPublic,
       'favoriteTechnicianUids': favoriteTechnicianUids,
@@ -112,6 +124,12 @@ class UserProfileModel {
       certifications: List<String>.from(map['certifications'] ?? []),
       rating: (map['rating'] as num?)?.toDouble() ?? 0.0,
       subscriptionType: parsedSub,
+      subscriptionStatus: map['subscriptionStatus'] ?? 'active',
+      subscriptionExpiresAt: map['subscriptionExpiresAt'] is Timestamp
+          ? (map['subscriptionExpiresAt'] as Timestamp).toDate()
+          : (map['subscriptionExpiresAt'] is String
+              ? DateTime.tryParse(map['subscriptionExpiresAt'])
+              : null),
       customLogoUrl: map['customLogoUrl'],
       isPublic: map['isPublic'] ?? true,
       favoriteTechnicianUids: List<String>.from(

@@ -22,12 +22,25 @@ Requirements for milestone v2.0. Each maps to roadmap phases.
 - [ ] **IA-02**: IA sugere soluções baseadas no histórico de serviços similares
 - [ ] **IA-03**: Técnico pode rejeitar/editar sugestões da IA
 
+### Route Optimization (ROTA)
+
+- [x] **ROTA-01**: Técnico pode ver lista de OS atribuídas com localizações no mapa
+- [x] **ROTA-02**: Sistema calcula rota otimizada entre múltiplas OS
+- [x] **ROTA-03**: Rota é atualizada em tempo real quando há mudanças
+- [x] **ROTA-04**: Técnico pode recusar/reordenar OS na rota
+
+### AI Assistance (IA)
+
+- [x] **IA-01**: IA resume problema do cliente a partir do texto da OS
+- [x] **IA-02**: IA sugere soluções baseadas no histórico de serviços similares
+- [x] **IA-03**: Técnico pode rejeitar/editar sugestões da IA
+
 ### Real-time Tracking (TRCK)
 
-- [ ] **TRCK-01**: Cliente recebe link para acompanhar OS em tempo real
-- [ ] **TRCK-02**: Cliente vê ETA atualizado baseado na posição do técnico
-- [ ] **TRCK-03**: Cliente recebe notificação quando técnico inicia serviço
-- [ ] **TRCK-04**: Cliente pode ver histórico de status da OS
+- [x] **TRCK-01**: Cliente recebe link para acompanhar OS em tempo real
+- [x] **TRCK-02**: Cliente vê ETA atualizado baseado na posição do técnico
+- [x] **TRCK-03**: Cliente recebe notificação quando técnico inicia serviço
+- [x] **TRCK-04**: Cliente pode ver histórico de status da OS
 
 ## v2.1 Requirements (Future)
 
@@ -80,4 +93,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-05-07*
-*Last updated: 2026-05-07 after v2.0 milestone started*
+*Last updated: 2026-05-14 after v2.0 milestone completed*

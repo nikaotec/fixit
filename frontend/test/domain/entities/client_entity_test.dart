@@ -3,7 +3,6 @@ import 'package:fixit/domain/entities/client/client_entity.dart';
 import 'package:fixit/domain/value_objects/client_id.dart';
 import 'package:fixit/domain/value_objects/address.dart';
 import 'package:fixit/domain/value_objects/client_type.dart';
-import 'package:fixit/domain/value_objects/geolocation.dart';
 import 'package:fixit/domain/value_objects/contact_person.dart';
 
 void main() {
@@ -27,7 +26,6 @@ void main() {
       address: testAddress,
       contactPerson: ContactPerson(name: 'John Doe', role: 'Manager'),
       internalNotes: 'Test notes',
-      geolocation: Geolocation(latitude: -23.5505, longitude: -46.6333),
       isActive: true,
     );
 

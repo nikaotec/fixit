@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_button.dart';
+import '../widgets/voice_suffix_icon.dart';
 
 class TechnicianProfileScreen extends StatefulWidget {
   final Technician technician;
@@ -251,8 +252,9 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                     TextField(
                       controller: controller,
                       maxLines: 3,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Deixe um comentário (opcional)',
+                        suffixIcon: VoiceSuffixIcon(controller: controller),
                       ),
                     ),
                     const SizedBox(height: 16),

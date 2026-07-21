@@ -40,16 +40,48 @@ frontend/lib/
 ├── main.dart              # Ponto de entrada, inicialização Firebase, Router, Providers
 ├── firebase_options.dart  # Gerado automaticamente — NÃO editar manualmente
 ├── l10n/                  # Arquivos de localização (.arb)
-├── models/                # Modelos de dados PUROS (sem lógica de negócio)
-├── providers/             # Gerenciamento de estado com Provider (ChangeNotifier)
-├── screens/               # Telas (views) — sem lógica de negócio direta
-├── services/              # Toda comunicação com Firebase e APIs externas
-├── theme/                 # Design System: AppColors, AppTypography, AppTheme
-├── utils/                 # Funções utilitárias puras (validators, formatters)
-└── widgets/               # Widgets reutilizáveis (nunca acoplados a telas específicas)
+├── core/                  # Erros, DI, utilitários, constantes
+├── data/                 # Camada de dados (DTOs, mapeadores, implementações)
+│   ├── mappers/          # Mapeadores de dados (Data <-> Domain)
+│   ├── models/           # Modelos DTO (Data Transfer Objects)
+│   └── repositories/     # Implementações de repositório
+├── domain/               # Camada de domínio (entidades, regras)
+│   ├── entities/         # Entidades do domínio (Clean Architecture)
+│   ├── repositories/     # Interfaces abstratas de repositório
+│   ├── usecases/         # Casos de uso (lógica de negócio)
+│   └── value_objects/    # Objetos de valor (OrderId, ClientId, etc)
+├── presentation/         # Camada de apresentação (UI)
+│   ├── providers/        # Gerenciamento de estado com Provider
+│   ├── screens/          # Telas (views)
+│   └── widgets/          # Widgets reutilizáveis
+├── models/               # Modelos legados (manter para compatibilidade)
+├── providers/            # Providers (legado, migrar para presentation/)
+├── screens/              # Telas (legado, migrar para presentation/)
+├── services/             # Serviços (Firebase, APIs externas)
+│   └── services.dart     # Barrel export
+├── theme/                # Design System: AppColors, AppTypography, AppTheme
+├── utils/                # Funções utilitárias puras
+└── widgets/              # Widgets (legado, migrar para presentation/)
 ```
 
-> ❌ **PROIBIDO:** criar subpastas dentro de `models/`, `services/` ou `widgets/` sem aprovação explícita.
+### Hierarquia de Imports (preferência)
+
+```dart
+// 1. Entidades do domínio (preferido)
+import 'package:fixit/domain/entities/entities.dart';
+
+// 2. Value Objects
+import 'package:fixit/domain/value_objects/value_objects.dart';
+
+// 3. Interfaces de repositório
+import 'package:fixit/domain/repositories/repositories.dart';
+
+// 4. Barrel exports
+import 'package:fixit/services/services.dart';
+import 'package:fixit/models/models.dart';
+```
+
+> ❌ **PROIBIDO:** criar subpastas sem aprovação explícita.
 > ❌ **PROIBIDO:** colocar lógica de acesso ao Firestore em screens ou widgets.
 > ❌ **PROIBIDO:** colocar lógica de UI (build/setState) em services.
 

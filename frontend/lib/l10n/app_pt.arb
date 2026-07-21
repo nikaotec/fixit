@@ -78,11 +78,13 @@
   "clients": "Clientes",
   "searchClients": "Buscar por nome ou CPF/CNPJ",
   "all": "Todos",
+  "favorites": "Favoritos",
   "active": "Ativos",
   "region": "Região",
   "overdue": "Atrasados",
   "addClient": "Adicionar Cliente",
   "noClientsFound": "Nenhum cliente encontrado",
+  "noTechniciansFound": "Nenhum técnico encontrado",
   "noClientsMessage": "Sua lista de clientes está vazia. Comece adicionando seu primeiro cliente individual ou corporativo para gerenciar seus equipamentos e ordens de serviço.",
   "addFirstClient": "Adicionar Primeiro Cliente",
   "addEquipment": "Adicionar Equipamento",
@@ -262,6 +264,7 @@
   "saving": "Salvando...",
   "createOrder": "Criar Ordem",
   "responsibleTechnician": "Técnico responsável",
+  "searchTechnicians": "Pesquisar técnicos",
   "assignToMe": "Atribuir a mim",
   "priorityLabel": "Prioridade",
   "priorityHigh": "Alta",
@@ -339,9 +342,166 @@
   "addressNotFound": "Endereço não encontrado. Tente ser mais específico.",
   "selectAddress": "Selecione o endereço",
   "addressSearchError": "Erro ao buscar endereço",
-  "assignToMe": "Atribuir a mim",
   "deleteConfirmation": "Excluir Item?",
   "deleteMessage": "Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.",
   "delete": "Excluir",
-  "itemDeleted": "Item excluído com sucesso"
+  "itemDeleted": "Item excluído com sucesso",
+  "advanceChecklist": "Avançar (Checklist)",
+  "advanceReview": "Avançar (Revisão)",
+  "back": "Voltar",
+  "advance": "Avançar",
+  "finish": "Finalizar",
+  "saveAndGeneratePdf": "Salvar e gerar PDF",
+  "completeChecklist": "Concluir checklist",
+  "scanQr": "Scan QR",
+  "reviewAndComplete": "Revisar e concluir",
+  "reviewExecution": "Revisar execução",
+  "viewPdf": "Visualizar PDF",
+  "sharePdf": "Compartilhar PDF",
+  "backToDashboard": "Voltar ao dashboard",
+  "proximityValidation": "Validação de Proximidade",
+  "useQrCode": "Usar QR Code",
+  "sendJustification": "Enviar Justificativa",
+  "localInventory": "Estoque Local",
+  "partnerSearch": "Busca Parceiros",
+  "mercadoLivre": "Mercado Livre",
+  "amazon": "Amazon",
+  "addPart": "Adicionar peça",
+  "errorLoadingTechnicians": "Erro ao carregar técnicos: {error}",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "OS repassada com sucesso!",
+  "errorForwardingOs": "Erro ao repassar: {error}",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "Erro ao enviar: {error}",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "Erro",
+  "noPartsAdded": "Nenhuma peça adicionada.",
+  "noServicesAdded": "Nenhum serviço adicionado.",
+  "subtotalParts": "Subtotal Peças",
+  "subtotalServices": "Subtotal Serviços",
+  "sendToClient": "Enviar para Cliente (WhatsApp / E-mail)",
+  "saveAndViewPrint": "Salvar e Visualizar Impressão",
+  "hours": "horas",
+  "addPartTitle": "Adicionar Peça",
+  "addWithMargin": "Adicionar (+30% Margem)",
+  "addService": "Adicionar Serviço",
+  "addTitle": "Adicionar",
+  "addAtLeastOneItemError": "Adicione pelo menos um item ou serviço ao orçamento.",
+  "errorSavingQuotation": "Erro ao salvar orçamento: {error}",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "Assinatura é obrigatória",
+  "addItem": "Adicionar item",
+  "errorSaving": "Erro ao salvar: {error}",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "Minha Rota",
+  "tryAgain": "Tentar novamente",
+  "routeStartedSuccess": "Rota iniciada!",
+  "startRoute": "Iniciar Rota",
+  "osDetailsTitle": "Detalhes da OS",
+  "errorLoadingEquipment": "Erro ao carregar equipamento: {error}",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "Erro ao deletar item: {error}",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notificações",
+  "markAllAsRead": "Marcar todas como lidas",
+  "clearReadNotifications": "Limpar notificações lidas",
+  "allNotificationsMarkedRead": "Todas as notificações marcadas como lidas",
+  "readNotificationsRemoved": "Notificações lidas removidas",
+  "dataExtractedAutomatically": "Dados extraídos do texto automaticamente ✨",
+  "address": "Endereço",
+  "searchAddress": "Buscar Endereço",
+  "search": "Buscar",
+  "trackingTitle": "Acompanhamento",
+  "linkCopied": "Link copiado!",
+  "shareTrackingTitle": "Compartilhar Tracking",
+  "errorGeneratingLink": "Erro ao gerar link",
+  "whatsapp": "WhatsApp",
+  "sms": "SMS",
+  "errorLoadingClients": "Erro ao carregar clientes: {error}",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Técnicos",
+  "confirmDeleteTitle": "Confirmar exclusão",
+  "confirmDeleteMessage": "Tem certeza que deseja deletar este cliente?",
+  "clientDeletedSuccess": "Cliente deletado com sucesso",
+  "errorDeletingClient": "Erro ao deletar cliente: {error}",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "Perfil atualizado com sucesso!",
+  "errorUpdatingProfile": "Erro ao atualizar perfil: {error}",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filters": "Filtros",
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

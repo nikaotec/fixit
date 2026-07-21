@@ -48,6 +48,8 @@ class SpeechService {
       await _speech.listen(
         localeId: localeId,
         partialResults: true,
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 5),
         onResult: (result) {
           print(
             'Speech result: ${result.recognizedWords} (final: ${result.finalResult})',

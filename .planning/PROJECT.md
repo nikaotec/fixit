@@ -6,14 +6,14 @@
 
 ---
 
-## Current Milestone: v2.0 (Planning)
+## Current Milestone: v2.0 (Complete)
 
 **Goal:** Add missing features: route optimization, AI assistance, real-time tracking
 
 **Target features:**
-- Rota otimizada para técnicos
-- IA para resumir problemas e sugerir soluções
-- Cliente acompanha ETA em tempo real
+- ✅ Rota otimizada para técnicos (ROTA-01 a ROTA-04)
+- ✅ IA para resumir problemas e sugerir soluções (IA-01 a IA-03)
+- ✅ Cliente acompanha ETA em tempo real (TRCK-01 a TRCK-04)
 
 ---
 
@@ -57,12 +57,13 @@ Field technicians complete service orders efficiently with minimal administrativ
 
 ### Active (v2.0)
 
-- [ ] **ROTA-01**: Sistema de roteirização para técnicos com múltiplas OS
-- [ ] **ROTA-02**: Otimização de rota baseada em localização
-- [ ] **IA-01**: IA resume problema do cliente a partir de texto/áudio
-- [ ] **IA-02**: IA sugere soluções baseada no histórico
-- [ ] **TRCK-01**: Cliente acompanha ETA em tempo real
-- [ ] **TRCK-02**: Atualização de status via push notification
+- [x] **ROTA-01**: Sistema de roteirização para técnicos com múltiplas OS - v2.0
+- [x] **ROTA-02**: Otimização de rota baseada em localização - v2.0
+- [x] **IA-01**: IA resume problema do cliente a partir de texto/áudio - v2.0
+- [x] **IA-02**: IA sugere soluções baseada no histórico - v2.0
+- [x] **IA-03**: Técnico pode rejeitar ou editar sugestões - v2.0
+- [x] **TRCK-01**: Cliente acompanha ETA em tempo real - v2.0
+- [x] **TRCK-02**: Atualização de status via push notification - v2.0
 
 ### Out of Scope
 

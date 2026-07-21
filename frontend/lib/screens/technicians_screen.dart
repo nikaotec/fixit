@@ -8,6 +8,7 @@ import '../providers/user_provider.dart';
 import '../services/firestore_technician_service.dart';
 import '../models/technician.dart';
 import '../widgets/neumorphic_container.dart';
+import '../widgets/voice_suffix_icon.dart';
 import 'technician_profile_screen.dart';
 
 class TechniciansScreen extends StatefulWidget {
@@ -29,19 +30,32 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
   List<Technician> _cachedFavorites = [];
   bool _isSearching = false;
   Timer? _debounce;
+  UserProvider? _userProvider;
 
   @override
   void initState() {
     super.initState();
     _loadCachedFavorites();
     _loadTechnicians();
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _userProvider = Provider.of<UserProvider>(context, listen: false);
+      _userProvider?.addListener(_onFavoritesChanged);
+    });
   }
 
   @override
   void dispose() {
+    _userProvider?.removeListener(_onFavoritesChanged);
     _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onFavoritesChanged() {
+    if (mounted) {
+      _loadTechnicians();
+    }
   }
 
   @override
@@ -144,6 +158,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
                 suffixIcon: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    VoiceSuffixIcon(controller: _searchController),
                     if (_inputQuery.trim().isNotEmpty)
                       IconButton(
                         onPressed: () {

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'qr_scanner_screen.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
+import 'package:geolocator/geolocator.dart';
+import '../services/geocoding_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../providers/user_provider.dart';
@@ -16,6 +19,8 @@ import '../l10n/app_localizations.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_button.dart';
 import '../widgets/neumorphic_input.dart';
+import '../widgets/voice_suffix_icon.dart';
+import '../screens/technician_search_screen.dart';
 
 class CreateServiceOrderScreen extends StatefulWidget {
   const CreateServiceOrderScreen({super.key});
@@ -41,14 +46,21 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
       TextEditingController();
   final TextEditingController _brandController = TextEditingController();
   final TextEditingController _modelController = TextEditingController();
+  final TextEditingController _latController = TextEditingController();
+  final TextEditingController _longController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
+  bool _isCapturingLocation = false;
+  bool _isSearchingAddress = false;
   final SpeechService _speechService = SpeechService();
   bool _listeningProblem = false;
+  bool _showAdvancedOptions = false;
   bool _speechAvailable = true;
   String _problemBaseText = '';
   String _problemLocale = 'pt_BR';
   String _problemPartial = '';
 
   Timer? _debounceTimer;
+  UserProvider? _userProvider;
 
   @override
   void initState() {
@@ -68,10 +80,36 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
       }
     };
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _userProvider = Provider.of<UserProvider>(context, listen: false);
+      _userProvider?.addListener(_onFavoritesChanged);
+    });
+
     _loadVoiceLocale();
     _checkSpeechAvailability();
     _loadData();
     _problemDescriptionController.addListener(_onTextChanged);
+  }
+
+  void _onFavoritesChanged() {
+    if (mounted) {
+      _updateTechnicianFavorites();
+    }
+  }
+
+  Future<void> _updateTechnicianFavorites() async {
+    if (_userProvider == null) return;
+    final favoriteIds = _userProvider!.favoriteTechnicianUids.toSet();
+    setState(() {
+      for (var tech in _technicians) {
+        tech.isFavorite = favoriteIds.contains(tech.id);
+      }
+      _technicians.sort((a, b) {
+        if (a.isFavorite && !b.isFavorite) return -1;
+        if (!a.isFavorite && b.isFavorite) return 1;
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
+    });
   }
 
   void _onTextChanged() {
@@ -101,11 +139,15 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
 
   @override
   void dispose() {
+    _userProvider?.removeListener(_onFavoritesChanged);
     _debounceTimer?.cancel();
     _problemDescriptionController.removeListener(_onTextChanged);
     _problemDescriptionController.dispose();
     _brandController.dispose();
     _modelController.dispose();
+    _latController.dispose();
+    _longController.dispose();
+    _addressController.dispose();
     super.dispose();
   }
 
@@ -578,6 +620,25 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
           ? _technicians.where((t) => t.id == responsavelId).firstOrNull
           : null;
 
+      // Update equipment location if changed
+      if (_selectedEquipment != null) {
+        final double? newLat = double.tryParse(_latController.text);
+        final double? newLong = double.tryParse(_longController.text);
+        final String newAddr = _addressController.text.trim();
+
+        if (newLat != _selectedEquipment!.latitude ||
+            newLong != _selectedEquipment!.longitude ||
+            newAddr != (_selectedEquipment!.localizacao ?? '')) {
+          await FirestoreEquipmentService.updateEquipamento(
+            id: _selectedEquipment!.id,
+            nome: _selectedEquipment!.nome,
+            latitude: newLat,
+            longitude: newLong,
+            localizacao: newAddr,
+          );
+        }
+      }
+
       await FirestoreOrderService.create(
         equipamentoId: equipmentId,
         checklistId: needsChecklist ? _selectedChecklist!.id : null,
@@ -598,6 +659,7 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
             ? {'id': selectedTech.id, 'name': selectedTech.name}
             : null,
       );
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.orderCreatedSuccess),
@@ -697,293 +759,206 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _buildSectionHeader(l10n.orderTypeLabel, isDark),
-                      Row(
-                        children: [
-                          _buildSelectionCard(
-                            value: 'MANUTENCAO',
-                            selectedValue: _orderType,
-                            label: l10n.orderTypeMaintenance,
-                            icon: Icons.build_circle_outlined,
-                            isDark: isDark,
-                            onSelected: (val) => setState(() {
-                              _orderType = val;
-                              _selectedChecklist = null;
-                              _selectedEquipment = null;
-                            }),
+                      // --- FAST TRACK ---
+                      _buildSectionHeader(l10n.equipmentLabel, isDark),
+                      _buildEquipmentSelector(l10n, isDark),
+                      if (_selectedEquipment != null) ...[
+                        const SizedBox(height: 12),
+                        _buildEquipmentLocationSection(l10n, isDark),
+                      ],
+
+                      _buildSectionHeader(l10n.orderDetailsHeading, isDark),
+                      NeumorphicInput(
+                        controller: _problemDescriptionController,
+                        maxLines: 3,
+                        labelText: l10n.problemDescriptionLabel,
+                        hintText: l10n.problemDescriptionHint,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _listeningProblem ? Icons.mic : Icons.mic_none,
+                            color: _listeningProblem ? Colors.redAccent : Colors.grey,
                           ),
-                          const SizedBox(width: 12),
-                          _buildSelectionCard(
-                            value: 'CONSERTO',
-                            selectedValue: _orderType,
-                            label: l10n.orderTypeRepair,
-                            icon: Icons.handyman_outlined,
-                            isDark: isDark,
-                            onSelected: (val) => setState(() {
-                              _orderType = val;
-                              _selectedChecklist = null;
-                              _selectedEquipment = null;
-                            }),
+                          onPressed: _speechAvailable ? _toggleProblemDictation : null,
+                          tooltip: 'Ditar',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _buildVoiceInputRow(l10n, isDark),
+                      
+                      const SizedBox(height: 24),
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: () => setState(() => _showAdvancedOptions = !_showAdvancedOptions),
+                          icon: Icon(_showAdvancedOptions ? Icons.expand_less : Icons.expand_more, color: AppColors.primary),
+                          label: Text(
+                            _showAdvancedOptions ? 'Ocultar Opções Avançadas' : 'Mostrar Opções Avançadas',
+                            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
                           ),
-                          const SizedBox(width: 12),
-                          _buildSelectionCard(
-                            value: 'OUTROS',
-                            selectedValue: _orderType,
-                            label: l10n.orderTypeOther,
-                            icon: Icons.more_horiz_outlined,
-                            isDark: isDark,
-                            onSelected: (val) => setState(() {
-                              _orderType = val;
-                              _selectedChecklist = null;
-                              _selectedEquipment = null;
-                            }),
-                          ),
-                        ],
+                        ),
                       ),
 
-                      if (needsChecklist) ...[
-                        _buildSectionHeader(l10n.equipmentLabel, isDark),
-                        NeumorphicContainer(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          color: isDark ? AppColors.slate900 : Colors.white,
-                          borderRadius: 8,
-                          isDebossed: true,
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<Equipamento>(
-                              value: _selectedEquipment,
-                              hint: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.qr_code_scanner,
-                                    color: AppColors.slate500,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    l10n.equipmentLabel,
-                                    style: TextStyle(color: AppColors.slate400),
-                                  ),
-                                ],
-                              ),
-                              isExpanded: true,
-                              dropdownColor: isDark
-                                  ? AppColors.surfaceDarkTheme
-                                  : Colors.white,
-                              style: AppTypography.bodyText.copyWith(
-                                color: isDark
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
-                              ),
-                              icon: const Icon(
-                                Icons.unfold_more,
-                                color: AppColors.slate500,
-                              ),
-                              items: _equipments
-                                  .map(
-                                    (e) => DropdownMenuItem(
-                                      value: e,
-                                      child: Text(e.nome),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (value) {
-                                setState(() => _selectedEquipment = value);
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        NeumorphicContainer(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          color: isDark ? AppColors.slate900 : Colors.white,
-                          borderRadius: 8,
-                          isDebossed: true,
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<Checklist>(
-                              value: _selectedChecklist,
-                              hint: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.checklist,
-                                    color: AppColors.slate500,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    l10n.checklistTitle,
-                                    style: TextStyle(color: AppColors.slate400),
-                                  ),
-                                ],
-                              ),
-                              isExpanded: true,
-                              dropdownColor: isDark
-                                  ? AppColors.surfaceDarkTheme
-                                  : Colors.white,
-                              style: AppTypography.bodyText.copyWith(
-                                color: isDark
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
-                              ),
-                              icon: const Icon(
-                                Icons.unfold_more,
-                                color: AppColors.slate500,
-                              ),
-                              items: _checklists
-                                  .map(
-                                    (c) => DropdownMenuItem(
-                                      value: c,
-                                      child: Text(c.nome),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (value) {
-                                setState(() => _selectedChecklist = value);
-                              },
-                            ),
-                          ),
-                        ),
-                      ] else ...[
-                        _buildSectionHeader(l10n.orderDetailsHeading, isDark),
-                        NeumorphicInput(
-                          controller: _problemDescriptionController,
-                          maxLines: 3,
-                          labelText: l10n.problemDescriptionLabel,
-                          hintText: l10n.problemDescriptionHint,
-                        ),
-                        const SizedBox(height: 8),
-                        _buildVoiceInputRow(l10n, isDark),
+                      if (_showAdvancedOptions) ...[
                         const SizedBox(height: 16),
+                        _buildSectionHeader(l10n.orderTypeLabel, isDark),
+                        Row(
+                          children: [
+                            _buildSelectionCard(
+                              value: 'MANUTENCAO',
+                              selectedValue: _orderType,
+                              label: l10n.orderTypeMaintenance,
+                              icon: Icons.build_circle_outlined,
+                              isDark: isDark,
+                              onSelected: (val) => setState(() {
+                                _orderType = val;
+                                _selectedChecklist = null;
+                              }),
+                            ),
+                            const SizedBox(width: 12),
+                            _buildSelectionCard(
+                              value: 'CONSERTO',
+                              selectedValue: _orderType,
+                              label: l10n.orderTypeRepair,
+                              icon: Icons.handyman_outlined,
+                              isDark: isDark,
+                              onSelected: (val) => setState(() {
+                                _orderType = val;
+                                _selectedChecklist = null;
+                              }),
+                            ),
+                            const SizedBox(width: 12),
+                            _buildSelectionCard(
+                              value: 'OUTROS',
+                              selectedValue: _orderType,
+                              label: l10n.orderTypeOther,
+                              icon: Icons.more_horiz_outlined,
+                              isDark: isDark,
+                              onSelected: (val) => setState(() {
+                                _orderType = val;
+                                _selectedChecklist = null;
+                              }),
+                            ),
+                          ],
+                        ),
+
+                        if (needsChecklist) ...[
+                          const SizedBox(height: 12),
+                          _buildSectionHeader(l10n.checklistTitle, isDark),
+                          _buildChecklistSelector(l10n, isDark),
+                        ] else ...[
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: NeumorphicInput(
+                                  controller: _brandController,
+                                  labelText: l10n.brandLabel,
+                                  hintText: '',
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: NeumorphicInput(
+                                  controller: _modelController,
+                                  labelText: l10n.modelLabel,
+                                  hintText: '',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+
+                        _buildSectionHeader(l10n.priorityLabel, isDark),
+                        Row(
+                          children: [
+                            _buildSelectionCard(
+                              value: 'BAIXA',
+                              selectedValue: _priority,
+                              label: l10n.priorityLow,
+                              icon: Icons.keyboard_arrow_down,
+                              isDark: isDark,
+                              onSelected: (val) => setState(() => _priority = val),
+                            ),
+                            const SizedBox(width: 12),
+                            _buildSelectionCard(
+                              value: 'MEDIA',
+                              selectedValue: _priority,
+                              label: l10n.priorityMedium,
+                              icon: Icons.remove,
+                              isDark: isDark,
+                              onSelected: (val) => setState(() => _priority = val),
+                            ),
+                            const SizedBox(width: 12),
+                            _buildSelectionCard(
+                              value: 'ALTA',
+                              selectedValue: _priority,
+                              label: l10n.priorityHigh,
+                              icon: Icons.keyboard_arrow_up,
+                              isDark: isDark,
+                              onSelected: (val) => setState(() => _priority = val),
+                            ),
+                          ],
+                        ),
+
+                        _buildSectionHeader(l10n.responsibleTechnician, isDark),
+                        _buildTechnicianSelection(l10n, isDark),
+
+                        _buildSectionHeader(l10n.scheduledDate, isDark),
                         Row(
                           children: [
                             Expanded(
-                              child: NeumorphicInput(
-                                controller: _brandController,
-                                labelText: l10n.brandLabel,
-                                hintText: '', // Or any specific hint
+                              child: InkWell(
+                                onTap: _pickDate,
+                                borderRadius: BorderRadius.circular(12),
+                                child: NeumorphicContainer(
+                                  padding: const EdgeInsets.all(16),
+                                  color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+                                  borderRadius: 12,
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.calendar_month, color: AppColors.primary),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        _scheduledFor == null
+                                            ? l10n.selectDate
+                                            : '${_scheduledFor!.day.toString().padLeft(2, '0')}/${_scheduledFor!.month.toString().padLeft(2, '0')}/${_scheduledFor!.year}',
+                                        style: AppTypography.bodyTextSmall.copyWith(
+                                          color: isDark ? Colors.white : AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: NeumorphicInput(
-                                controller: _modelController,
-                                labelText: l10n.modelLabel,
-                                hintText: '',
+                              child: InkWell(
+                                onTap: _pickTime,
+                                borderRadius: BorderRadius.circular(12),
+                                child: NeumorphicContainer(
+                                  padding: const EdgeInsets.all(16),
+                                  color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+                                  borderRadius: 12,
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.access_time, color: AppColors.primary),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        _scheduledFor == null
+                                            ? 'Horário'
+                                            : '${_scheduledFor!.hour.toString().padLeft(2, '0')}:${_scheduledFor!.minute.toString().padLeft(2, '0')}',
+                                        style: AppTypography.bodyTextSmall.copyWith(
+                                          color: isDark ? Colors.white : AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ],
-
-                      _buildSectionHeader(l10n.priorityLabel, isDark),
-                      Row(
-                        children: [
-                          _buildSelectionCard(
-                            value: 'BAIXA',
-                            selectedValue: _priority,
-                            label: l10n.priorityLow,
-                            icon: Icons.keyboard_arrow_down,
-                            isDark: isDark,
-                            onSelected: (val) =>
-                                setState(() => _priority = val),
-                          ),
-                          const SizedBox(width: 12),
-                          _buildSelectionCard(
-                            value: 'MEDIA',
-                            selectedValue: _priority,
-                            label: l10n.priorityMedium,
-                            icon: Icons.remove,
-                            isDark: isDark,
-                            onSelected: (val) =>
-                                setState(() => _priority = val),
-                          ),
-                          const SizedBox(width: 12),
-                          _buildSelectionCard(
-                            value: 'ALTA',
-                            selectedValue: _priority,
-                            label: l10n.priorityHigh,
-                            icon: Icons.keyboard_arrow_up,
-                            isDark: isDark,
-                            onSelected: (val) =>
-                                setState(() => _priority = val),
-                          ),
-                        ],
-                      ),
-
-                      _buildSectionHeader(l10n.responsibleTechnician, isDark),
-                      _buildTechnicianSelection(l10n, isDark),
-
-                      _buildSectionHeader(l10n.scheduledDate, isDark),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: InkWell(
-                              onTap: _pickDate,
-                              borderRadius: BorderRadius.circular(12),
-                              child: NeumorphicContainer(
-                                padding: const EdgeInsets.all(16),
-                                color: isDark
-                                    ? AppColors.surfaceDarkTheme
-                                    : AppColors.surfaceLight,
-                                borderRadius: 12,
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.calendar_month,
-                                      color: AppColors.primary,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      _scheduledFor == null
-                                          ? l10n.selectDate
-                                          : '${_scheduledFor!.day.toString().padLeft(2, '0')}/${_scheduledFor!.month.toString().padLeft(2, '0')}/${_scheduledFor!.year}',
-                                      style: AppTypography.bodyTextSmall
-                                          .copyWith(
-                                            color: isDark
-                                                ? Colors.white
-                                                : AppColors.textPrimary,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: InkWell(
-                              onTap: _pickTime,
-                              borderRadius: BorderRadius.circular(12),
-                              child: NeumorphicContainer(
-                                padding: const EdgeInsets.all(16),
-                                color: isDark
-                                    ? AppColors.surfaceDarkTheme
-                                    : AppColors.surfaceLight,
-                                borderRadius: 12,
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.access_time,
-                                      color: AppColors.primary,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      _scheduledFor == null
-                                          ? 'Horário' // TODO generic label if text not set
-                                          : '${_scheduledFor!.hour.toString().padLeft(2, '0')}:${_scheduledFor!.minute.toString().padLeft(2, '0')}',
-                                      style: AppTypography.bodyTextSmall
-                                          .copyWith(
-                                            color: isDark
-                                                ? Colors.white
-                                                : AppColors.textPrimary,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
@@ -998,7 +973,100 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     );
   }
 
-  Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
+  
+  Widget _buildEquipmentSelector(AppLocalizations l10n, bool isDark) {
+    return NeumorphicContainer(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      color: isDark ? AppColors.slate900 : Colors.white,
+      borderRadius: 8,
+      isDebossed: true,
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<Equipamento>(
+          value: _selectedEquipment,
+          hint: Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.qr_code_scanner, color: AppColors.primary, size: 24),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: () async {
+                  final scannedCode = await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const QRScannerScreen()),
+                  );
+                  if (scannedCode != null && scannedCode is String) {
+                    try {
+                      final equip = _equipments.firstWhere((e) => e.id == scannedCode || e.nome.contains(scannedCode));
+                      setState(() {
+                        _selectedEquipment = equip;
+                        _latController.text = equip.latitude?.toString() ?? '';
+                        _longController.text = equip.longitude?.toString() ?? '';
+                        _addressController.text = equip.localizacao ?? '';
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Equipamento encontrado: ${equip.nome}')));
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Equipamento não encontrado')));
+                    }
+                  }
+                },
+              ),
+              const SizedBox(width: 12),
+              Text(l10n.equipmentLabel, style: TextStyle(color: AppColors.slate400)),
+            ],
+          ),
+          isExpanded: true,
+          dropdownColor: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+          style: AppTypography.bodyText.copyWith(
+            color: isDark ? Colors.white : AppColors.textPrimary,
+          ),
+          icon: const Icon(Icons.unfold_more, color: AppColors.slate500),
+          items: _equipments.map((e) => DropdownMenuItem(value: e, child: Text(e.nome))).toList(),
+          onChanged: (value) {
+            setState(() {
+              _selectedEquipment = value;
+              if (value != null) {
+                _latController.text = value.latitude?.toString() ?? '';
+                _longController.text = value.longitude?.toString() ?? '';
+                _addressController.text = value.localizacao ?? '';
+              }
+            });
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChecklistSelector(AppLocalizations l10n, bool isDark) {
+    return NeumorphicContainer(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      color: isDark ? AppColors.slate900 : Colors.white,
+      borderRadius: 8,
+      isDebossed: true,
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<Checklist>(
+          value: _selectedChecklist,
+          hint: Row(
+            children: [
+              const Icon(Icons.checklist, color: AppColors.slate500, size: 20),
+              const SizedBox(width: 12),
+              Text(l10n.checklistTitle, style: TextStyle(color: AppColors.slate400)),
+            ],
+          ),
+          isExpanded: true,
+          dropdownColor: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+          style: AppTypography.bodyText.copyWith(
+            color: isDark ? Colors.white : AppColors.textPrimary,
+          ),
+          icon: const Icon(Icons.unfold_more, color: AppColors.slate500),
+          items: _checklists.map((c) => DropdownMenuItem(value: c, child: Text(c.nome))).toList(),
+          onChanged: (value) {
+            setState(() => _selectedChecklist = value);
+          },
+        ),
+      ),
+    );
+  }
+Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1050,6 +1118,17 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     );
   }
 
+  Future<void> _openTechnicianSearch() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => TechnicianSearchScreen()),
+    );
+
+    if (result != null && mounted) {
+      setState(() => _selectedTechnicianId = result as String);
+    }
+  }
+
   Widget _buildTechnicianSelection(AppLocalizations l10n, bool isDark) {
     final userId = Provider.of<UserProvider>(context, listen: false).id;
 
@@ -1088,6 +1167,38 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
           ),
           const SizedBox(height: 12),
         ],
+        NeumorphicContainer(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          color: isDark ? AppColors.slate900 : Colors.white,
+          borderRadius: 8,
+          isDebossed: true,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _openTechnicianSearch,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.search,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      l10n.searchTechnicians,
+                      style: AppTypography.bodyText.copyWith(
+                        color: isDark ? Colors.white : AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
         NeumorphicContainer(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           color: isDark ? AppColors.slate900 : Colors.white,
@@ -1251,5 +1362,180 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
       items.add(DropdownMenuItem(value: tech.id, child: Text(label)));
     }
     return items;
+  }
+
+  Widget _buildEquipmentLocationSection(AppLocalizations l10n, bool isDark) {
+    bool hasCoords =
+        _latController.text.isNotEmpty && _longController.text.isNotEmpty;
+
+    return NeumorphicContainer(
+      padding: const EdgeInsets.all(16),
+      color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+      borderRadius: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.location_on, color: AppColors.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Localização do Equipamento',
+                style: AppTypography.subtitle2.copyWith(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (hasCoords)
+            Text(
+              'Lat: ${_latController.text}, Long: ${_longController.text}',
+              style: AppTypography.bodyTextSmall.copyWith(
+                color: isDark ? AppColors.slate300 : AppColors.slate600,
+              ),
+            )
+          else
+            Text(
+              'Localização não definida',
+              style: AppTypography.bodyTextSmall.copyWith(
+                color: AppColors.danger,
+              ),
+            ),
+          const SizedBox(height: 8),
+          Text(
+            _addressController.text.isNotEmpty
+                ? _addressController.text
+                : 'Sem endereço vinculado',
+            style: AppTypography.caption.copyWith(
+              color: isDark ? AppColors.slate400 : AppColors.slate500,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: NeumorphicButton(
+                  onPressed: _isCapturingLocation ? () {} : _getCurrentLocation,
+                  isDisabled: _isCapturingLocation,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.my_location, size: 16),
+                      const SizedBox(width: 8),
+                      Text(
+                        _isCapturingLocation ? 'Capturando...' : 'Usar GPS',
+                        style: AppTypography.caption,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: NeumorphicButton(
+                  onPressed: _isSearchingAddress
+                      ? () {}
+                      : _searchLocationByAddress,
+                  isDisabled: _isSearchingAddress,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.search, size: 16),
+                      const SizedBox(width: 8),
+                      Text('Endereço', style: AppTypography.caption),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _getCurrentLocation() async {
+    setState(() => _isCapturingLocation = true);
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) throw Exception('GPS desativado');
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          throw Exception('Permissão negada');
+        }
+      }
+
+      final position = await Geolocator.getCurrentPosition();
+      setState(() {
+        _latController.text = position.latitude.toString();
+        _longController.text = position.longitude.toString();
+      });
+
+      // Try reverse geocode
+      final result = await GeocodingService.reverseGeocode(
+        position.latitude,
+        position.longitude,
+      );
+      if (result != null && mounted) {
+        setState(() => _addressController.text = result.displayName);
+      }
+    } catch (e) {
+      _showSnack('Erro ao capturar GPS: $e');
+    } finally {
+      if (mounted) setState(() => _isCapturingLocation = false);
+    }
+  }
+
+  Future<void> _searchLocationByAddress() async {
+    final controller = TextEditingController(text: _addressController.text);
+
+    final result = await showDialog<GeocodingResult>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Buscar Endereço'),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            hintText: 'Digite o endereço...',
+            suffixIcon: VoiceSuffixIcon(controller: controller),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final results = await GeocodingService.searchAddress(
+                controller.text,
+              );
+              if (results.isNotEmpty && context.mounted) {
+                Navigator.pop(context, results.first);
+              } else if (context.mounted) {
+                _showSnack('Endereço não encontrado');
+              }
+            },
+            child: const Text('Buscar'),
+          ),
+        ],
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        _latController.text = result.lat.toString();
+        _longController.text = result.lon.toString();
+        _addressController.text = result.displayName;
+      });
+    }
   }
 }

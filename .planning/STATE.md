@@ -9,11 +9,11 @@
 
 | Property | Value |
 |----------|-------|
-| **Phase** | Not started (defining requirements) |
+| **Phase** | Complete (v2.0 shipped) |
 | **Plan** | — |
-| **Status** | Defining requirements |
-| **Progress** | 0% |
-| **Last activity** | 2026-05-07 — Milestone v2.0 started |
+| **Status** | Milestone complete |
+| **Progress** | 100% |
+| **Last activity** | 2026-05-14 — Milestone v2.0 completed |
 
 ---
 

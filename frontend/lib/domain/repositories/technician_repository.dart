@@ -13,4 +13,5 @@ abstract class TechnicianRepository {
   Future<List<TechnicianEntity>> getBySpecialty(String specialty);
   Future<List<TechnicianEntity>> getAvailable();
   Future<TechnicianEntity?> getByEmail(String email);
+  Future<List<TechnicianEntity>> search(String query);
 }

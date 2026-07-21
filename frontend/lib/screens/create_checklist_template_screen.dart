@@ -7,6 +7,7 @@ import '../models/order.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_input.dart';
 import '../widgets/neumorphic_button.dart';
+import '../widgets/voice_suffix_icon.dart';
 
 class CreateChecklistTemplateScreen extends StatefulWidget {
   final Checklist? checklist;
@@ -91,11 +92,13 @@ class _CreateChecklistTemplateScreenState
                   hintText: 'Template name',
                   validator: (val) =>
                       val == null || val.isEmpty ? 'Required' : null,
+                  suffixIcon: VoiceSuffixIcon(controller: _titleController),
                 ),
                 const SizedBox(height: 12),
                 NeumorphicInput(
                   controller: _categoryController,
                   hintText: 'Category',
+                  suffixIcon: VoiceSuffixIcon(controller: _categoryController),
                 ),
                 const SizedBox(height: 20),
                 _buildSectionTitle('Checklist Items', isDark),
@@ -174,6 +177,7 @@ class _CreateChecklistTemplateScreenState
                   controller: _itemControllers[i],
                   hintText: 'Describe the task...',
                   maxLines: 2,
+                  suffixIcon: VoiceSuffixIcon(controller: _itemControllers[i]),
                 ),
                 const SizedBox(height: 12),
                 Row(

@@ -77,7 +77,8 @@ class FirestoreTechnicianService {
 
   // --- Local Cache Helpers (copied/adapted from legacy Service to keep behavior) ---
 
-  static const _favoritesKey = 'favorite_technician_ids';
+  // Chave unificada com UserProvider para favoritos
+  static const _favoritesKey = 'favoriteTechnicianUids';
   static const _favoritesCacheKey = 'favorite_technicians_cache';
 
   static Future<List<Technician>> loadCachedFavorites() async {

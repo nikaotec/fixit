@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/quotation_model.dart';
 import '../services/firestore_quotation_service.dart';
 import '../theme/app_typography.dart';
@@ -79,7 +80,7 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Erro ao enviar: $e')));
+        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.errorSending(e.toString()))));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -101,7 +102,7 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
 
     if (_error != null || _quotation == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Erro')),
+        appBar: AppBar(title: Text(AppLocalizations.of(context)!.errorTitle)),
         body: Center(child: Text(_error ?? 'Unknown error')),
       );
     }
@@ -179,7 +180,7 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
             ),
             const SizedBox(height: 8),
             if (q.items.isEmpty)
-              const Text('Nenhuma peça adicionada.')
+              Text(AppLocalizations.of(context)!.noPartsAdded)
             else
               ...q.items.map(
                 (item) => Padding(
@@ -201,7 +202,7 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
             ),
             const SizedBox(height: 8),
             if (q.labor.isEmpty)
-              const Text('Nenhum serviço adicionado.')
+              Text(AppLocalizations.of(context)!.noServicesAdded)
             else
               ...q.labor.map(
                 (labor) => Padding(
@@ -226,14 +227,14 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Subtotal Peças'),
+                      Text(AppLocalizations.of(context)!.subtotalParts),
                       Text(formatCurrency.format(subtotalParts)),
                     ],
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Subtotal Serviços'),
+                      Text(AppLocalizations.of(context)!.subtotalServices),
                       Text(formatCurrency.format(subtotalLabor)),
                     ],
                   ),
@@ -278,12 +279,12 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
             NeumorphicButton(
               onPressed: _sendToClient,
               isPrimary: true,
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.send_rounded, color: Colors.white),
-                  SizedBox(width: 8),
-                  Text('Enviar para Cliente (WhatsApp / E-mail)'),
+                  const Icon(Icons.send_rounded, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Text(AppLocalizations.of(context)!.sendToClient),
                 ],
               ),
             ),

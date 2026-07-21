@@ -78,6 +78,7 @@
   "clients": "Clienti",
   "searchClients": "Cerca per nome o ID fiscale",
   "all": "Tutti",
+  "favorites": "Preferiti",
   "active": "Attivi",
   "region": "Regione",
   "overdue": "Scaduti",
@@ -359,5 +360,163 @@
   "deleteConfirmation": "Eliminare l'elemento?",
   "deleteMessage": "Sei sicuro di voler eliminare questo elemento? Questa azione non può essere annullata.",
   "delete": "Elimina",
-  "itemDeleted": "Elemento eliminato con successo"
+  "itemDeleted": "Elemento eliminato con successo",
+  "filters": "Filtri",
+  "advanceChecklist": "Avanti (elenco di controllo)",
+  "advanceReview": "Successivo (Revisione)",
+  "back": "Torna indietro",
+  "advance": "Avanti",
+  "finish": "Fine",
+  "saveAndGeneratePdf": "Salva e genera PDF",
+  "completeChecklist": "Completa la checklist",
+  "scanQr": "Scansiona QR",
+  "reviewAndComplete": "Controlla e completa",
+  "reviewExecution": "Esecuzione della revisione",
+  "viewPdf": "Visualizza PDF",
+  "sharePdf": "Condividi PDF",
+  "backToDashboard": "Torna alla dashboard",
+  "proximityValidation": "Convalida di prossimità",
+  "useQrCode": "Usa il codice QR",
+  "sendJustification": "Invia giustificazione",
+  "localInventory": "Inventario locale",
+  "partnerSearch": "Cerca partner",
+  "mercadoLivre": "Libero mercato",
+  "amazon": "Amazon.com",
+  "addPart": "Aggiungi parte",
+  "errorLoadingTechnicians": "Errore durante il caricamento dei tecnici: error_PLACEHOLDER",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "Trasmesso con successo!",
+  "errorForwardingOs": "Errore durante la trasmissione: error_PLACEHOLDER",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "Errore durante l'invio: error_PLACEHOLDER",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "Errore",
+  "noPartsAdded": "Nessuna parte aggiunta.",
+  "noServicesAdded": "Nessun servizio aggiunto.",
+  "subtotalParts": "Subtotale parti",
+  "subtotalServices": "Subtotale servizi",
+  "sendToClient": "Invia al cliente (WhatsApp / e-mail)",
+  "saveAndViewPrint": "Salva e visualizza in anteprima la stampa",
+  "hours": "ore",
+  "addPartTitle": "Aggiungi parte",
+  "addWithMargin": "Aggiungi (+30% di margine)",
+  "addService": "Aggiungi servizio",
+  "addTitle": "Aggiungi",
+  "addAtLeastOneItemError": "Aggiungi almeno un articolo o servizio al preventivo.",
+  "errorSavingQuotation": "Errore durante il salvataggio del budget: error_PLACEHOLDER",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "La firma è obbligatoria",
+  "addItem": "Aggiungi elemento",
+  "errorSaving": "Errore durante il salvataggio: error_PLACEHOLDER",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "Il mio percorso",
+  "tryAgain": "Riprova",
+  "routeStartedSuccess": "Percorso iniziato!",
+  "startRoute": "Inizia percorso",
+  "osDetailsTitle": "Dettagli SO",
+  "errorLoadingEquipment": "Errore durante il caricamento dell'apparecchiatura: error_PLACEHOLDER",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "Errore durante l'eliminazione dell'elemento: error_PLACEHOLDER",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notifiche",
+  "markAllAsRead": "Segna tutti come letti",
+  "clearReadNotifications": "Cancella notifiche di lettura",
+  "allNotificationsMarkedRead": "Tutte le notifiche contrassegnate come lette",
+  "readNotificationsRemoved": "Notifiche di lettura rimosse",
+  "dataExtractedAutomatically": "Dati estratti dal testo automaticamente ✨",
+  "address": "Indirizzo",
+  "searchAddress": "Cerca indirizzo",
+  "search": "Cerco",
+  "trackingTitle": "Monitoraggio",
+  "linkCopied": "Link copiato!",
+  "shareTrackingTitle": "Condividi monitoraggio",
+  "errorGeneratingLink": "Errore durante la generazione del link",
+  "whatsapp": "WhatsApp",
+  "sms": "Messaggi di testo",
+  "errorLoadingClients": "Errore durante il caricamento dei client: error_PLACEHOLDER",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Impiegati",
+  "confirmDeleteTitle": "Conferma eliminazione",
+  "confirmDeleteMessage": "Sei sicuro di voler eliminare questo cliente?",
+  "clientDeletedSuccess": "Cliente eliminato con successo",
+  "errorDeletingClient": "Errore durante l'eliminazione del client: error_PLACEHOLDER",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "Profilo aggiornato con successo!",
+  "errorUpdatingProfile": "Errore durante l'aggiornamento del profilo: error_PLACEHOLDER",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

@@ -14,6 +14,7 @@ import '../widgets/equipment_qr_dialog.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_input.dart';
 import '../widgets/neumorphic_button.dart';
+import '../widgets/voice_suffix_icon.dart';
 
 enum _LocationMethod { none, gps, address }
 
@@ -1077,7 +1078,7 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
           controller: controller,
           hintText: hint,
           validator: validator,
-          suffixIcon: suffixIcon,
+          suffixIcon: suffixIcon ?? VoiceSuffixIcon(controller: controller),
         ),
       ],
     );
