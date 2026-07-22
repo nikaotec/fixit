@@ -15,7 +15,6 @@ import '../services/firestore_order_service.dart';
 import '../services/global_voice_service.dart';
 import '../presentation/widgets/voice_command_handler.dart';
 import 'order_details_screen.dart';
-import 'create_service_order_screen.dart';
 import '../widgets/adaptive_scaffold.dart';
 
 class ServiceOrdersScreen extends StatefulWidget {
@@ -45,16 +44,32 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
     _voiceSub = GlobalVoiceService().intentStream.listen((intent) {
       if (!mounted || !widget.isActive) return;
       if (intent is OpenOrderIntent) {
-        final index0 = intent.orderIndex - 1; // 1-based to 0-based
-        if (index0 >= 0 && index0 < _orders.length) {
-          final orderToOpen = _orders[index0];
+        final currentFiltered = _filteredOrders();
+        Order? orderToOpen;
+        final index0 = intent.orderIndex - 1; // 1-based to 0-based index
+
+        if (index0 >= 0 && index0 < currentFiltered.length) {
+          orderToOpen = currentFiltered[index0];
+        } else if (index0 >= 0 && index0 < _orders.length) {
+          orderToOpen = _orders[index0];
+        } else {
+          final targetStr = intent.orderIndex.toString();
+          for (final o in _orders) {
+            if (o.id == targetStr || o.id.endsWith(targetStr) || o.id.contains(targetStr)) {
+              orderToOpen = o;
+              break;
+            }
+          }
+        }
+
+        if (orderToOpen != null) {
           if (AdaptiveScaffold.isTablet(context)) {
             setState(() => _selectedOrder = orderToOpen);
           } else {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => OrderDetailsScreen(order: orderToOpen),
+                builder: (_) => OrderDetailsScreen(order: orderToOpen!),
               ),
             ).then((_) => _loadOrders());
           }
@@ -461,14 +476,21 @@ class _OrderCard extends StatelessWidget {
           children: [
             Row(
               children: [
+                // Order position badge for voice activation
                 Container(
-                  width: 44,
-                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.primary.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.primary.withOpacity(0.6), width: 1.5),
                   ),
-                  child: const Icon(Icons.build, color: AppColors.primary),
+                  child: Text(
+                    '#$index',
+                    style: AppTypography.subtitle2.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -480,13 +502,14 @@ class _OrderCard extends StatelessWidget {
                         style: AppTypography.caption.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
                         ),
                       ),
                       Text(
                         order.equipamento.nome,
                         style: AppTypography.bodyText.copyWith(
                           color: isDark ? Colors.white : AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/company_subscription.dart';
 import '../services/google_auth_service.dart';
 import '../services/push_notification_service.dart';
+import '../services/voice_preferences.dart';
 
 class UserProvider with ChangeNotifier {
   static const List<String> _supportedLanguageTags = [
@@ -135,6 +136,7 @@ class UserProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('languageTag', tag);
     await prefs.setString('languageCode', locale.languageCode);
+    await VoicePreferences.setLocale(locale.languageCode);
     notifyListeners();
   }
 

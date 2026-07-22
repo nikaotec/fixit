@@ -166,7 +166,7 @@ class _MyAppState extends State<MyApp> {
     final userProvider = Provider.of<UserProvider>(context);
 
     return MaterialApp.router(
-      key: ValueKey(userProvider.locale),
+      key: ValueKey('app_${userProvider.locale.languageCode}_${userProvider.locale.countryCode}'),
       title: 'FixIt',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

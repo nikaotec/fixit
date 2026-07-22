@@ -6,6 +6,7 @@ import 'clients_list_screen.dart';
 import 'checklist_templates_screen.dart';
 import 'technicians_screen.dart';
 import 'inventory_screen.dart';
+import 'technician_dashboard_screen.dart';
 import '../presentation/widgets/voice_command_handler.dart';
 
 class MenuScreen extends StatelessWidget {
@@ -123,6 +124,18 @@ class MenuScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const InventoryScreen()),
+                      );
+                    },
+                  ),
+                  _buildMenuCard(
+                    context: context,
+                    title: 'Painel do Técnico',
+                    icon: Icons.dashboard_customize_outlined,
+                    isDark: isDark,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const TechnicianDashboardScreen()),
                       );
                     },
                   ),
