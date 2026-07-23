@@ -264,23 +264,39 @@ class _InventoryScreenState extends State<InventoryScreen> {
           ),
           const SizedBox(height: 16),
           // Add FAB
-          FloatingActionButton(
-            heroTag: "addFab",
-            onPressed: () async {
-              final result = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const AddEditEquipmentScreen(),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.4),
+                  blurRadius: 16,
+                  spreadRadius: 2,
+                  offset: const Offset(0, 4),
                 ),
-              );
-              if (result == true) {
-                _loadEquipment();
-              }
-            },
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            elevation: 8, // Higher elevation + shadow as per design
-            child: const Icon(Icons.add),
+              ],
+            ),
+            child: FloatingActionButton(
+              heroTag: "addFab",
+              onPressed: () async {
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const AddEditEquipmentScreen(),
+                  ),
+                );
+                if (result == true) {
+                  _loadEquipment();
+                }
+              },
+              backgroundColor: AppColors.primary,
+              foregroundColor: const Color(0xFF0D0D0D),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(Icons.add_rounded, size: 24),
+            ),
           ),
         ],
       ),

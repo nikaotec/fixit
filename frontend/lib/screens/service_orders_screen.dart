@@ -191,19 +191,50 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
             ],
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const CreateServiceOrderScreen(),
+        floatingActionButton: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.4),
+                blurRadius: 18,
+                spreadRadius: 2,
+                offset: const Offset(0, 4),
               ),
-            ).then((result) {
-              if (result == true) _loadOrders();
-            });
-          },
-          backgroundColor: AppColors.primary,
-          child: const Icon(Icons.add, color: Colors.white),
+            ],
+          ),
+          child: FloatingActionButton.extended(
+            heroTag: 'service_orders_add_fab',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const CreateServiceOrderScreen(),
+                ),
+              ).then((result) {
+                if (result == true) _loadOrders();
+              });
+            },
+            backgroundColor: AppColors.primary,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+            icon: const Icon(
+              Icons.add_rounded,
+              color: Color(0xFF0D0D0D),
+              size: 22,
+            ),
+            label: Text(
+              l10n.newOrder,
+              style: const TextStyle(
+                color: Color(0xFF0D0D0D),
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
         ),
       ),
     );

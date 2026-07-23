@@ -357,10 +357,15 @@ class AppTheme {
       ),
 
       // Floating Action Button Theme
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.backgroundLight,
+        foregroundColor: const Color(0xFF0D0D0D),
         elevation: 8,
+        focusElevation: 10,
+        hoverElevation: 10,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
       ),
 
       // List Tile Theme

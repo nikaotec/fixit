@@ -80,66 +80,73 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
           width: 1,
         ),
       ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              widget.icon,
-              color: accent,
-              size: 24,
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (_targetValue != null)
-            AnimatedBuilder(
-              animation: _animation,
-              builder: (context, child) {
-                final currentVal = _targetValue! * _animation.value;
-                final isInt = _targetValue! % 1 == 0;
-                final displayStr = isInt ? currentVal.toInt().toString() : currentVal.toStringAsFixed(1);
-                
-                final match = RegExp(r'[0-9.]+').firstMatch(widget.value);
-                String display = widget.value;
-                if (match != null) {
-                  display = widget.value.replaceRange(match.start, match.end, displayStr);
-                }
-
-                return Text(
-                  display,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                );
-              },
-            )
-          else
-            Text(
-              widget.value,
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topLeft,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                widget.icon,
+                color: accent,
+                size: 18,
               ),
             ),
-          const SizedBox(height: 4),
-          Text(
-            widget.label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF9E9E9E), 
+            const SizedBox(height: 4),
+            _targetValue != null
+                ? AnimatedBuilder(
+                    animation: _animation,
+                    builder: (context, child) {
+                      final currentVal = _targetValue! * _animation.value;
+                      final isInt = _targetValue! % 1 == 0;
+                      final displayStr = isInt
+                          ? currentVal.toInt().toString()
+                          : currentVal.toStringAsFixed(1);
+
+                      final match =
+                          RegExp(r'[0-9.]+').firstMatch(widget.value);
+                      String display = widget.value;
+                      if (match != null) {
+                        display = widget.value.replaceRange(
+                            match.start, match.end, displayStr);
+                      }
+
+                      return Text(
+                        display,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      );
+                    },
+                  )
+                : Text(
+                    widget.value,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+            const SizedBox(height: 2),
+            Text(
+              widget.label,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF9E9E9E),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 

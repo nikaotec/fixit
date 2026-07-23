@@ -199,18 +199,41 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
           Expanded(child: _buildBody(clients, isDark)),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const CreateClientScreen()),
-          ).then((result) {
-            if (result == true) _loadClients();
-          });
-        },
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.4),
+              blurRadius: 16,
+              spreadRadius: 2,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: FloatingActionButton.extended(
+          heroTag: 'add_client_fab',
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CreateClientScreen()),
+            ).then((result) {
+              if (result == true) _loadClients();
+            });
+          },
+          backgroundColor: AppColors.primary,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          icon: const Icon(Icons.add_rounded, color: Color(0xFF0D0D0D), size: 22),
+          label: const Text(
+            'Novo Cliente',
+            style: TextStyle(
+              color: Color(0xFF0D0D0D),
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
+          ),
+        ),
       ),
     );
   }
