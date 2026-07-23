@@ -33,6 +33,7 @@ class _VoiceCommandOverlayState extends State<VoiceCommandOverlay>
     );
 
     _voiceService.isListeningNotifier.addListener(_onListeningChanged);
+    _voiceService.errorNotifier.addListener(_onErrorChanged);
   }
 
   void _onListeningChanged() {
@@ -44,11 +45,157 @@ class _VoiceCommandOverlayState extends State<VoiceCommandOverlay>
     }
   }
 
+  void _onErrorChanged() {
+    final err = _voiceService.errorNotifier.value;
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Voz não detectada. Toque e segure para digitar ("$err")'),
+          backgroundColor: AppColors.primary,
+          duration: const Duration(seconds: 4),
+          action: SnackBarAction(
+            label: 'Digitar',
+            textColor: Colors.black,
+            onPressed: () => _showCommandDialog(context),
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   void dispose() {
     _voiceService.isListeningNotifier.removeListener(_onListeningChanged);
+    _voiceService.errorNotifier.removeListener(_onErrorChanged);
     _pulseController.dispose();
     super.dispose();
+  }
+
+  void _showCommandDialog(BuildContext context) {
+    final controller = TextEditingController();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF161618),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Comando por Voz ou Texto',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white70),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Digite um comando (ex: "ordem 1", "iniciar manutenção") ou toque num atalho:',
+                style: TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _buildChip(ctx, 'Ordem 1'),
+                  _buildChip(ctx, 'Ordem 2'),
+                  _buildChip(ctx, 'Iniciar Manutenção'),
+                  _buildChip(ctx, 'Subir'),
+                  _buildChip(ctx, 'Descer'),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: controller,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        hintText: 'Ex: ordem 1',
+                        hintStyle: const TextStyle(color: Colors.white38),
+                        filled: true,
+                        fillColor: const Color(0xFF222226),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      onSubmitted: (val) {
+                        if (val.trim().isNotEmpty) {
+                          _voiceService.processTextCommand(val);
+                          Navigator.pop(ctx);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: const Color(0xFF0D0D0D),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () {
+                      if (controller.text.trim().isNotEmpty) {
+                        _voiceService.processTextCommand(controller.text);
+                        Navigator.pop(ctx);
+                      }
+                    },
+                    child: const Text(
+                      'Executar',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildChip(BuildContext ctx, String commandText) {
+    return ActionChip(
+      backgroundColor: const Color(0xFF282830),
+      side: const BorderSide(color: AppColors.primary, width: 0.8),
+      label: Text(
+        commandText,
+        style: const TextStyle(color: Colors.white, fontSize: 13),
+      ),
+      onPressed: () {
+        _voiceService.processTextCommand(commandText);
+        Navigator.pop(ctx);
+      },
+    );
   }
 
   @override
@@ -79,6 +226,7 @@ class _VoiceCommandOverlayState extends State<VoiceCommandOverlay>
                   );
                 });
               },
+              onLongPress: () => _showCommandDialog(context),
               onTap: () {
                 final userProvider = Provider.of<UserProvider>(
                   context,

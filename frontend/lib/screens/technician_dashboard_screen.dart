@@ -13,6 +13,7 @@ import '../providers/user_provider.dart';
 import '../services/firestore_order_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../services/global_voice_service.dart';
 import 'execution_flow_screen.dart';
 import 'inventory_screen.dart';
 import 'order_details_screen.dart';
@@ -32,17 +33,51 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
   List<Order> _allOrders = [];
   bool _isLoading = true;
   StreamSubscription? _ordersSub;
+  StreamSubscription? _voiceSub;
 
   @override
   void initState() {
     super.initState();
     _subscribeOrders();
+    _subscribeVoiceCommands();
   }
 
   @override
   void dispose() {
     _ordersSub?.cancel();
+    _voiceSub?.cancel();
     super.dispose();
+  }
+
+  void _subscribeVoiceCommands() {
+    _voiceSub?.cancel();
+    _voiceSub = GlobalVoiceService().intentStream.listen((intent) {
+      if (!mounted) return;
+      if (intent is OpenOrderIntent) {
+        final targetIndex = intent.orderIndex - 1;
+        Order? orderToOpen;
+        if (targetIndex >= 0 && targetIndex < _allOrders.length) {
+          orderToOpen = _allOrders[targetIndex];
+        } else {
+          final targetStr = intent.orderIndex.toString();
+          for (final o in _allOrders) {
+            if (o.id == targetStr || o.id.contains(targetStr)) {
+              orderToOpen = o;
+              break;
+            }
+          }
+        }
+
+        if (orderToOpen != null) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => OrderDetailsScreen(order: orderToOpen!),
+            ),
+          ).then((_) => _subscribeOrders());
+        }
+      }
+    });
   }
 
   void _subscribeOrders() {
@@ -427,7 +462,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                                   MaterialPageRoute(
                                     builder: (_) => ExecutionFlowScreen(orderId: order.id),
                                   ),
-                                );
+                                ).then((_) => _subscribeOrders());
                               },
                             ),
                           ),
@@ -444,7 +479,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                                   MaterialPageRoute(
                                     builder: (_) => OrderDetailsScreen(order: order),
                                   ),
-                                );
+                                ).then((_) => _subscribeOrders());
                               },
                               icon: const Icon(
                                 Icons.info_outline,

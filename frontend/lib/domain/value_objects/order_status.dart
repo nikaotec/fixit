@@ -15,8 +15,15 @@ enum OrderStatus {
   const OrderStatus(this.value, this.displayName, {this.isOpen = false, this.isFinal = false});
 
   factory OrderStatus.fromString(String value) {
+    final upper = value.toUpperCase();
+    if (upper == 'EM_EXECUCAO' || upper == 'EM_EXECUÇÃO') {
+      return OrderStatus.emAndamento;
+    }
+    if (upper == 'FINALIZADA') {
+      return OrderStatus.concluida;
+    }
     return OrderStatus.values.firstWhere(
-      (s) => s.value == value.toUpperCase(),
+      (s) => s.value == upper,
       orElse: () => OrderStatus.desconhecido,
     );
   }

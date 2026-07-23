@@ -317,7 +317,7 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
                   MaterialPageRoute(
                     builder: (_) => OrderDetailsScreen(order: order),
                   ),
-                );
+                ).then((_) => _loadOrders());
               }
             },
           ),
@@ -424,6 +424,10 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
 
   String _statusKey(String raw) {
     switch (raw.toUpperCase()) {
+      case 'EM_EXECUCAO':
+      case 'EM_EXECUÇÃO':
+      case 'EM EXECUÇÃO':
+      case 'EM EXECUCAO':
       case 'EM_ANDAMENTO':
       case 'EM ANDAMENTO':
         return 'in_progress';
@@ -466,7 +470,7 @@ class _OrderCard extends StatelessWidget {
 
   StatusType _parseStatus(String raw) {
     final status = raw.toUpperCase();
-    if (status.contains('ANDAMENTO')) return StatusType.inProgress;
+    if (status.contains('ANDAMENTO') || status.contains('EXECU')) return StatusType.inProgress;
     if (status.contains('CONCLU') || status.contains('FINALIZ')) {
       return StatusType.completed;
     }
@@ -475,6 +479,27 @@ class _OrderCard extends StatelessWidget {
     }
     if (status.contains('CANCEL')) return StatusType.cancelled;
     return StatusType.pending;
+  }
+
+  String _statusLabel(String raw, BuildContext context) {
+    final status = raw.toUpperCase();
+    final l10n = AppLocalizations.of(context)!;
+    if (status.contains('EXECU')) {
+      return 'Em Execução';
+    }
+    if (status.contains('ANDAMENTO')) {
+      return l10n.statusInProgress;
+    }
+    if (status.contains('CONCLU') || status.contains('FINALIZ')) {
+      return l10n.statusFinished;
+    }
+    if (status.contains('ATRAS') || status.contains('FALHA')) {
+      return l10n.statusOverdue;
+    }
+    if (status.contains('CANCEL')) {
+      return l10n.statusCancelled;
+    }
+    return l10n.statusPending;
   }
 
   @override
@@ -539,7 +564,7 @@ class _OrderCard extends StatelessWidget {
               ),
               StatusBadge(
                 status: _parseStatus(order.status),
-                label: order.status,
+                label: _statusLabel(order.status, context),
               ),
             ],
           ),
