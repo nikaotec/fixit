@@ -5,8 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../providers/user_provider.dart';
 import '../l10n/app_localizations.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_button.dart';
+import '../presentation/widgets/glass_card.dart';
 import 'premium_paywall_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -67,12 +66,10 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             // Profile Header
-            NeumorphicContainer(
-              padding: const EdgeInsets.all(24),
-              margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              color: isDark
-                  ? AppColors.surfaceDarkTheme
-                  : AppColors.surfaceLight,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: GlassCard(
+                padding: const EdgeInsets.all(24),
               borderRadius: 16,
               child: Column(
                 children: [
@@ -137,7 +134,7 @@ class ProfileScreen extends StatelessWidget {
                     Text(
                       userProvider.role!,
                       style: AppTypography.bodyText.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.slate400,
                         fontWeight: FontWeight.w600,
                       ),
                       textAlign: TextAlign.center,
@@ -153,17 +150,16 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
+            ),
 
             // Account Settings Section
             _buildSectionHeader(l10n.accountSettings, textSecondaryColor),
-            NeumorphicContainer(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              color: isDark
-                  ? AppColors.surfaceDarkTheme
-                  : AppColors.surfaceLight,
-              padding: EdgeInsets.zero,
-              borderRadius: 16,
-              child: Column(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: GlassCard(
+                padding: EdgeInsets.zero,
+                borderRadius: 16,
+                child: Column(
                 children: [
                   _buildListTile(
                     icon: Icons.person_outline,
@@ -198,18 +194,17 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              ),
             ),
 
             // Preferences Section
             _buildSectionHeader(l10n.preferences, textSecondaryColor),
-            NeumorphicContainer(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              color: isDark
-                  ? AppColors.surfaceDarkTheme
-                  : AppColors.surfaceLight,
-              padding: EdgeInsets.zero,
-              borderRadius: 16,
-              child: Column(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: GlassCard(
+                padding: EdgeInsets.zero,
+                borderRadius: 16,
+                child: Column(
                 children: [
                   _buildListTile(
                     icon: Icons.language,
@@ -257,6 +252,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              ),
             ),
 
             // Footer
@@ -266,14 +262,15 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: double.infinity,
-                    child: NeumorphicButton(
+                    child: TextButton(
                       onPressed: () {
                         userProvider.logout();
                         context.go('/');
                       },
-                      color: isDark
-                          ? AppColors.surfaceDarkTheme
-                          : AppColors.surfaceLight,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.danger,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -353,9 +350,9 @@ class ProfileScreen extends StatelessWidget {
           decoration: BoxDecoration(
             border: isLast
                 ? null
-                : Border(
+                : const Border(
                     bottom: BorderSide(
-                      color: borderColor.withValues(alpha: 0.5),
+                      color: Color(0x14FFFFFF),
                     ),
                   ),
           ),
@@ -402,22 +399,38 @@ class ProfileScreen extends StatelessWidget {
         final userProvider = Provider.of<UserProvider>(context, listen: false);
         final l10n = AppLocalizations.of(context)!;
         final languages = _languageOptions(l10n);
-        return AlertDialog(
-          title: Text(l10n.languageLabel),
-          content: SingleChildScrollView(
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: GlassCard(
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: languages.map((lang) {
-                return ListTile(
-                  title: Text(lang['label']!),
-                  leading: Text(lang['flag']!),
-                  onTap: () {
-                    userProvider.setLocale(Locale(lang['code']!));
-                    Navigator.pop(context);
-                  },
-                  selected: userProvider.locale.languageCode == lang['code'],
-                );
-              }).toList(),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.languageLabel,
+                  style: AppTypography.headline3.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ...languages.map((lang) {
+                  return ListTile(
+                    title: Text(lang['label']!, style: const TextStyle(color: Colors.white)),
+                    leading: Text(lang['flag']!),
+                    onTap: () {
+                      userProvider.setLocale(Locale(lang['code']!));
+                      Navigator.pop(context);
+                    },
+                    selected: userProvider.locale.languageCode == lang['code'],
+                    selectedTileColor: AppColors.primary.withValues(alpha: 0.1),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  );
+                }),
+              ],
             ),
           ),
         );

@@ -3,8 +3,6 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/user_provider.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
 
 class AnimatedSplashScreen extends StatefulWidget {
   const AnimatedSplashScreen({super.key});
@@ -18,6 +16,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
+  late Animation<double> _glowAnimation;
 
   @override
   void initState() {
@@ -31,12 +30,16 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
       duration: const Duration(milliseconds: 1400),
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.75, end: 1.05).animate(
+    _scaleAnimation = Tween<double>(begin: 0.85, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
     );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeIn),
+    );
+
+    _glowAnimation = Tween<double>(begin: 5.0, end: 30.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
 
     _controller.forward().then((_) async {
@@ -50,6 +53,14 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
         context.go('/login');
       }
     });
+
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _controller.reverse();
+      } else if (status == AnimationStatus.dismissed) {
+        _controller.forward();
+      }
+    });
   }
 
   @override
@@ -60,8 +71,8 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F172A) : Colors.white;
+    const bgColor = Color(0xFF0D0D0D); // True black background
+    const orangeAccent = Color(0xFFFF6D00);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -73,46 +84,75 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.25),
-                        blurRadius: 30,
-                        spreadRadius: 5,
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Subtle radial gradient behind logo
+                    Container(
+                      width: 200,
+                      height: 200,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            orangeAccent.withValues(alpha: 0.10),
+                            orangeAccent.withValues(alpha: 0.0),
+                          ],
+                          radius: 0.5,
+                        ),
                       ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(30),
-                    child: Image.asset(
-                      'assets/images/splash_logo.png',
-                      fit: BoxFit.contain,
                     ),
-                  ),
+                    AnimatedBuilder(
+                      animation: _glowAnimation,
+                      builder: (context, child) {
+                        return Container(
+                          width: 140,
+                          height: 140,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: [
+                              BoxShadow(
+                                color: orangeAccent.withValues(alpha: 0.3),
+                                blurRadius: _glowAnimation.value,
+                                spreadRadius: _glowAnimation.value / 3,
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(30),
+                            child: Image.asset(
+                              'assets/images/splash_logo.png',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 28),
-                Text(
+                const Text(
                   'FIXIT',
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 4,
-                    color: isDark ? Colors.white : AppColors.textPrimary,
+                    color: Colors.white,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Gestão Inteligente de Serviços',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0.5,
-                    color: isDark ? AppColors.slate400 : AppColors.slate600,
+                    color: orangeAccent,
                   ),
+                ),
+                const SizedBox(height: 48),
+                const CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(orangeAccent),
                 ),
               ],
             ),

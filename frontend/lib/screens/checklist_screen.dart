@@ -4,8 +4,8 @@ import 'package:signature/signature.dart';
 import 'dart:typed_data';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_button.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 
 class ChecklistScreen extends StatefulWidget {
   final Order order;
@@ -21,7 +21,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   final Map<String, bool> _photosTaken = {};
   final SignatureController _signatureController = SignatureController(
     penStrokeWidth: 3,
-    penColor: AppColors.primary,
+    penColor: const Color(0xFFFF6D00),
     exportBackgroundColor: Colors.white,
   );
 
@@ -35,9 +35,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: const Color(0xFF0D0D0D),
       appBar: AppBar(
         title: Text(widget.order.checklist.nome),
         bottom: PreferredSize(
@@ -71,7 +69,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                     decoration: BoxDecoration(
                       color: _progress == 1.0
                           ? AppColors.success.withValues(alpha: 0.12)
-                          : AppColors.primary.withValues(alpha: 0.1),
+                          : const Color(0xFFFF6D00).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -79,7 +77,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                       style: AppTypography.caption.copyWith(
                         color: _progress == 1.0
                             ? AppColors.success
-                            : AppColors.primary,
+                            : const Color(0xFFFF6D00),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -98,28 +96,12 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             _buildSignatureSection(isDark),
             const SizedBox(height: 24),
             // Submit button
-            NeumorphicButton(
+            ActionButton(
               onPressed: _submit,
-              isPrimary: true,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.check_circle_outline,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Finalizar Ordem',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-              ),
+              label: 'Finalizar Ordem',
+              leadingIcon: Icons.check_circle_outline,
+              isExpanded: true,
+              backgroundColor: const Color(0xFFFF6D00),
             ),
           ],
         ),
@@ -144,8 +126,8 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
               colors: _progress == 1.0
                   ? [AppColors.success, AppColors.success]
                   : [
-                      AppColors.primary,
-                      AppColors.primary.withValues(alpha: 0.7),
+                      const Color(0xFFFF6D00),
+                      const Color(0xFFFF6D00).withValues(alpha: 0.7),
                     ],
             ),
             borderRadius: BorderRadius.circular(2),
@@ -161,10 +143,8 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     bool hasPhoto,
     bool isDark,
   ) {
-    return NeumorphicContainer(
-      margin: const EdgeInsets.only(bottom: 10),
+    return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
       borderRadius: 14,
       child: Row(
         children: [
@@ -180,11 +160,11 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                color: isChecked ? AppColors.primary : Colors.transparent,
+                color: isChecked ? const Color(0xFFFF6D00) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: isChecked
-                      ? AppColors.primary
+                      ? const Color(0xFFFF6D00)
                       : (isDark ? AppColors.slate500 : AppColors.slate300),
                   width: 2,
                 ),
@@ -217,13 +197,13 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
               decoration: BoxDecoration(
                 color: hasPhoto
                     ? AppColors.success.withValues(alpha: 0.12)
-                    : AppColors.primary.withValues(alpha: 0.1),
+                    : const Color(0xFFFF6D00).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 hasPhoto ? Icons.check_circle : Icons.camera_alt,
                 size: 22,
-                color: hasPhoto ? AppColors.success : AppColors.primary,
+                color: hasPhoto ? AppColors.success : const Color(0xFFFF6D00),
               ),
             ),
           ),
@@ -261,10 +241,10 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
         Container(
           height: 180,
           decoration: BoxDecoration(
-            color: isDark ? AppColors.slate800 : Colors.white,
+            color: const Color(0xFF1A1A1A),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.3),
+              color: const Color(0xFFFF6D00).withValues(alpha: 0.3),
               width: 1.5,
             ),
           ),
@@ -272,7 +252,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             borderRadius: BorderRadius.circular(12),
             child: Signature(
               controller: _signatureController,
-              backgroundColor: isDark ? AppColors.slate800 : Colors.white,
+              backgroundColor: const Color(0xFF1A1A1A),
             ),
           ),
         ),

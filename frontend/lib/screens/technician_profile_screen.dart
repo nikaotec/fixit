@@ -6,8 +6,10 @@ import '../providers/user_provider.dart';
 import '../services/firestore_technician_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_button.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
+import '../presentation/widgets/kpi_card.dart';
+import '../presentation/widgets/status_badge.dart' as widget_status;
 import '../widgets/voice_suffix_icon.dart';
 
 class TechnicianProfileScreen extends StatefulWidget {
@@ -75,26 +77,31 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            NeumorphicContainer(
+            GlassCard(
               padding: const EdgeInsets.all(20),
-              color: surface,
               borderRadius: 20,
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundColor: _tech.status.color.withValues(alpha: 0.15),
-                    backgroundImage: _tech.avatarUrl != null
-                        ? NetworkImage(_tech.avatarUrl!)
-                        : null,
-                    child: _tech.avatarUrl == null
-                        ? Text(
-                            _tech.name.isNotEmpty ? _tech.name[0] : '?',
-                            style: AppTypography.headline3.copyWith(
-                              color: _tech.status.color,
-                            ),
-                          )
-                        : null,
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.primary, width: 2),
+                    ),
+                    child: CircleAvatar(
+                      radius: 40,
+                      backgroundColor: _tech.status.color.withValues(alpha: 0.15),
+                      backgroundImage: _tech.avatarUrl != null
+                          ? NetworkImage(_tech.avatarUrl!)
+                          : null,
+                      child: _tech.avatarUrl == null
+                          ? Text(
+                              _tech.name.isNotEmpty ? _tech.name[0] : '?',
+                              style: AppTypography.headline3.copyWith(
+                                color: _tech.status.color,
+                              ),
+                            )
+                          : null,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -106,7 +113,7 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _tech.role,
+                    '${_tech.role} • Nível ${_tech.level}',
                     style: AppTypography.bodyText.copyWith(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w600,
@@ -148,27 +155,30 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
             Row(
               children: [
                 Expanded(
-                  child: _ActionButton(
+                  child: ActionButton(
                     label: 'Ligar',
-                    icon: Icons.call_outlined,
-                    onTap: widget.onCall ?? () {},
+                    leadingIcon: Icons.call_outlined,
+                    backgroundColor: AppColors.primary,
+                    onPressed: widget.onCall ?? () {},
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _ActionButton(
+                  child: ActionButton(
                     label: 'Atribuir',
-                    icon: Icons.assignment_turned_in_outlined,
-                    onTap: widget.onAssign ?? () {},
+                    leadingIcon: Icons.assignment_turned_in_outlined,
+                    backgroundColor: AppColors.primary,
+                    onPressed: widget.onAssign ?? () {},
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            _ActionButton(
+            ActionButton(
               label: 'Avaliar técnico',
-              icon: Icons.rate_review_outlined,
-              onTap: _openReviewSheet,
+              leadingIcon: Icons.rate_review_outlined,
+              backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+              onPressed: _openReviewSheet,
             ),
           ],
         ),
@@ -182,26 +192,26 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
     required bool isDark,
     required Color subtitle,
   }) {
-    return NeumorphicContainer(
-      padding: const EdgeInsets.all(16),
-      color: surface,
-      borderRadius: 16,
-      child: Row(
-        children: [
-          _StatItem(
-            label: 'Status',
-            value: _tech.status.label,
-            valueColor: _tech.status.color,
-          ),
-          _StatDivider(color: subtitle),
-          _StatItem(
-            label: 'Avaliação',
+    return Row(
+      children: [
+        Expanded(
+          child: KpiCard(
+            icon: Icons.star_rounded,
             value: _tech.rating > 0 ? _tech.rating.toStringAsFixed(1) : '-',
+            label: 'Avaliação',
+            accentColor: AppColors.primary,
           ),
-          _StatDivider(color: subtitle),
-          _StatItem(label: 'Tarefas', value: _tech.completed.toString()),
-        ],
-      ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: KpiCard(
+            icon: Icons.task_alt,
+            value: _tech.completed.toString(),
+            label: 'Tarefas',
+            accentColor: AppColors.primary,
+          ),
+        ),
+      ],
     );
   }
 
@@ -258,10 +268,11 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _ActionButton(
+                    ActionButton(
                       label: _isSubmitting ? 'Enviando...' : 'Enviar avaliação',
-                      icon: Icons.check_circle_outline,
-                      onTap: _isSubmitting
+                      leadingIcon: Icons.check_circle_outline,
+                      backgroundColor: AppColors.primary,
+                      onPressed: _isSubmitting
                           ? () {}
                           : () => _submitReview(rating, controller.text),
                     ),
@@ -329,9 +340,8 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
     final currentLevelXp = _tech.xp % xpForNextLevel;
     final progress = currentLevelXp / xpForNextLevel;
 
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      color: surface,
       borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -340,9 +350,9 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Nível ${_tech.level}',
+                'Experiência',
                 style: AppTypography.headline3.copyWith(
-                  color: AppColors.primary,
+                  color: text,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -408,7 +418,7 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                     break;
                   case 'level_5_veteran':
                     icon = Icons.star;
-                    color = AppColors.warning;
+                    color = AppColors.primary;
                     label = 'Nível 5+';
                     break;
                   default:
@@ -416,95 +426,57 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                     color = AppColors.slate400;
                     label = badge;
                 }
-                return Chip(
-                  avatar: Icon(icon, color: Colors.white, size: 16),
-                  label: Text(
-                    label,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: color.withValues(alpha: 0.3)),
                   ),
-                  backgroundColor: color,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, color: color, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               }).toList(),
             ),
           const SizedBox(height: 16),
-          _StatItem(
-            label: 'OS Entregues no Prazo',
-            value: _tech.onTimeExecutions.toString(),
-            valueColor: AppColors.success,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _ActionButton({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      child: NeumorphicButton(
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          onTap();
-        },
-        isPrimary: true,
-        borderRadius: 14,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 18, color: Colors.white),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: AppTypography.bodyText.copyWith(
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.success.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.success.withValues(alpha: 0.2)),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatItem extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  const _StatItem({required this.label, required this.value, this.valueColor});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final subtitle = isDark ? AppColors.slate300 : AppColors.slate600;
-    final text = isDark ? Colors.white : AppColors.textPrimary;
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: AppTypography.captionSmall.copyWith(color: subtitle),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: AppTypography.bodyText.copyWith(
-              color: valueColor ?? text,
-              fontWeight: FontWeight.w700,
+            child: Row(
+              children: [
+                const Icon(Icons.check_circle, color: AppColors.success),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'OS Entregues no Prazo',
+                    style: AppTypography.caption.copyWith(color: text),
+                  ),
+                ),
+                Text(
+                  _tech.onTimeExecutions.toString(),
+                  style: AppTypography.bodyText.copyWith(
+                    color: AppColors.success,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -513,16 +485,9 @@ class _StatItem extends StatelessWidget {
   }
 }
 
-class _StatDivider extends StatelessWidget {
-  final Color color;
 
-  const _StatDivider({required this.color});
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(width: 1, height: 36, color: color.withValues(alpha: 0.2));
-  }
-}
+
 
 class _StatusBadge extends StatelessWidget {
   final TechnicianStatus status;
@@ -531,19 +496,22 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: status.color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        status.label,
-        style: AppTypography.captionSmall.copyWith(
-          color: status.color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+    widget_status.StatusType st;
+    switch (status) {
+      case TechnicianStatus.available:
+        st = widget_status.StatusType.completed;
+        break;
+      case TechnicianStatus.busy:
+        st = widget_status.StatusType.pending;
+        break;
+      case TechnicianStatus.offline:
+        st = widget_status.StatusType.cancelled;
+        break;
+    }
+    return widget_status.StatusBadge(
+      status: st,
+      label: status.label,
+      fontSize: 11,
     );
   }
 }
@@ -570,7 +538,7 @@ class _RatingRow extends StatelessWidget {
             },
             icon: Icon(
               selected ? Icons.star : Icons.star_border,
-              color: AppColors.warning,
+              color: AppColors.primary,
             ),
           ),
         );

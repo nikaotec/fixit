@@ -4,6 +4,8 @@ import '../theme/app_typography.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/neumorphic_button.dart';
 import '../widgets/voice_suffix_icon.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/animated_list_item.dart';
 import 'create_client_screen.dart';
 import '../services/firestore_client_service.dart';
 
@@ -129,9 +131,7 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: const Text('Clients'),
         actions: [
@@ -172,7 +172,7 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: VoiceSuffixIcon(controller: _searchController),
                 filled: true,
-                fillColor: isDark ? AppColors.slate800 : AppColors.slate50,
+                fillColor: AppColors.inputBackground,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -183,10 +183,8 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: NeumorphicContainer(
-              height: 40,
+            child: GlassCard(
               padding: const EdgeInsets.all(4),
-              color: isDark ? AppColors.slate900 : AppColors.surfaceLight,
               borderRadius: 12,
               child: Row(
                 children: [
@@ -246,19 +244,22 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
       itemCount: clients.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        return GestureDetector(
-          onTap: () async {
-            final result = await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => CreateClientScreen(client: clients[index]),
-              ),
-            );
-            if (result == true) _loadClients();
-          },
-          child: _ClientCard(
-            client: clients[index],
-            onDelete: () => _confirmDelete(clients[index]['id']),
+        return AnimatedListItem(
+          index: index,
+          child: GestureDetector(
+            onTap: () async {
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CreateClientScreen(client: clients[index]),
+                ),
+              );
+              if (result == true) _loadClients();
+            },
+            child: _ClientCard(
+              client: clients[index],
+              onDelete: () => _confirmDelete(clients[index]['id']),
+            ),
           ),
         );
       },
@@ -270,12 +271,8 @@ class _ClientsListScreenState extends State<ClientsListScreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _selectedFilter = value),
-        child: NeumorphicContainer(
-          color: isActive
-              ? (isDark ? AppColors.slate800 : Colors.white)
-              : Colors.transparent,
+        child: GlassCard(
           borderRadius: 8,
-          isDebossed: isActive,
           padding: EdgeInsets.zero,
           child: Center(
             child: Text(
@@ -307,15 +304,14 @@ class _ClientCard extends StatelessWidget {
     final email = (client['email'] ?? '').toString();
     final type = (client['tipo'] ?? '').toString().toLowerCase();
     final typeLabel = type == 'corporate' ? 'Corporate' : 'Individual';
-    return NeumorphicContainer(
-      padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+    return GlassCard(
+          padding: const EdgeInsets.all(16),
       borderRadius: 16,
       child: Row(
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: AppColors.primary.withOpacity(0.2),
+            backgroundColor: AppColors.primary.withValues(alpha: 0.2),
             child: Text(
               name.isNotEmpty ? name.substring(0, 1).toUpperCase() : '?',
               style: AppTypography.subtitle1.copyWith(
@@ -368,11 +364,9 @@ class _TypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
       borderRadius: 20,
-      isDebossed: true,
       child: Text(
         label,
         style: AppTypography.captionSmall.copyWith(

@@ -16,10 +16,9 @@ import '../services/voice_preferences.dart';
 import '../models/order.dart';
 import '../models/technician.dart';
 import '../l10n/app_localizations.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_button.dart';
-import '../widgets/neumorphic_input.dart';
 import '../widgets/voice_suffix_icon.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 import '../screens/technician_search_screen.dart';
 
 class CreateServiceOrderScreen extends StatefulWidget {
@@ -480,11 +479,9 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () => onSelected(value),
-        child: NeumorphicContainer(
+        child: GlassCard(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          color: color,
           borderRadius: 12,
-          isDebossed: isSelected,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -746,9 +743,7 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     final needsChecklist = _orderType == 'MANUTENCAO';
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(title: Text(l10n.createServiceOrderTitle), elevation: 0),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -768,18 +763,37 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                       ],
 
                       _buildSectionHeader(l10n.orderDetailsHeading, isDark),
-                      NeumorphicInput(
+                      TextFormField(
                         controller: _problemDescriptionController,
                         maxLines: 3,
-                        labelText: l10n.problemDescriptionLabel,
-                        hintText: l10n.problemDescriptionHint,
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _listeningProblem ? Icons.mic : Icons.mic_none,
-                            color: _listeningProblem ? Colors.redAccent : Colors.grey,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          labelText: l10n.problemDescriptionLabel,
+                          hintText: l10n.problemDescriptionHint,
+                          labelStyle: const TextStyle(color: AppColors.textSecondary),
+                          hintStyle: const TextStyle(color: AppColors.textDisabled),
+                          filled: true,
+                          fillColor: AppColors.inputBackground,
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _listeningProblem ? Icons.mic : Icons.mic_none,
+                              color: _listeningProblem ? Colors.redAccent : Colors.grey,
+                            ),
+                            onPressed: _speechAvailable ? _toggleProblemDictation : null,
+                            tooltip: 'Ditar',
                           ),
-                          onPressed: _speechAvailable ? _toggleProblemDictation : null,
-                          tooltip: 'Ditar',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.inputBorder),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.inputBorder),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.inputBorderFocused),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -849,18 +863,52 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: NeumorphicInput(
+                                child: TextFormField(
                                   controller: _brandController,
-                                  labelText: l10n.brandLabel,
-                                  hintText: '',
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: InputDecoration(
+                                    labelText: l10n.brandLabel,
+                                    labelStyle: const TextStyle(color: AppColors.textSecondary),
+                                    filled: true,
+                                    fillColor: AppColors.inputBackground,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: AppColors.inputBorder),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: AppColors.inputBorder),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: AppColors.inputBorderFocused),
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: NeumorphicInput(
+                                child: TextFormField(
                                   controller: _modelController,
-                                  labelText: l10n.modelLabel,
-                                  hintText: '',
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: InputDecoration(
+                                    labelText: l10n.modelLabel,
+                                    labelStyle: const TextStyle(color: AppColors.textSecondary),
+                                    filled: true,
+                                    fillColor: AppColors.inputBackground,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: AppColors.inputBorder),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: AppColors.inputBorder),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: AppColors.inputBorderFocused),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -909,9 +957,8 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                               child: InkWell(
                                 onTap: _pickDate,
                                 borderRadius: BorderRadius.circular(12),
-                                child: NeumorphicContainer(
+                                child: GlassCard(
                                   padding: const EdgeInsets.all(16),
-                                  color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
                                   borderRadius: 12,
                                   child: Row(
                                     children: [
@@ -935,9 +982,8 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                               child: InkWell(
                                 onTap: _pickTime,
                                 borderRadius: BorderRadius.circular(12),
-                                child: NeumorphicContainer(
+                                child: GlassCard(
                                   padding: const EdgeInsets.all(16),
-                                  color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
                                   borderRadius: 12,
                                   child: Row(
                                     children: [
@@ -975,11 +1021,9 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
 
   
   Widget _buildEquipmentSelector(AppLocalizations l10n, bool isDark) {
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      color: isDark ? AppColors.slate900 : Colors.white,
       borderRadius: 8,
-      isDebossed: true,
       child: DropdownButtonHideUnderline(
         child: DropdownButton<Equipamento>(
           value: _selectedEquipment,
@@ -1037,11 +1081,9 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
   }
 
   Widget _buildChecklistSelector(AppLocalizations l10n, bool isDark) {
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      color: isDark ? AppColors.slate900 : Colors.white,
       borderRadius: 8,
-      isDebossed: true,
       child: DropdownButtonHideUnderline(
         child: DropdownButton<Checklist>(
           value: _selectedChecklist,
@@ -1167,11 +1209,9 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
           ),
           const SizedBox(height: 12),
         ],
-        NeumorphicContainer(
+        GlassCard(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          color: isDark ? AppColors.slate900 : Colors.white,
           borderRadius: 8,
-          isDebossed: true,
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -1199,11 +1239,9 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
             ),
           ),
         ),
-        NeumorphicContainer(
+        GlassCard(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          color: isDark ? AppColors.slate900 : Colors.white,
           borderRadius: 8,
-          isDebossed: true,
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: _selectedTechnicianId,
@@ -1299,7 +1337,7 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.backgroundDarkTheme : AppColors.surfaceLight,
+        color: AppColors.backgroundDarkTheme,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -1308,23 +1346,10 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
           ),
         ],
       ),
-      child: NeumorphicButton(
+      child: ActionButton(
         onPressed: _isSaving ? () {} : _saveOrder,
-        isPrimary: true,
-        borderRadius: 16,
-        child: _isSaving
-            ? const SizedBox(
-                height: 24,
-                width: 24,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
-            : Text(
-                l10n.createOrder,
-                style: AppTypography.button.copyWith(color: Colors.white),
-              ),
+        label: l10n.createOrder,
+        isExpanded: true,
       ),
     );
   }
@@ -1368,9 +1393,8 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
     bool hasCoords =
         _latController.text.isNotEmpty && _longController.text.isNotEmpty;
 
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1417,39 +1441,16 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
           Row(
             children: [
               Expanded(
-                child: NeumorphicButton(
+                child: ActionButton(
                   onPressed: _isCapturingLocation ? () {} : _getCurrentLocation,
-                  isDisabled: _isCapturingLocation,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.my_location, size: 16),
-                      const SizedBox(width: 8),
-                      Text(
-                        _isCapturingLocation ? 'Capturando...' : 'Usar GPS',
-                        style: AppTypography.caption,
-                      ),
-                    ],
-                  ),
+                  label: _isCapturingLocation ? 'Capturando...' : 'Usar GPS',
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: NeumorphicButton(
-                  onPressed: _isSearchingAddress
-                      ? () {}
-                      : _searchLocationByAddress,
-                  isDisabled: _isSearchingAddress,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.search, size: 16),
-                      const SizedBox(width: 8),
-                      Text('Endereço', style: AppTypography.caption),
-                    ],
-                  ),
+                child: ActionButton(
+                  onPressed: _isSearchingAddress ? () {} : _searchLocationByAddress,
+                  label: 'Endereço',
                 ),
               ),
             ],

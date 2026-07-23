@@ -5,6 +5,10 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/order.dart';
 import '../presentation/widgets/voice_command_handler.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/kpi_card.dart';
+import '../presentation/widgets/action_button.dart';
+import '../presentation/widgets/animated_list_item.dart';
 import '../providers/user_provider.dart';
 import '../services/firestore_order_service.dart';
 import '../theme/app_colors.dart';
@@ -24,8 +28,7 @@ class TechnicianDashboardScreen extends StatefulWidget {
       _TechnicianDashboardScreenState();
 }
 
-class _TechnicianDashboardScreenState
-    extends State<TechnicianDashboardScreen> {
+class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
   List<Order> _allOrders = [];
   bool _isLoading = true;
   StreamSubscription? _ordersSub;
@@ -61,7 +64,6 @@ class _TechnicianDashboardScreenState
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final userProvider = Provider.of<UserProvider>(context);
     final techName = userProvider.name ?? 'Técnico';
@@ -77,24 +79,24 @@ class _TechnicianDashboardScreenState
         .where((o) => o.status.toUpperCase().contains('ANDAMENTO'))
         .toList();
     final completedOrders = todayOrders
-        .where((o) =>
-            o.status.toUpperCase().contains('CONCLU') ||
-            o.status.toUpperCase().contains('FINALIZ'))
+        .where(
+          (o) =>
+              o.status.toUpperCase().contains('CONCLU') ||
+              o.status.toUpperCase().contains('FINALIZ'),
+        )
         .toList();
     final pendingOrders = todayOrders
-        .where((o) =>
-            !o.status.toUpperCase().contains('CONCLU') &&
-            !o.status.toUpperCase().contains('FINALIZ') &&
-            !o.status.toUpperCase().contains('ANDAMENTO'))
+        .where(
+          (o) =>
+              !o.status.toUpperCase().contains('CONCLU') &&
+              !o.status.toUpperCase().contains('FINALIZ') &&
+              !o.status.toUpperCase().contains('ANDAMENTO'),
+        )
         .toList();
 
     final activeOrder = inProgressOrders.isNotEmpty
         ? inProgressOrders.first
         : (pendingOrders.isNotEmpty ? pendingOrders.first : null);
-
-    final backgroundColor = isDark
-        ? AppColors.backgroundDarkTheme
-        : AppColors.backgroundLight;
 
     return VoiceCommandHandler(
       commands: {
@@ -106,7 +108,7 @@ class _TechnicianDashboardScreenState
         'ordens': () => _openServiceOrders(),
       },
       child: Scaffold(
-        backgroundColor: backgroundColor,
+        backgroundColor: Colors.black, // True black background
         appBar: AppBar(
           title: Text(
             'Painel Técnico • FixIt',
@@ -115,7 +117,8 @@ class _TechnicianDashboardScreenState
               fontWeight: FontWeight.bold,
             ),
           ),
-          backgroundColor: AppColors.surfaceDarkTheme,
+          backgroundColor: Colors.black,
+          iconTheme: const IconThemeData(color: Colors.white),
           elevation: 0,
           actions: [
             IconButton(
@@ -138,54 +141,74 @@ class _TechnicianDashboardScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildHeaderCard(techName, isDark),
+                      AnimatedListItem(
+                        index: 0,
+                        child: _buildHeaderCard(techName),
+                      ),
                       const SizedBox(height: 20),
 
-                      Text(
-                        'Métricas Diárias',
-                        style: AppTypography.subtitle1.copyWith(
-                          color: isDark ? Colors.white : AppColors.textPrimary,
-                          fontWeight: FontWeight.bold,
+                      AnimatedListItem(
+                        index: 1,
+                        child: Text(
+                          'Métricas Diárias',
+                          style: AppTypography.subtitle1.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      _buildKpiGrid(
-                        total: todayOrders.length,
-                        inProgress: inProgressOrders.length,
-                        completed: completedOrders.length,
-                        pending: pendingOrders.length,
-                        isDark: isDark,
+                      AnimatedListItem(
+                        index: 2,
+                        child: _buildKpiGrid(
+                          total: todayOrders.length,
+                          inProgress: inProgressOrders.length,
+                          completed: completedOrders.length,
+                          pending: pendingOrders.length,
+                        ),
                       ),
                       const SizedBox(height: 24),
 
                       if (activeOrder != null) ...[
-                        Text(
-                          'Ordem de Serviço Prioritária',
-                          style: AppTypography.subtitle1.copyWith(
-                            color: isDark ? Colors.white : AppColors.textPrimary,
-                            fontWeight: FontWeight.bold,
+                        AnimatedListItem(
+                          index: 3,
+                          child: Text(
+                            'Ordem de Serviço Prioritária',
+                            style: AppTypography.subtitle1.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _buildActiveOrderCard(activeOrder, isDark, l10n),
+                        AnimatedListItem(
+                          index: 4,
+                          child: _buildActiveOrderCard(activeOrder, l10n),
+                        ),
                         const SizedBox(height: 24),
                       ],
 
-                      Text(
-                        'Ações Rápidas de Campo',
-                        style: AppTypography.subtitle1.copyWith(
-                          color: isDark ? Colors.white : AppColors.textPrimary,
-                          fontWeight: FontWeight.bold,
+                      AnimatedListItem(
+                        index: 5,
+                        child: Text(
+                          'Ações Rápidas de Campo',
+                          style: AppTypography.subtitle1.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      _buildQuickActions(isDark),
+                      AnimatedListItem(index: 6, child: _buildQuickActions()),
                       const SizedBox(height: 24),
 
-                      _buildPerformanceSection(
-                        completedCount: completedOrders.length,
-                        isDark: isDark,
+                      AnimatedListItem(
+                        index: 7,
+                        child: _buildPerformanceSection(
+                          completedCount: completedOrders.length,
+                        ),
                       ),
+                      const SizedBox(height: 24), // bottom padding
                     ],
                   ),
                 ),
@@ -194,28 +217,10 @@ class _TechnicianDashboardScreenState
     );
   }
 
-  Widget _buildHeaderCard(String name, bool isDark) {
-    return Container(
+  Widget _buildHeaderCard(String name) {
+    return GlassCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF101F2B), Color(0xFF162A3B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.3),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.1),
-            blurRadius: 16,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
+      borderRadius: 20,
       child: Row(
         children: [
           Container(
@@ -224,7 +229,10 @@ class _TechnicianDashboardScreenState
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.primary.withValues(alpha: 0.15),
-              border: Border.all(color: AppColors.primary, width: 2),
+              border: Border.all(
+                color: AppColors.primary,
+                width: 2,
+              ), // orange border avatar
             ),
             child: Center(
               child: Text(
@@ -243,15 +251,23 @@ class _TechnicianDashboardScreenState
               children: [
                 Row(
                   children: [
-                    Text(
-                      'Olá, $name',
-                      style: AppTypography.subtitle1.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        'Olá, $name',
+                        style: AppTypography.subtitle1.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(Icons.verified, color: AppColors.primary, size: 18),
+                    const Icon(
+                      Icons.verified,
+                      color: AppColors.primary,
+                      size: 18,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -288,7 +304,6 @@ class _TechnicianDashboardScreenState
     required int inProgress,
     required int completed,
     required int pending,
-    required bool isDark,
   }) {
     return GridView.count(
       crossAxisCount: 2,
@@ -298,189 +313,160 @@ class _TechnicianDashboardScreenState
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        _buildKpiCard(
-          title: 'Total Atribuídas',
+        KpiCard(
+          label: 'Total Atribuídas',
           value: total.toString(),
           icon: Icons.assignment_outlined,
-          color: AppColors.primary,
+          accentColor: AppColors.primary,
         ),
-        _buildKpiCard(
-          title: 'Em Andamento',
+        KpiCard(
+          label: 'Em Andamento',
           value: inProgress.toString(),
           icon: Icons.play_circle_outline,
-          color: AppColors.secondary,
+          accentColor: AppColors.secondary,
         ),
-        _buildKpiCard(
-          title: 'Concluídas',
+        KpiCard(
+          label: 'Concluídas',
           value: completed.toString(),
           icon: Icons.check_circle_outline,
-          color: AppColors.success,
+          accentColor: AppColors.success,
         ),
-        _buildKpiCard(
-          title: 'Pendentes',
+        KpiCard(
+          label: 'Pendentes',
           value: pending.toString(),
           icon: Icons.pending_actions,
-          color: AppColors.warning,
+          accentColor: AppColors.warning,
         ),
       ],
     );
   }
 
-  Widget _buildKpiCard({
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
+  Widget _buildActiveOrderCard(Order order, AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceDarkTheme,
+        color: const Color(0x0DFFFFFF),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
+        border: Border.all(
+          color: const Color(0x14FFFFFF),
+          width: 1,
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: AppTypography.captionSmall.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Icon(icon, color: color, size: 20),
-            ],
-          ),
-          Text(
-            value,
-            style: AppTypography.headline1.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActiveOrderCard(Order order, bool isDark, AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceDarkTheme,
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.15),
-            blurRadius: 12,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.primary),
-                ),
-                child: Text(
-                  'OS #${order.id.length > 5 ? order.id.substring(order.id.length - 5).toUpperCase() : order.id}',
-                  style: AppTypography.captionSmall.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                width: 4,
+                color: AppColors.primary,
               ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  order.status,
-                  style: AppTypography.captionSmall.copyWith(
-                    color: AppColors.secondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            order.equipamento.nome,
-            style: AppTypography.bodyText.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            order.cliente?.nome ?? 'Cliente não informado',
-            style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
               Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ExecutionFlowScreen(orderId: order.id),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.primary),
+                            ),
+                            child: Text(
+                              'OS #${order.id.length > 5 ? order.id.substring(order.id.length - 5).toUpperCase() : order.id}',
+                              style: AppTypography.captionSmall.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondary.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              order.status,
+                              style: AppTypography.captionSmall.copyWith(
+                                color: AppColors.secondary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.play_arrow, color: Colors.black),
-                  label: const Text(
-                    'Iniciar / Continuar OS',
-                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                      const SizedBox(height: 12),
+                      Text(
+                        order.equipamento.nome,
+                        style: AppTypography.bodyText.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        order.cliente?.nome ?? 'Cliente não informado',
+                        style: AppTypography.caption.copyWith(color: Colors.white70),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ActionButton(
+                              label: 'Iniciar Execução',
+                              showChevrons: true,
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ExecutionFlowScreen(orderId: order.id),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0x0DFFFFFF),
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                            child: IconButton(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => OrderDetailsScreen(order: order),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.info_outline,
+                                color: AppColors.primary,
+                              ),
+                              tooltip: 'Ver Detalhes',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => OrderDetailsScreen(order: order),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.info_outline, color: AppColors.primary),
-                tooltip: 'Ver Detalhes',
-              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildQuickActions(bool isDark) {
+  Widget _buildQuickActions() {
     return Row(
       children: [
         _buildActionTile(
@@ -514,46 +500,32 @@ class _TechnicianDashboardScreenState
     required VoidCallback onTap,
   }) {
     return Expanded(
-      child: InkWell(
+      child: GlassCard(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceDarkTheme,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: color.withValues(alpha: 0.3)),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: color, size: 28),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: AppTypography.captionSmall.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        borderRadius: 14,
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppTypography.captionSmall.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildPerformanceSection({
-    required int completedCount,
-    required bool isDark,
-  }) {
-    return Container(
+  Widget _buildPerformanceSection({required int completedCount}) {
+    return GlassCard(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceDarkTheme,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
-      ),
+      borderRadius: 16,
       child: Row(
         children: [
           Container(
@@ -562,7 +534,11 @@ class _TechnicianDashboardScreenState
               shape: BoxShape.circle,
               color: AppColors.success.withValues(alpha: 0.15),
             ),
-            child: const Icon(Icons.stars_rounded, color: AppColors.success, size: 32),
+            child: const Icon(
+              Icons.stars_rounded,
+              color: AppColors.success,
+              size: 32,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -580,7 +556,7 @@ class _TechnicianDashboardScreenState
                 Text(
                   '$completedCount OS finalizadas com sucesso • Nível Técnico Avançado',
                   style: AppTypography.captionSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: Colors.white70,
                   ),
                 ),
               ],

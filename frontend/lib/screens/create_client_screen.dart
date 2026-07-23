@@ -11,10 +11,9 @@ import '../services/geocoding_service.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:country_picker/country_picker.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_button.dart';
-import '../widgets/neumorphic_input.dart';
 import '../widgets/voice_suffix_icon.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 
 /// Screen for creating a new client (individual or corporate)
 /// Follows the Fixit design system with premium mobile UI
@@ -504,13 +503,9 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
-        backgroundColor: isDark
-            ? AppColors.backgroundDarkTheme
-            : AppColors.backgroundLight,
+        backgroundColor: AppColors.backgroundDarkTheme,
         elevation: 0,
         scrolledUnderElevation: 0,
         bottom: PreferredSize(
@@ -671,11 +666,9 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
   }
 
   Widget _buildClientTypeSelector(AppLocalizations l10n, bool isDark) {
-    return NeumorphicContainer(
-      height: 48,
-      color: isDark ? AppColors.slate900 : AppColors.surfaceLight,
-      borderRadius: 12,
+    return GlassCard(
       padding: const EdgeInsets.all(4),
+      borderRadius: 12,
       child: Row(
         children: [
           Expanded(
@@ -707,12 +700,8 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
   }) {
     return GestureDetector(
       onTap: onTap,
-      child: NeumorphicContainer(
-        color: isSelected
-            ? (isDark ? AppColors.slate800 : Colors.white)
-            : Colors.transparent,
+      child: GlassCard(
         borderRadius: 8,
-        isDebossed: isSelected,
         padding: EdgeInsets.zero,
         child: Center(
           child: Text(
@@ -720,7 +709,7 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
             style: AppTypography.button.copyWith(
               color: isSelected
                   ? AppColors.primary
-                  : (isDark ? AppColors.slate400 : AppColors.slate500),
+                  : AppColors.slate400,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             ),
           ),
@@ -752,15 +741,35 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
     int maxLines = 1,
     void Function(String)? onChanged,
   }) {
-    return NeumorphicInput(
+    return TextFormField(
       controller: controller,
-      labelText: label,
-      hintText: hint,
       validator: validator,
       onChanged: onChanged,
       maxLines: maxLines,
       keyboardType: keyboardType,
-      suffixIcon: suffixIcon ?? VoiceSuffixIcon(controller: controller),
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        labelStyle: const TextStyle(color: AppColors.textSecondary),
+        hintStyle: const TextStyle(color: AppColors.textDisabled),
+        filled: true,
+        fillColor: AppColors.inputBackground,
+        suffixIcon: suffixIcon ?? VoiceSuffixIcon(controller: controller),
+        prefixIcon: prefixIcon,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.inputBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.inputBorderFocused),
+        ),
+      ),
     );
   }
 
@@ -773,10 +782,15 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
           child: SizedBox(
             height: 52,
             width: 52,
-            child: NeumorphicButton(
+            child: ElevatedButton(
               onPressed: _isCapturingLocation ? () {} : _useCurrentLocation,
-              isPrimary: true,
-              borderRadius: 8,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: EdgeInsets.zero,
+              ),
               child: _isCapturingLocation
                   ? const SizedBox(
                       width: 20,
@@ -855,10 +869,10 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.backgroundDarkTheme : Colors.white,
+        color: AppColors.backgroundDarkTheme,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: 0.2),
             offset: const Offset(0, -4),
             blurRadius: 12,
           ),
@@ -872,27 +886,10 @@ class _CreateClientScreenState extends State<CreateClientScreen> {
             child: SizedBox(
               width: double.infinity,
               height: 52,
-              child: NeumorphicButton(
+              child: ActionButton(
                 onPressed: _isLoading ? () {} : _saveClient,
-                isPrimary: true,
-                borderRadius: 12,
-                child: _isLoading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        widget.client != null ? 'Atualizar' : l10n.saveClient,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
+                label: widget.client != null ? 'Atualizar' : l10n.saveClient,
+                isExpanded: true,
               ),
             ),
           ),

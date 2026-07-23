@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fixit/theme/app_colors.dart';
 import 'package:fixit/theme/app_typography.dart';
-import 'package:fixit/widgets/neumorphic_container.dart';
+import 'package:fixit/presentation/widgets/glass_card.dart';
+import 'package:fixit/presentation/widgets/action_button.dart';
 import 'package:fixit/providers/user_provider.dart';
 import 'package:fixit/models/company_subscription.dart';
 
@@ -18,7 +19,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
   SaaSPlan _selectedPlan = SaaSPlan.pro;
   bool _isProcessing = false;
 
-  Future<void> _simulatePurchase(BuildContext context, UserProvider userProvider) async {
+  Future<void> _simulatePurchase(UserProvider userProvider) async {
     setState(() => _isProcessing = true);
 
     try {
@@ -44,12 +45,11 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
       }
 
       if (companyId == null) {
-        if (mounted) {
-          setState(() => _isProcessing = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Erro: Empresa não identificada para este usuário.')),
-          );
-        }
+        if (!mounted) return;
+        setState(() => _isProcessing = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Erro: Empresa não identificada para este usuário.')),
+        );
         return;
       }
 
@@ -71,21 +71,19 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
 
       await userProvider.fetchUserProfile();
 
-      if (mounted) {
-        setState(() => _isProcessing = false);
-        _showSuccessDialog(context);
-      }
+      if (!mounted) return;
+      setState(() => _isProcessing = false);
+      _showSuccessDialog();
     } catch (e) {
-      if (mounted) {
-        setState(() => _isProcessing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Falha ao atualizar plano: $e')),
-        );
-      }
+      if (!mounted) return;
+      setState(() => _isProcessing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Falha ao atualizar plano: $e')),
+      );
     }
   }
 
-  void _showSuccessDialog(BuildContext context) {
+  void _showSuccessDialog() {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -244,7 +242,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (currentSub.planType == _selectedPlan)
-                NeumorphicContainer(
+                GlassCard(
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     alignment: Alignment.center,
@@ -258,28 +256,16 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                   ),
                 )
               else
-                ElevatedButton(
-                  onPressed: _isProcessing ? null : () => _simulatePurchase(context, userProvider),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: AppColors.slate800,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    elevation: 0,
-                  ),
-                  child: _isProcessing
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
-                      : Text(
-                          _selectedPlan == SaaSPlan.free
-                              ? 'Voltar para o plano Gratuito'
-                              : 'Assinar Plano ${_selectedPlan == SaaSPlan.pro ? "Silver" : "Gold"}',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
+                ActionButton(
+                  label: _isProcessing
+                      ? 'Processando...'
+                      : _selectedPlan == SaaSPlan.free
+                          ? 'Voltar para o plano Gratuito'
+                          : 'Assinar Plano ${_selectedPlan == SaaSPlan.pro ? "Silver" : "Gold"}',
+                  isExpanded: true,
+                  showChevrons: !_isProcessing && _selectedPlan != SaaSPlan.free,
+                  backgroundColor: AppColors.primary,
+                  onPressed: _isProcessing ? () {} : () => _simulatePurchase(userProvider),
                 ),
             ],
           ),
@@ -322,15 +308,14 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.15),
+                    color: AppColors.primary.withValues(alpha: 0.15),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   )
                 ]
               : null,
         ),
-        child: NeumorphicContainer(
-          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+        child: GlassCard(
           child: Container(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -350,7 +335,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.2),
+                          color: AppColors.primary.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
@@ -401,7 +386,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Row(
                         children: [
-                          const Icon(Icons.check_circle, size: 16, color: AppColors.success),
+                          const Icon(Icons.check_circle, size: 16, color: AppColors.primary),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -511,8 +496,8 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
 
   Widget _buildComparisonCell(String val) {
     Color? txtColor;
-    if (val == '✅') txtColor = AppColors.success;
-    if (val == '❌') txtColor = Colors.red;
+    if (val == '✅') txtColor = AppColors.primary;
+    if (val == '❌') txtColor = AppColors.slate600;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),

@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../services/firestore_notification_service.dart';
 import '../theme/app_typography.dart';
 import '../theme/app_colors.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/animated_list_item.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -20,9 +22,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: const Text('Notificações'),
         actions: [
@@ -116,58 +116,65 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               final date = timestamp?.toDate() ?? DateTime.now();
               final notificationId = notification['id'];
 
-              return Dismissible(
-                key: Key(notificationId),
-                background: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.red,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: 16),
-                  child: const Icon(Icons.delete, color: Colors.white),
-                ),
-                direction: DismissDirection.endToStart,
-                onDismissed: (_) => _deleteNotification(notificationId),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: isRead
-                        ? (isDark
-                              ? AppColors.surfaceDarkTheme
-                              : AppColors.surfaceLight)
-                        : (isDark
-                              ? AppColors.primary.withValues(alpha: 0.1)
-                              : AppColors.primary.withValues(alpha: 0.04)),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isRead
-                          ? (isDark ? AppColors.borderLightDark : AppColors.borderLight)
-                          : AppColors.primary.withValues(alpha: 0.3),
-                      width: 1,
+              return AnimatedListItem(
+                index: index,
+                child: Dismissible(
+                  key: Key(notificationId),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(16),
                     ),
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 16),
+                    child: const Icon(Icons.delete, color: Colors.white),
                   ),
-                  child: Material(
+                  direction: DismissDirection.endToStart,
+                  onDismissed: (_) => _deleteNotification(notificationId),
+                  child: GlassCard(
+                    padding: EdgeInsets.zero,
+                    borderRadius: 16,
+                    child: Material(
                     color: Colors.transparent,
                     child: ListTile(
                       contentPadding: const EdgeInsets.all(16),
-                      leading: CircleAvatar(
-                        backgroundColor: isRead
-                            ? (isDark ? AppColors.slate700 : AppColors.slate200)
-                            : AppColors.primary.withValues(alpha: 0.2),
-                        child: Icon(
-                          Icons.notifications,
-                          color: isRead
-                              ? (isDark ? AppColors.slate400 : AppColors.slate500)
-                              : AppColors.primary,
-                        ),
+                      leading: Stack(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: isRead
+                                ? AppColors.slate800
+                                : AppColors.primary.withValues(alpha: 0.2),
+                            child: Icon(
+                              Icons.notifications,
+                              color: isRead
+                                  ? AppColors.slate400
+                                  : AppColors.primary,
+                            ),
+                          ),
+                          if (!isRead)
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.backgroundDarkTheme,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       title: Text(
                         notification['title'] ?? 'Sem título',
                         style: AppTypography.bodyText.copyWith(
-                          fontWeight: isRead
-                              ? FontWeight.normal
-                              : FontWeight.bold,
-                          color: isDark ? Colors.white : AppColors.textPrimary,
+                          fontWeight: isRead ? FontWeight.normal : FontWeight.bold,
+                          color: Colors.white,
                         ),
                       ),
                       subtitle: Column(
@@ -179,9 +186,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               child: Text(
                                 notification['body'],
                                 style: AppTypography.caption.copyWith(
-                                  color: isDark
-                                      ? AppColors.slate300
-                                      : AppColors.slate600,
+                                  color: AppColors.slate300,
                                 ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -192,9 +197,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             child: Text(
                               DateFormat('dd/MM HH:mm').format(date),
                               style: AppTypography.captionSmall.copyWith(
-                                color: isDark
-                                    ? AppColors.slate500
-                                    : AppColors.slate400,
+                                color: AppColors.slate500,
                               ),
                             ),
                           ),
@@ -203,6 +206,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       onTap: () => _markAsRead(notificationId),
                     ),
                   ),
+                ),
                 ),
               );
             },

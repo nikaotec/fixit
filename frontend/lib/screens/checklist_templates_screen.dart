@@ -6,7 +6,7 @@ import '../theme/app_typography.dart';
 import '../services/firestore_checklist_service.dart';
 import 'create_checklist_template_screen.dart';
 import 'checklist_template_details_screen.dart';
-import '../widgets/neumorphic_container.dart';
+import '../presentation/widgets/glass_card.dart';
 
 class ChecklistTemplatesScreen extends StatefulWidget {
   const ChecklistTemplatesScreen({super.key});
@@ -102,9 +102,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
     final border = isDark ? AppColors.borderDefaultDark : AppColors.borderLight;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: const Text('Checklist Templates'),
         actions: [
@@ -137,7 +135,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
           });
         },
         backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add, color: Color(0xFF0D0D0D)),
       ),
     );
   }
@@ -184,9 +182,8 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
             });
           },
           borderRadius: BorderRadius.circular(16),
-          child: NeumorphicContainer(
+          child: GlassCard(
             padding: const EdgeInsets.all(16),
-            color: surface,
             borderRadius: 16,
             child: Row(
               children: [

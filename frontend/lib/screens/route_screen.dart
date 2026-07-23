@@ -5,14 +5,31 @@ import '../widgets/route_map_widget.dart';
 import '../widgets/order_route_card.dart';
 import '../theme/app_colors.dart';
 
-class RouteScreen extends StatefulWidget {
+class RouteScreen extends StatelessWidget {
   const RouteScreen({super.key});
 
   @override
-  State<RouteScreen> createState() => _RouteScreenState();
+  Widget build(BuildContext context) {
+    try {
+      Provider.of<RouteProvider>(context, listen: false);
+      return const _RouteScreenBody();
+    } catch (_) {
+      return ChangeNotifierProvider(
+        create: (_) => RouteProvider(),
+        child: const _RouteScreenBody(),
+      );
+    }
+  }
 }
 
-class _RouteScreenState extends State<RouteScreen> {
+class _RouteScreenBody extends StatefulWidget {
+  const _RouteScreenBody();
+
+  @override
+  State<_RouteScreenBody> createState() => _RouteScreenBodyState();
+}
+
+class _RouteScreenBodyState extends State<_RouteScreenBody> {
   @override
   void initState() {
     super.initState();
@@ -22,16 +39,21 @@ class _RouteScreenState extends State<RouteScreen> {
   }
 
   Future<void> _loadData() async {
-    final provider = context.read<RouteProvider>();
-    await provider.loadAssignedOrders();
-    if (mounted && provider.orders.isNotEmpty) {
-      await provider.calculateRoute();
+    try {
+      final provider = context.read<RouteProvider>();
+      await provider.loadAssignedOrders();
+      if (mounted && provider.orders.isNotEmpty) {
+        await provider.calculateRoute();
+      }
+    } catch (e) {
+      debugPrint('RouteProvider error in _loadData: $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: const Text('Minha Rota'),
         actions: [
@@ -108,7 +130,7 @@ class _RouteScreenState extends State<RouteScreen> {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: AppColors.slate100,
+                color: AppColors.surfaceDarkTheme,
                 child: Row(
                   children: [
                     Icon(Icons.info_outline, size: 16, color: AppColors.slate600),
@@ -176,8 +198,9 @@ class _RouteScreenState extends State<RouteScreen> {
             const SnackBar(content: Text('Rota iniciada!')),
           );
         },
-        icon: const Icon(Icons.play_arrow),
-        label: const Text('Iniciar Rota'),
+        backgroundColor: AppColors.primary,
+        icon: const Icon(Icons.play_arrow, color: Color(0xFF0D0D0D)),
+        label: const Text('Iniciar Rota', style: TextStyle(color: Color(0xFF0D0D0D), fontWeight: FontWeight.bold)),
       ),
     );
   }
@@ -191,6 +214,7 @@ class _OrderDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(title: const Text('Detalhes da OS')),
       body: Padding(
         padding: const EdgeInsets.all(16),

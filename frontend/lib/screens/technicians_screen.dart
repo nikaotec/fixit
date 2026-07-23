@@ -7,7 +7,9 @@ import '../theme/app_typography.dart';
 import '../providers/user_provider.dart';
 import '../services/firestore_technician_service.dart';
 import '../models/technician.dart';
-import '../widgets/neumorphic_container.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/animated_list_item.dart';
+import '../presentation/widgets/status_badge.dart' as widget_status;
 import '../widgets/voice_suffix_icon.dart';
 import 'technician_profile_screen.dart';
 
@@ -107,18 +109,20 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
                     ],
                   ),
                 ),
-                NeumorphicContainer(
+                Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 6,
                   ),
-                  color: isDark ? AppColors.slate900 : AppColors.surfaceLight,
-                  borderRadius: 20,
-                  isDebossed: true,
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF141414) : AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                  ),
                   child: Text(
                     '${_technicians.length} técnicos',
                     style: AppTypography.captionSmall.copyWith(
-                      color: subtitle,
+                      color: AppColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -359,19 +363,22 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
       itemBuilder: (_, index) {
         final tech = list[index];
         final isExternal = !_technicians.any((t) => t.id == tech.id);
-        return _TechnicianCard(
-          tech: tech,
-          surface: surface,
-          border: border,
-          text: text,
-          subtitle: subtitle,
-          isDark: isDark,
-          isFavorite: favoriteIds.contains(tech.id),
-          isExternal: isExternal,
-          onFavorite: () => _toggleFavorite(tech, favoriteIds),
-          onCall: () => _showSnack('Em breve: chamada'),
-          onProfile: () => _openProfile(tech),
-          onAssign: () => _showSnack('Em breve: atribuir ordem'),
+        return AnimatedListItem(
+          index: index,
+          child: _TechnicianCard(
+            tech: tech,
+            surface: surface,
+            border: border,
+            text: text,
+            subtitle: subtitle,
+            isDark: isDark,
+            isFavorite: favoriteIds.contains(tech.id),
+            isExternal: isExternal,
+            onFavorite: () => _toggleFavorite(tech, favoriteIds),
+            onCall: () => _showSnack('Em breve: chamada'),
+            onProfile: () => _openProfile(tech),
+            onAssign: () => _showSnack('Em breve: atribuir ordem'),
+          ),
         );
       },
     );
@@ -515,28 +522,33 @@ class _TechnicianCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onProfile,
-        child: NeumorphicContainer(
+        child: GlassCard(
           padding: const EdgeInsets.all(16),
-          color: surface,
           borderRadius: 16,
           child: Column(
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: statusColor.withValues(alpha: 0.15),
-                    backgroundImage: tech.avatarUrl != null
-                        ? NetworkImage(tech.avatarUrl!)
-                        : null,
-                    child: tech.avatarUrl == null
-                        ? Text(
-                            tech.name.isNotEmpty ? tech.name[0] : '?',
-                            style: AppTypography.subtitle2.copyWith(
-                              color: statusColor,
-                            ),
-                          )
-                        : null,
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.primary, width: 2),
+                    ),
+                    child: CircleAvatar(
+                      radius: 22,
+                      backgroundColor: statusColor.withValues(alpha: 0.15),
+                      backgroundImage: tech.avatarUrl != null
+                          ? NetworkImage(tech.avatarUrl!)
+                          : null,
+                      child: tech.avatarUrl == null
+                          ? Text(
+                              tech.name.isNotEmpty ? tech.name[0] : '?',
+                              style: AppTypography.subtitle2.copyWith(
+                                color: statusColor,
+                              ),
+                            )
+                          : null,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -554,7 +566,7 @@ class _TechnicianCard extends StatelessWidget {
                         Text(
                           tech.role,
                           style: AppTypography.caption.copyWith(
-                            color: subtitle,
+                            color: AppColors.primary,
                           ),
                         ),
                         if (tech.email != null && tech.email!.isNotEmpty) ...[
@@ -583,7 +595,7 @@ class _TechnicianCard extends StatelessWidget {
                         icon: Icon(
                           isFavorite ? Icons.star : Icons.star_border,
                           size: 18,
-                          color: isFavorite ? AppColors.warning : null,
+                          color: isFavorite ? AppColors.primary : null,
                         ),
                         tooltip: isFavorite
                             ? 'Remover favorito'
@@ -603,12 +615,12 @@ class _TechnicianCard extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.slate800 : AppColors.slate100,
+                        color: isDark ? const Color(0xFF141414) : AppColors.slate100,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.star, size: 14, color: AppColors.warning),
+                          const Icon(Icons.star, size: 14, color: AppColors.primary),
                           const SizedBox(width: 6),
                           Text(
                             tech.rating.toStringAsFixed(1),
@@ -629,7 +641,7 @@ class _TechnicianCard extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.slate800 : AppColors.slate100,
+                        color: isDark ? const Color(0xFF141414) : AppColors.slate100,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
@@ -648,7 +660,7 @@ class _TechnicianCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.slate800 : AppColors.slate100,
+                      color: isDark ? const Color(0xFF141414) : AppColors.slate100,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
@@ -662,12 +674,12 @@ class _TechnicianCard extends StatelessWidget {
                   const Spacer(),
                   IconButton(
                     onPressed: onProfile,
-                    icon: const Icon(Icons.person_outline, size: 18),
+                    icon: const Icon(Icons.person_outline, size: 18, color: AppColors.primary),
                     tooltip: 'Perfil',
                   ),
                   IconButton(
                     onPressed: onCall,
-                    icon: const Icon(Icons.call_outlined, size: 18),
+                    icon: const Icon(Icons.call_outlined, size: 18, color: AppColors.primary),
                     tooltip: 'Ligar',
                   ),
                   IconButton(
@@ -675,6 +687,7 @@ class _TechnicianCard extends StatelessWidget {
                     icon: const Icon(
                       Icons.assignment_turned_in_outlined,
                       size: 18,
+                      color: AppColors.primary,
                     ),
                     tooltip: 'Atribuir',
                   ),
@@ -695,19 +708,22 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: status.color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        status.label,
-        style: AppTypography.captionSmall.copyWith(
-          color: status.color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+    widget_status.StatusType st;
+    switch (status) {
+      case TechnicianStatus.available:
+        st = widget_status.StatusType.completed;
+        break;
+      case TechnicianStatus.busy:
+        st = widget_status.StatusType.pending;
+        break;
+      case TechnicianStatus.offline:
+        st = widget_status.StatusType.cancelled;
+        break;
+    }
+    return widget_status.StatusBadge(
+      status: st,
+      label: status.label,
+      fontSize: 11,
     );
   }
 }

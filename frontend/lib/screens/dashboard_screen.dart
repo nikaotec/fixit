@@ -4,6 +4,8 @@ import '../l10n/app_localizations.dart';
 import '../widgets/offline_banner.dart';
 import '../widgets/responsive_sidebar.dart';
 import '../presentation/widgets/voice_command_handler.dart';
+import '../../presentation/widgets/kpi_card.dart';
+import '../../presentation/widgets/animated_list_item.dart';
 import 'service_orders_screen.dart';
 import 'menu_screen.dart';
 import 'notifications_screen.dart';
@@ -24,12 +26,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor =
-        isDark ? AppColors.backgroundDarkTheme : AppColors.backgroundLight;
-    final surfaceColor =
-        isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight;
-    final borderColor =
-        isDark ? AppColors.borderDefaultDark : AppColors.borderLight;
+    final backgroundColor = AppColors.backgroundLight; // Always true black per new design system
+    final surfaceColor = AppColors.surfaceLight;
+    final borderColor = AppColors.borderLight;
 
     return VoiceCommandHandler(
       commands: {
@@ -89,6 +88,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               children: [
                 _buildDesktopHeader(surfaceColor, borderColor, isDark, l10n),
+                if (_selectedIndex == 0) _buildKpiGrid(l10n),
                 Expanded(
                   child: OfflineBanner(
                     child: _buildIndexedStack(),
@@ -125,7 +125,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : Colors.black,
+              color: Colors.white,
             ),
           ),
           Row(
@@ -135,8 +135,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 240,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.inputBackgroundDark : AppColors.inputBackground,
+                  color: AppColors.backgroundLight,
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
@@ -144,13 +145,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Icon(
                       Icons.search,
                       size: 20,
-                      color: isDark ? AppColors.textTertiaryDark : AppColors.textTertiary,
+                      color: AppColors.textTertiary,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Search...',
                       style: TextStyle(
-                        color: isDark ? AppColors.textTertiaryDark : AppColors.textTertiary,
+                        color: AppColors.textTertiary,
                         fontSize: 14,
                       ),
                     ),
@@ -158,19 +159,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(width: 24),
-              Icon(Icons.help_outline, color: isDark ? Colors.white : Colors.black),
+              Icon(Icons.help_outline, color: Colors.white),
               const SizedBox(width: 16),
-              Icon(Icons.notifications_none, color: isDark ? Colors.white : Colors.black),
+              Icon(Icons.notifications_none, color: Colors.white),
               const SizedBox(width: 24),
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: AppColors.secondary,
-                child: Text(
-                  'AD',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.primary, width: 2),
+                ),
+                child: CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                  child: Text(
+                    'AD',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ),
@@ -192,7 +199,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       backgroundColor: backgroundColor,
       body: SafeArea(
         child: OfflineBanner(
-          child: _buildIndexedStack(),
+          child: Column(
+            children: [
+              if (_selectedIndex == 0) _buildMobileHeader(l10n),
+              if (_selectedIndex == 0) _buildKpiGrid(l10n),
+              Expanded(child: _buildIndexedStack()),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: _buildBottomNavigationBar(
@@ -201,6 +214,101 @@ class _DashboardScreenState extends State<DashboardScreen> {
         surfaceColor,
         borderColor,
         l10n,
+      ),
+    );
+  }
+
+  Widget _buildMobileHeader(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.primary, width: 2),
+                ),
+                child: CircleAvatar(
+                  radius: 20,
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                  child: Text(
+                    'AD',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Bem-vindo de volta,',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.6),
+                      fontSize: 12,
+                    ),
+                  ),
+                  const Text(
+                    'Admin',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.notifications_none, color: Colors.white, size: 24),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKpiGrid(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Row(
+        children: [
+          Expanded(
+            child: AnimatedListItem(
+              index: 0,
+              child: KpiCard(
+                icon: Icons.pending_actions,
+                value: '12',
+                label: 'Pendentes',
+                accentColor: AppColors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: AnimatedListItem(
+              index: 1,
+              child: KpiCard(
+                icon: Icons.check_circle_outline,
+                value: '48',
+                label: 'Concluídas',
+                accentColor: Colors.green,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

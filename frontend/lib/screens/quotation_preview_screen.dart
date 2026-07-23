@@ -4,8 +4,8 @@ import '../models/quotation_model.dart';
 import '../services/firestore_quotation_service.dart';
 import '../theme/app_typography.dart';
 import '../theme/app_colors.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_button.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 import 'package:intl/intl.dart';
 import 'quotation_approval_screen.dart';
 
@@ -93,9 +93,7 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
 
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: isDark
-            ? AppColors.backgroundDark
-            : AppColors.backgroundLight,
+        backgroundColor: AppColors.backgroundDarkTheme,
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -114,9 +112,7 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
     final total = subtotalParts + subtotalLabor - (q.discount ?? 0.0);
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDark
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: Text(
           'Pré-visualização do Orçamento',
@@ -136,9 +132,8 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header Info
-            NeumorphicContainer(
+            GlassCard(
               padding: const EdgeInsets.all(16),
-              color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -219,9 +214,8 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
 
             const SizedBox(height: 24),
             // Totals
-            NeumorphicContainer(
+            GlassCard(
               padding: const EdgeInsets.all(16),
-              color: isDark ? AppColors.slate900 : AppColors.slate100,
               child: Column(
                 children: [
                   Row(
@@ -276,20 +270,14 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
             ),
 
             const SizedBox(height: 32),
-            NeumorphicButton(
+            ActionButton(
               onPressed: _sendToClient,
-              isPrimary: true,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.send_rounded, color: Colors.white),
-                  const SizedBox(width: 8),
-                  Text(AppLocalizations.of(context)!.sendToClient),
-                ],
-              ),
+              label: AppLocalizations.of(context)!.sendToClient,
+              leadingIcon: Icons.send_rounded,
+              isExpanded: true,
             ),
             const SizedBox(height: 12),
-            NeumorphicButton(
+            ActionButton(
               onPressed: () async {
                 final approved = await Navigator.push<bool>(
                   context,
@@ -303,19 +291,10 @@ class _QuotationPreviewScreenState extends State<QuotationPreviewScreen> {
                   _loadQuotation(); // Recarrega para exibir o status atualizado
                 }
               },
-              isPrimary: false,
-              color: AppColors.success,
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.draw, color: Colors.white),
-                  SizedBox(width: 8),
-                  Text(
-                    'Aprovar Agora (Assinatura Digital)',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ],
-              ),
+              label: 'Aprovar Agora (Assinatura Digital)',
+              leadingIcon: Icons.draw,
+              backgroundColor: AppColors.successDarkTheme,
+              isExpanded: true,
             ),
           ],
         ),

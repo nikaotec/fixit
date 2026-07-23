@@ -6,8 +6,8 @@ import '../models/order.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../l10n/app_localizations.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_button.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 import '../widgets/equipment_qr_dialog.dart';
 
 class EquipmentDetailsScreen extends StatefulWidget {
@@ -47,9 +47,7 @@ class _EquipmentDetailsScreenState extends State<EquipmentDetailsScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: Text(
           l10n.equipmentInventory,
@@ -77,26 +75,13 @@ class _EquipmentDetailsScreenState extends State<EquipmentDetailsScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: NeumorphicButton(
+          child: ActionButton(
             onPressed: () {
               EquipmentQrDialog.show(context, widget.equipmentMap);
             },
-            isPrimary: true,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.qr_code, color: Colors.white),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.generateQr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
+            label: l10n.generateQr,
+            leadingIcon: Icons.qr_code,
+            isExpanded: true,
           ),
         ),
       ),
@@ -104,8 +89,7 @@ class _EquipmentDetailsScreenState extends State<EquipmentDetailsScreen> {
   }
 
   Widget _buildInfoCard(bool isDark, AppLocalizations l10n) {
-    return NeumorphicContainer(
-      color: isDark ? const Color(0xFF1E2A37) : Colors.white,
+    return GlassCard(
       padding: const EdgeInsets.all(20),
       borderRadius: 16,
       child: Column(
@@ -287,8 +271,7 @@ class _EquipmentDetailsScreenState extends State<EquipmentDetailsScreen> {
 
   Widget _buildMapCard(bool isDark, AppLocalizations l10n) {
     if (_equipment.latitude == null || _equipment.longitude == null) {
-      return NeumorphicContainer(
-        color: isDark ? const Color(0xFF1E2A37) : Colors.white,
+      return GlassCard(
         padding: const EdgeInsets.all(20),
         borderRadius: 16,
         child: Column(
@@ -309,8 +292,7 @@ class _EquipmentDetailsScreenState extends State<EquipmentDetailsScreen> {
 
     final coordinates = LatLng(_equipment.latitude!, _equipment.longitude!);
 
-    return NeumorphicContainer(
-      color: isDark ? const Color(0xFF1E2A37) : Colors.white,
+    return GlassCard(
       padding: const EdgeInsets.all(8),
       borderRadius: 16,
       child: Column(

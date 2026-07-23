@@ -10,6 +10,7 @@ import 'package:fixit/theme/app_typography.dart';
 import 'package:fixit/data/repositories/tracking_repository.dart';
 import 'package:fixit/core/di/injection.dart';
 import 'package:fixit/models/order_event.dart';
+import 'package:fixit/presentation/widgets/glass_card.dart';
 
 class OrderTrackingScreen extends StatefulWidget {
   final String orderId;
@@ -131,16 +132,13 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight;
-    final cardBorder = isDark ? AppColors.borderLightDark : AppColors.borderLight;
-    final textPrimary = isDark ? Colors.white : AppColors.textPrimary;
-    final textSecondary = isDark ? AppColors.slate300 : AppColors.slate600;
+    final cardBg = AppColors.surfaceDarkTheme;
+    final cardBorder = AppColors.borderLightDark;
+    final textPrimary = Colors.white;
+    final textSecondary = AppColors.slate300;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: const Text('Acompanhamento'),
       ),
@@ -148,13 +146,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Container(
+            child: GlassCard(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: cardBg,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: cardBorder, width: 1),
-              ),
+              borderRadius: 8,
               child: Row(
                 children: [
                   Container(
@@ -197,12 +191,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: cardBorder, width: 1),
-                ),
-                clipBehavior: Clip.antiAlias,
+              child: GlassCard(
+                padding: EdgeInsets.zero,
+                borderRadius: 8,
                 child: FlutterMap(
                   options: MapOptions(
                     initialCenter: _technicianLocation ?? const LatLng(-23.5, -46.6),
@@ -210,9 +201,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   ),
                   children: [
                     TileLayer(
-                      urlTemplate: isDark
-                          ? 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'
-                          : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      urlTemplate:
+                          'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
                       userAgentPackageName: 'com.fixit.app',
                     ),
                     if (_technicianLocation != null)
@@ -244,13 +234,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            child: Container(
+            child: GlassCard(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: cardBg,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: cardBorder, width: 1),
-              ),
+              borderRadius: 8,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -291,8 +277,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                                 Container(
                                   width: 8,
                                   height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
+                                  decoration: BoxDecoration(
+                                    color: index == 0 ? AppColors.primary : AppColors.slate600,
                                     shape: BoxShape.circle,
                                   ),
                                 ),

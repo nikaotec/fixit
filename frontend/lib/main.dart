@@ -12,6 +12,11 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'firebase_options.dart';
 import 'providers/user_provider.dart';
 import 'presentation/providers/route_provider.dart';
+import 'presentation/providers/schedule_provider.dart';
+import 'presentation/screens/agenda_screen.dart';
+import 'presentation/screens/availability_config_screen.dart';
+import 'presentation/screens/assign_order_screen.dart';
+import 'presentation/screens/manager_monitoring_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/splash_screen.dart';
 import 'presentation/widgets/voice_command_overlay.dart';
@@ -63,6 +68,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => UserProvider()..tryAutoLogin()),
         ChangeNotifierProvider(create: (_) => RouteProvider()),
+        ChangeNotifierProvider(create: (_) => ScheduleProvider()),
       ],
       child: const MyApp(),
     ),
@@ -138,6 +144,24 @@ class _MyAppState extends State<MyApp> {
           GoRoute(
             path: '/technician-search',
             builder: (context, state) => const TechnicianSearchScreen(),
+          ),
+          GoRoute(
+            path: '/agenda',
+            builder: (context, state) => const AgendaScreen(),
+          ),
+          GoRoute(
+            path: '/agenda/config',
+            builder: (context, state) => const AvailabilityConfigScreen(),
+          ),
+          GoRoute(
+            path: '/agenda/monitoring',
+            builder: (context, state) => const ManagerMonitoringScreen(),
+          ),
+          GoRoute(
+            path: '/agenda/assign/:orderId',
+            builder: (context, state) => AssignOrderScreen(
+              orderId: state.pathParameters['orderId']!,
+            ),
           ),
         ],
         redirect: (context, state) {

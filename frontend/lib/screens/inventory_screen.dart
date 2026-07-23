@@ -9,6 +9,8 @@ import 'maintenance_execution_entry_screen.dart';
 import '../widgets/equipment_qr_dialog.dart';
 import '../widgets/neumorphic_container.dart';
 import '../widgets/voice_suffix_icon.dart';
+import '../presentation/widgets/animated_list_item.dart';
+import '../presentation/widgets/glass_card.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -141,7 +143,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
     return Scaffold(
       backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
+          ? Colors.black
           : AppColors.backgroundLight,
       body: SafeArea(
         bottom: false,
@@ -225,11 +227,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         ), // Bottom padding for FAB
                         itemCount: _filteredList.length,
                         itemBuilder: (context, index) {
-                          return _buildEquipmentCard(
-                            context,
-                            _filteredList[index],
-                            isDark,
-                            l10n,
+                          return AnimatedListItem(
+                            index: index,
+                            child: _buildEquipmentCard(
+                              context,
+                              _filteredList[index],
+                              isDark,
+                              l10n,
+                            ),
                           );
                         },
                       ),
@@ -289,7 +294,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   ) {
     return Container(
       decoration: BoxDecoration(
-        color: (isDark ? AppColors.backgroundDarkTheme : Colors.white)
+        color: (isDark ? Colors.black : Colors.white)
             .withValues(alpha: 0.8),
         border: Border(
           bottom: BorderSide(
@@ -339,11 +344,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: NeumorphicContainer(
-        padding: EdgeInsets.zero,
-        color: isDark ? const Color(0xFF1E2A37) : Colors.white,
-        borderRadius: 12,
-        isDebossed: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E2A37) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.transparent,
+          ),
+        ),
         child: SizedBox(
           height: 48,
           child: Row(
@@ -396,10 +404,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildFilterChip(String label, bool isDark) {
-    return NeumorphicContainer(
+    return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: isDark ? const Color(0xFF1E2A37) : Colors.white,
-      borderRadius: 18,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E2A37) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: AppColors.primary,
+        ),
+      ),
       child: Row(
         children: [
           Text(
@@ -430,26 +443,24 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final status = 'Operational'; // Mock status if not in payload
     final statusColor = Colors.green;
 
-    return InkWell(
-      onTap: () async {
-        final result = await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => EquipmentDetailsScreen(equipmentMap: item),
-          ),
-        );
-        if (result == true) {
-          _loadEquipment();
-        }
-      },
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: NeumorphicContainer(
-          padding: const EdgeInsets.all(12),
-          color: isDark ? const Color(0xFF192633) : Colors.white,
-          borderRadius: 12,
-          child: Row(
-            children: [
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        padding: const EdgeInsets.all(12),
+        borderRadius: 20,
+        onTap: () async {
+          final result = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => EquipmentDetailsScreen(equipmentMap: item),
+            ),
+          );
+          if (result == true) {
+            _loadEquipment();
+          }
+        },
+        child: Row(
+          children: [
               // Image / Placeholder
               Container(
                 width: 80,
@@ -584,7 +595,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

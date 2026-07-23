@@ -21,9 +21,8 @@ import '../services/voice_preferences.dart';
 import '../theme/app_colors.dart';
 import 'package:printing/printing.dart';
 import '../theme/app_typography.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_input.dart';
-import '../widgets/neumorphic_button.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 
 class ExecutionReviewScreen extends StatefulWidget {
   final String orderId;
@@ -220,10 +219,11 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.reviewExecution)),
+      backgroundColor: const Color(0xFF0D0D0D),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.reviewExecution),
+        backgroundColor: const Color(0xFF0D0D0D),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
@@ -243,56 +243,33 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             ],
             _buildSignatureSection(isDark),
             const SizedBox(height: 32),
-            NeumorphicButton(
+            ElevatedButton.icon(
               onPressed: _isSaving ? () {} : _sharePdf,
-              isPrimary: false,
-              isSolid: false,
-              isDisabled: _isSaving,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.picture_as_pdf, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Visualizar PDF da OS',
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              icon: const Icon(Icons.picture_as_pdf, color: Color(0xFFFF6D00)),
+              label: const Text(
+                'Visualizar PDF da OS',
+                style: TextStyle(color: Color(0xFFFF6D00)),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1A1A1A),
+                minimumSize: const Size.fromHeight(56),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            NeumorphicButton(
-              onPressed: _isSaving ? () {} : _finalizeExecution,
-              isPrimary: true,
-              isSolid: true,
-              isDisabled: _isSaving,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _isSaving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.check_circle_outline,
-                          color: Colors.white,
-                        ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _isSaving ? 'Salvando...' : 'Confirmar e finalizar',
-                    style: const TextStyle(color: Colors.white),
+            _isSaving
+                ? const Center(
+                    child: CircularProgressIndicator(color: Color(0xFFFF6D00)),
+                  )
+                : ActionButton(
+                    onPressed: _finalizeExecution,
+                    label: 'Confirmar e finalizar',
+                    leadingIcon: Icons.check_circle_outline,
+                    isExpanded: true,
+                    backgroundColor: const Color(0xFFFF6D00),
                   ),
-                ],
-              ),
-            ),
           ],
         ),
       ),
@@ -300,9 +277,8 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildSummaryCard(bool isDark) {
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -331,50 +307,54 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
         Navigator.pop(context, item.id);
       },
       borderRadius: BorderRadius.circular(10),
-      child: NeumorphicContainer(
+      child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(12),
-        isDebossed: true,
-        color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
-        borderRadius: 10,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    item.descricao,
-                    style: AppTypography.bodyText.copyWith(
-                      color: isDark ? Colors.white : AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
+        child: GlassCard(
+          padding: const EdgeInsets.all(12),
+          borderRadius: 10,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.descricao,
+                      style: AppTypography.bodyText.copyWith(
+                        color: isDark ? Colors.white : AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.primary),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              done ? 'Marcado como feito' : 'Não marcado',
-              style: AppTypography.caption.copyWith(
-                color: done ? AppColors.success : AppColors.danger,
+                  const Icon(
+                    Icons.arrow_forward_ios,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
+                ],
               ),
-            ),
-            if (observation.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                'Obs: $observation',
+                done ? 'Marcado como feito' : 'Não marcado',
+                style: AppTypography.caption.copyWith(
+                  color: done ? AppColors.success : AppColors.danger,
+                ),
+              ),
+              if (observation.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Obs: $observation',
+                  style: AppTypography.caption.copyWith(color: subtitle),
+                ),
+              ],
+              const SizedBox(height: 6),
+              Text(
+                'Evidências: $evidenceCount',
                 style: AppTypography.caption.copyWith(color: subtitle),
               ),
             ],
-            const SizedBox(height: 6),
-            Text(
-              'Evidências: $evidenceCount',
-              style: AppTypography.caption.copyWith(color: subtitle),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -383,9 +363,8 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   Widget _buildFinalObservation(bool isDark) {
     final isMaintenance = _isMaintenance();
     final l10n = AppLocalizations.of(context);
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -400,16 +379,38 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          NeumorphicInput(
+          TextFormField(
             controller: _finalObservationController,
             maxLines: 3,
-            isSolid: true,
-            hintText: isMaintenance
-                ? 'Descreva o que foi feito...'
-                : 'Detalhe o serviço realizado...',
-            labelText: isMaintenance
-                ? 'Descreva o que foi feito...'
-                : 'Detalhe o serviço realizado...',
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: isMaintenance
+                  ? 'Descreva o que foi feito...'
+                  : 'Detalhe o serviço realizado...',
+              labelText: isMaintenance
+                  ? 'Descreva o que foi feito...'
+                  : 'Detalhe o serviço realizado...',
+              labelStyle: const TextStyle(color: Colors.grey),
+              hintStyle: const TextStyle(color: Colors.grey),
+              filled: true,
+              fillColor: const Color(0xFF1A1A1A),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+              ),
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -474,9 +475,8 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildExecutionPhotos(bool isDark) {
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -570,9 +570,8 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildSignatureSection(bool isDark) {
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -798,9 +797,8 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildUsedPartsSection(bool isDark) {
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -887,7 +885,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
           ),
           if (_usedParts.isNotEmpty) ...[
             const SizedBox(height: 16),
-            NeumorphicButton(
+            ElevatedButton.icon(
               onPressed: () {
                 Navigator.push(
                   context,
@@ -912,21 +910,23 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
                   ),
                 );
               },
-              isPrimary: false,
-              color: AppColors.warning,
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.request_quote_rounded, color: Colors.white),
-                  SizedBox(width: 8),
-                  Text(
-                    'Gerar Orçamento Oficial',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              icon: const Icon(
+                Icons.request_quote_rounded,
+                color: Colors.white,
+              ),
+              label: const Text(
+                'Gerar Orçamento Oficial',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.warning,
+                minimumSize: const Size.fromHeight(56),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                ),
               ),
             ),
           ],
@@ -979,13 +979,36 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  NeumorphicInput(
+                  TextFormField(
                     controller: queryController,
-                    labelText: 'Buscar peça',
-                    hintText: 'Nome ou código',
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.search),
-                      onPressed: performSearch,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      labelText: 'Buscar peça',
+                      hintText: 'Nome ou código',
+                      labelStyle: const TextStyle(color: Colors.grey),
+                      hintStyle: const TextStyle(color: Colors.grey),
+                      filled: true,
+                      fillColor: const Color(0xFF1A1A1A),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+                      ),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.search, color: Colors.grey),
+                        onPressed: performSearch,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -1056,10 +1079,33 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              NeumorphicInput(
+              TextFormField(
                 controller: queryController,
-                labelText: 'Qual peça você precisa?',
-                hintText: 'Ex: Filtro de óleo',
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: 'Qual peça você precisa?',
+                  hintText: 'Ex: Filtro de óleo',
+                  labelStyle: const TextStyle(color: Colors.grey),
+                  hintStyle: const TextStyle(color: Colors.grey),
+                  filled: true,
+                  fillColor: const Color(0xFF1A1A1A),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
               Wrap(

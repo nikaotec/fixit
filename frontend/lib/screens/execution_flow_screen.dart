@@ -31,6 +31,8 @@ import '../widgets/mandatory_photo_widget.dart';
 import 'execution_review_screen.dart';
 import 'execution_report_preview_screen.dart';
 import '../presentation/widgets/voice_command_handler.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 
 class ExecutionFlowScreen extends StatefulWidget {
   final String? orderId;
@@ -500,7 +502,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
       },
       child: Scaffold(
         backgroundColor: isDark
-            ? AppColors.backgroundDarkTheme
+            ? Colors.black
             : AppColors.backgroundLight,
         appBar: AppBar(title: Text(title)),
       body: Stack(
@@ -527,15 +529,13 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                           if (_currentStep == 1) ...[
                             _buildServiceDescription(isDark),
                             const SizedBox(height: 20),
-                            NeumorphicButton(
+                            ActionButton(
                               onPressed: () {
                                 setState(() {
                                   _currentStep = isMaintenance ? 2 : 3;
                                 });
                               },
-                              isPrimary: true,
-                              isSolid: true,
-                              child: Text(AppLocalizations.of(context)!.advanceChecklist),
+                              label: AppLocalizations.of(context)!.advanceChecklist,
                             ),
                           ],
                           if (_currentStep == 2 && isMaintenance) ...[
@@ -552,12 +552,10 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
-                                  child: NeumorphicButton(
+                                  child: ActionButton(
                                     onPressed: () =>
                                         setState(() => _currentStep = 3),
-                                    isPrimary: true,
-                                    isSolid: true,
-                                    child: Text(AppLocalizations.of(context)!.advanceReview),
+                                    label: AppLocalizations.of(context)!.advanceReview,
                                   ),
                                 ),
                               ],
@@ -567,7 +565,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                             NeumorphicContainer(
                               padding: const EdgeInsets.all(16),
                               color: isDark
-                                  ? AppColors.surfaceDarkTheme
+                                  ? const Color(0xFF1E2A37)
                                   : AppColors.surfaceLight,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -683,7 +681,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      color: isDark ? const Color(0xFF1E2A37) : AppColors.surfaceLight,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: List.generate(totalSteps, (index) {
@@ -710,7 +708,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
     final isMaintenance = _isMaintenanceOrder();
     return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      color: isDark ? const Color(0xFF1E2A37) : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -823,31 +821,11 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
             ],
             const SizedBox(height: 12),
           ],
-          NeumorphicButton(
+          ActionButton(
             onPressed: _isStarting ? () {} : _startExecution,
-            isPrimary: true,
-            isSolid: true, // Flat contrast button for ease of use
-            borderRadius: 12,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _isStarting
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.play_arrow, color: Colors.white),
-                const SizedBox(width: 8),
-                Text(
-                  _isStarting ? 'Iniciando...' : 'Iniciar',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ],
-            ),
+            label: _isStarting ? 'Iniciando...' : 'Iniciar',
+            leadingIcon: _isStarting ? null : Icons.play_arrow,
+            isExpanded: true,
           ),
         ],
       ),
@@ -857,7 +835,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
   Widget _buildExecutionHeader(bool isDark) {
     return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      color: isDark ? const Color(0xFF1E2A37) : AppColors.surfaceLight,
       borderRadius: 12,
       child: Row(
         children: [
@@ -920,7 +898,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
 
     return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      color: isDark ? const Color(0xFF1E2A37) : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -994,7 +972,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
 
     return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      color: isDark ? const Color(0xFF1E2A37) : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1266,7 +1244,7 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
 
   Widget _buildReviewButton() {
     final bool canReview = _canReview();
-    return NeumorphicButton(
+    return ActionButton(
       onPressed: canReview
           ? _openReview
           : () {
@@ -1278,24 +1256,17 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
                 );
               }
             },
-      isPrimary: true,
-      isSolid: true,
-      isDisabled: !canReview,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.check_circle_outline, color: Colors.white),
-          const SizedBox(width: 8),
-          Text(AppLocalizations.of(context)!.reviewAndComplete, style: const TextStyle(color: Colors.white)),
-        ],
-      ),
+      label: AppLocalizations.of(context)!.reviewAndComplete,
+      leadingIcon: Icons.check_circle_outline,
+      isExpanded: true,
+      backgroundColor: canReview ? AppColors.primary : Colors.grey,
     );
   }
 
   Widget _buildFinalizedActions(bool isDark) {
     return NeumorphicContainer(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+      color: isDark ? const Color(0xFF1E2A37) : AppColors.surfaceLight,
       borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

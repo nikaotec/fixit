@@ -4,8 +4,8 @@ import '../models/quotation_model.dart';
 import '../services/firestore_quotation_service.dart';
 import '../theme/app_typography.dart';
 import '../theme/app_colors.dart';
-import '../widgets/neumorphic_container.dart';
-import '../widgets/neumorphic_button.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 import '../widgets/voice_suffix_icon.dart';
 
 class QuotationEditorScreen extends StatefulWidget {
@@ -69,9 +69,7 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDark
-          : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: Text(
           'Orçamento Rápid',
@@ -107,23 +105,11 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
                   (entry) => _buildItemCard(entry.key, entry.value, isDark),
                 ),
                 const SizedBox(height: 8),
-                NeumorphicButton(
+                ActionButton(
                   onPressed: _showAddPartDialog,
-                  isPrimary: false,
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.add_shopping_cart, color: AppColors.primary),
-                      SizedBox(width: 8),
-                      Text(
-                        'Busca Inteligente de Peças',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
+                  label: 'Busca Inteligente de Peças',
+                  leadingIcon: Icons.add_shopping_cart,
+                  isExpanded: true,
                 ),
 
                 const SizedBox(height: 24),
@@ -132,33 +118,22 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
                   (entry) => _buildLaborCard(entry.key, entry.value, isDark),
                 ),
                 const SizedBox(height: 8),
-                NeumorphicButton(
+                ActionButton(
                   onPressed: _showAddLaborDialog,
-                  isPrimary: false,
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.handyman, color: AppColors.primary),
-                      SizedBox(width: 8),
-                      Text(
-                        'Adicionar Serviço',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
+                  label: 'Adicionar Serviço',
+                  leadingIcon: Icons.handyman,
+                  isExpanded: true,
                 ),
 
                 const SizedBox(height: 24),
                 _buildTotalsCard(isDark),
 
                 const SizedBox(height: 32),
-                NeumorphicButton(
+                ActionButton(
                   onPressed: _saveAndPreview,
-                  isPrimary: true,
-                  child: Text(AppLocalizations.of(context)!.saveAndViewPrint),
+                  label: AppLocalizations.of(context)!.saveAndViewPrint,
+                  isExpanded: true,
+                  showChevrons: true,
                 ),
               ],
             ),
@@ -179,88 +154,89 @@ class _QuotationEditorScreenState extends State<QuotationEditorScreen> {
   }
 
   Widget _buildItemCard(int index, QuotationItem item, bool isDark) {
-    return NeumorphicContainer(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  style: AppTypography.bodyText.copyWith(
-                    fontWeight: FontWeight.bold,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.name,
+                    style: AppTypography.bodyText.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Qtd: ${item.quantity}  |  Unitário: R\$ ${item.price.toStringAsFixed(2)}',
-                  style: AppTypography.caption,
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    'Qtd: ${item.quantity}  |  Unitário: R\$ ${item.price.toStringAsFixed(2)}',
+                    style: AppTypography.caption,
+                  ),
+                ],
+              ),
             ),
-          ),
-          Text(
-            'R\$ ${item.total.toStringAsFixed(2)}',
-            style: AppTypography.headline3.copyWith(
-              fontSize: 16,
-              color: AppColors.primary,
+            Text(
+              'R\$ ${item.total.toStringAsFixed(2)}',
+              style: AppTypography.headline3.copyWith(
+                fontSize: 16,
+                color: AppColors.primary,
+              ),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-            onPressed: () => setState(() => _items.removeAt(index)),
-          ),
-        ],
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+              onPressed: () => setState(() => _items.removeAt(index)),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildLaborCard(int index, QuotationLabor labor, bool isDark) {
-    return NeumorphicContainer(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      color: isDark ? AppColors.slate800 : AppColors.surfaceLight,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  labor.description,
-                  style: AppTypography.bodyText.copyWith(
-                    fontWeight: FontWeight.bold,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    labor.description,
+                    style: AppTypography.bodyText.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text('${labor.hours} ${AppLocalizations.of(context)!.hours}', style: AppTypography.caption),
-              ],
+                  const SizedBox(height: 4),
+                  Text('${labor.hours} ${AppLocalizations.of(context)!.hours}', style: AppTypography.caption),
+                ],
+              ),
             ),
-          ),
-          Text(
-            'R\$ ${labor.total.toStringAsFixed(2)}',
-            style: AppTypography.headline3.copyWith(
-              fontSize: 16,
-              color: AppColors.primary,
+            Text(
+              'R\$ ${labor.total.toStringAsFixed(2)}',
+              style: AppTypography.headline3.copyWith(
+                fontSize: 16,
+                color: AppColors.primary,
+              ),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-            onPressed: () => setState(() => _laborItems.removeAt(index)),
-          ),
-        ],
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+              onPressed: () => setState(() => _laborItems.removeAt(index)),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildTotalsCard(bool isDark) {
-    return NeumorphicContainer(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      color: isDark ? AppColors.slate900 : AppColors.slate100,
       child: Column(
         children: [
           _buildTotalRow('Subtotal Peças', _subtotalParts, isDark),

@@ -11,6 +11,10 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/ai_suggestion_modal.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/animated_list_item.dart';
+import '../presentation/widgets/status_badge.dart' as badge;
+import '../presentation/widgets/action_button.dart';
 import '../models/order.dart';
 import '../services/firestore_order_service.dart';
 import '../services/firestore_technician_service.dart';
@@ -103,44 +107,45 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       backgroundColor: isDark
           ? AppColors.backgroundDarkTheme
           : AppColors.backgroundLight,
-      appBar: AppBar(title: Text(l10n.orderDetailsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.orderDetailsTitle, style: const TextStyle(color: Colors.white)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(isDark, currentUserId, l10n),
+            AnimatedListItem(
+              index: 0,
+              child: _buildHeader(isDark, currentUserId, l10n),
+            ),
             const SizedBox(height: 16),
-            _buildMapCard(isDark, l10n),
+            AnimatedListItem(
+              index: 1,
+              child: _buildMapCard(isDark, l10n),
+            ),
             const SizedBox(height: 16),
-            _buildChecklistCard(isDark, l10n),
+            AnimatedListItem(
+              index: 2,
+              child: _buildChecklistCard(isDark, l10n),
+            ),
             const SizedBox(height: 16),
-            _buildTechnicianCard(isDark, currentUserId, l10n),
+            AnimatedListItem(
+              index: 3,
+              child: _buildTechnicianCard(isDark, currentUserId, l10n),
+            ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _showStartMaintenanceOptions,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.success,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.play_arrow, color: Colors.white),
-                  const SizedBox(width: 8),
-                  Text(
-                    l10n.startMaintenance,
-                    style: AppTypography.button.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+            AnimatedListItem(
+              index: 4,
+              child: ActionButton(
+                label: l10n.startMaintenance,
+                leadingIcon: Icons.play_arrow,
+                onPressed: _showStartMaintenanceOptions,
+                isExpanded: true,
+                backgroundColor: AppColors.primary,
               ),
             ),
           ],
@@ -156,16 +161,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   ) {
     final roleLabel = _roleLabelForOrder(_order, currentUserId, l10n);
     final typeLabel = _orderTypeLabel(l10n);
-    final cardBg = isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight;
-    final cardBorder = isDark ? AppColors.borderLightDark : AppColors.borderLight;
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: cardBorder, width: 1),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -226,7 +224,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _badge(_statusLabel(_order.status, l10n), isDark),
+              badge.StatusBadge(
+                status: _mapStatus(_statusLabel(_order.status, l10n)),
+                label: _statusLabel(_order.status, l10n),
+              ),
               _chip(_order.priority, isDark),
               _chip(typeLabel, isDark),
               _chip(l10n.orderNumberLabel(_order.id), isDark),
@@ -260,24 +261,23 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   Widget _buildMapCard(bool isDark, AppLocalizations l10n) {
     final LatLng? coords = _coords;
-    final cardBg = isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight;
-    final cardBorder = isDark ? AppColors.borderLightDark : AppColors.borderLight;
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: cardBorder, width: 1),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.clientAndLocation,
-            style: AppTypography.subtitle1.copyWith(
-              color: isDark ? Colors.white : AppColors.textPrimary,
-            ),
+          Row(
+            children: [
+              const Icon(Icons.location_on, color: AppColors.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                l10n.clientAndLocation,
+                style: AppTypography.subtitle1.copyWith(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Container(
@@ -333,26 +333,25 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   Widget _buildChecklistCard(bool isDark, AppLocalizations l10n) {
     final isMaintenance = _order.orderType == 'MANUTENCAO';
-    final cardBg = isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight;
-    final cardBorder = isDark ? AppColors.borderLightDark : AppColors.borderLight;
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: cardBorder, width: 1),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            isMaintenance
-                ? l10n.assignedChecklist
-                : l10n.problemDescriptionLabel,
-            style: AppTypography.subtitle1.copyWith(
-              color: isDark ? Colors.white : AppColors.textPrimary,
-            ),
+          Row(
+            children: [
+              Icon(isMaintenance ? Icons.checklist : Icons.report_problem, color: AppColors.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                isMaintenance
+                    ? l10n.assignedChecklist
+                    : l10n.problemDescriptionLabel,
+                style: AppTypography.subtitle1.copyWith(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Text(
@@ -396,16 +395,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     AppLocalizations l10n,
   ) {
     final roleLabel = _roleLabelForOrder(_order, currentUserId, l10n);
-    final cardBg = isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight;
-    final cardBorder = isDark ? AppColors.borderLightDark : AppColors.borderLight;
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: cardBorder, width: 1),
-      ),
       child: Column(
         children: [
           Row(
@@ -645,69 +637,16 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     );
   }
 
-  Widget _badge(String status, bool isDark) {
-    Color bg;
-    Color text;
-    Color border;
-    IconData icon;
+  badge.StatusType _mapStatus(String status) {
     final normalized = status.toLowerCase();
     if (normalized.contains('atras') || normalized.contains('cancel')) {
-      bg = isDark ? AppColors.statusFailedBgDark : AppColors.statusFailedBg;
-      text = isDark
-          ? AppColors.statusFailedTextDark
-          : AppColors.statusFailedText;
-      border = text;
-      icon = Icons.warning_amber_rounded;
+      return badge.StatusType.failed;
     } else if (normalized.contains('andamento')) {
-      bg = isDark
-          ? AppColors.statusInProgressBgDark
-          : AppColors.statusInProgressBg;
-      text = isDark
-          ? AppColors.statusInProgressTextDark
-          : AppColors.statusInProgressText;
-      border = text;
-      icon = Icons.settings;
-    } else if (normalized.contains('conclu') ||
-        normalized.contains('finaliz')) {
-      bg = isDark
-          ? AppColors.statusCompletedBgDark
-          : AppColors.statusCompletedBg;
-      text = isDark
-          ? AppColors.statusCompletedTextDark
-          : AppColors.statusCompletedText;
-      border = text;
-      icon = Icons.check_circle_outline;
-    } else {
-      bg = isDark ? AppColors.statusPendingBgDark : AppColors.statusPendingBg;
-      text = isDark
-          ? AppColors.statusPendingTextDark
-          : AppColors.statusPendingText;
-      border = text;
-      icon = Icons.schedule;
+      return badge.StatusType.inProgress;
+    } else if (normalized.contains('conclu') || normalized.contains('finaliz')) {
+      return badge.StatusType.completed;
     }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: border, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: text),
-          const SizedBox(width: 4),
-          Text(
-            status,
-            style: AppTypography.captionSmall.copyWith(
-              color: text,
-              fontWeight: FontWeight.w600,
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
-    );
+    return badge.StatusType.pending;
   }
 
   String _buildLocation(Order order, String locationNotSpecified) {
