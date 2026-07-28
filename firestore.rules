@@ -34,6 +34,34 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isAuth(); // Permitir busca global de técnicos
       allow write: if isAuth() && request.auth.uid == uid;
+
+      // ── Notificações do usuário (fallback) ──────────────────────────────
+      match /notifications/{notificationId} {
+        allow read: if isAuth() && request.auth.uid == uid;
+        allow create: if isAuth();
+        allow update: if isAuth() && request.auth.uid == uid
+                      && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
+        allow delete: if isAuth() && request.auth.uid == uid;
+      }
+
+      // ── Histórico de XP ──────────────────────────────────────────────────
+      match /xpHistory/{historyId} {
+        allow read: if isAuth();
+        allow create: if isAuth();
+        allow update, delete: if false;
+      }
+
+      // ── Reviews ──────────────────────────────────────────────────────────
+      match /reviews/{reviewId} {
+        allow read: if isAuth();
+        allow create: if isAuth();
+        allow update, delete: if false;
+      }
+
+      // ── Ordens Atribuídas (Cross-Company) ────────────────────────────────
+      match /assignedOrders/{orderId} {
+        allow read, write: if isAuth();
+      }
     }
 
     // ─── Empresas ─────────────────────────────────────────────────────────────
@@ -46,15 +74,15 @@ service cloud.firestore {
 
       // ── Ordens de Serviço ────────────────────────────────────────────────
       match /serviceOrders/{orderId} {
-        allow read: if belongsToCompany(companyId);
+        allow read: if belongsToCompany(companyId) || (isAuth() && resource.data.responsavelId == request.auth.uid);
         allow create: if belongsToCompany(companyId);
-        allow update: if belongsToCompany(companyId);
+        allow update: if belongsToCompany(companyId) || (isAuth() && resource.data.responsavelId == request.auth.uid);
         allow delete: if false;
 
         // ── Audit Log (events) ────────────────────────────────────────────
         match /events/{eventId} {
-          allow read: if belongsToCompany(companyId);
-          allow create: if belongsToCompany(companyId);
+          allow read: if belongsToCompany(companyId) || (isAuth() && get(/databases/$(database)/documents/companies/$(companyId)/serviceOrders/$(orderId)).data.responsavelId == request.auth.uid);
+          allow create: if belongsToCompany(companyId) || (isAuth() && get(/databases/$(database)/documents/companies/$(companyId)/serviceOrders/$(orderId)).data.responsavelId == request.auth.uid);
           allow update, delete: if false;
         }
 
@@ -72,6 +100,19 @@ service cloud.firestore {
             allow read, write: if belongsToCompany(companyId);
           }
         }
+      }
+
+      // ── Notificações da empresa ────────────────────────────────────────────
+      match /notifications/{notificationId} {
+        // Leitura: apenas das próprias notificações (userId == auth.uid)
+        allow read: if belongsToCompany(companyId) && resource.data.userId == request.auth.uid;
+        // Criação: qualquer membro autenticado da empresa pode enviar
+        allow create: if belongsToCompany(companyId);
+        // Atualização: apenas o dono da notificação (marcar como lida)
+        allow update: if belongsToCompany(companyId) && resource.data.userId == request.auth.uid
+                      && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
+        // Deleção: apenas o dono da notificação
+        allow delete: if belongsToCompany(companyId) && resource.data.userId == request.auth.uid;
       }
 
       // ── Equipamentos ─────────────────────────────────────────────────────
@@ -104,13 +145,13 @@ service cloud.firestore {
       }
     }
 
-    // ─── Notificações ─────────────────────────────────────────────────────────
+    // ─── Notificações (coleção raiz - fallback) ───────────────────────────────
     match /notifications/{notificationId} {
       allow read: if isAuth() && resource.data.userId == request.auth.uid;
       allow update: if isAuth() && resource.data.userId == request.auth.uid 
                     && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
-      allow delete: if false;
-      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow delete: if isAuth() && resource.data.userId == request.auth.uid;
+      allow create: if isAuth();
     }
 
     // ─── Fallback: nega qualquer outra coleção ────────────────────────────────

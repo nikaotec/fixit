@@ -99,15 +99,15 @@ dev_dependencies:
   firebase_auth_mocks: ^0.14.1
 
 flutter_native_splash:
-  color: "#FFFFFF"
-  color_dark: "#0F172A"
+  color: "#0D0D0D"
+  color_dark: "#0D0D0D"
   image: assets/images/splash_logo.png
   image_dark: assets/images/splash_logo.png
   android_12:
     image: assets/images/splash_logo.png
-    icon_background_color: "#FFFFFF"
+    icon_background_color: "#0D0D0D"
     image_dark: assets/images/splash_logo.png
-    icon_background_color_dark: "#0F172A"
+    icon_background_color_dark: "#0D0D0D"
   web: false
 
 # For information on the generic Dart part of this file, see the

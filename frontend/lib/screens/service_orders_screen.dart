@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -255,7 +256,7 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
       if (_selectedFilter == 'minhas') {
         if (order.responsavel?.id != currentUserId) return false;
       } else if (_selectedFilter != 'all') {
-        final status = _statusKey(order.status);
+        final status = _statusKey(order);
         if (status != _selectedFilter) return false;
       }
       if (_searchQuery.isEmpty) return true;
@@ -293,34 +294,58 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
         ),
       );
     }
-    return ListView.separated(
-      controller: _scrollController,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
-      itemCount: orders.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final order = orders[index];
-        return AnimatedListItem(
-          index: index,
-          child: _OrderCard(
-            index: index + 1,
-            order: order,
-            roleLabel: _roleLabelForOrder(order, currentUserId, l10n),
-            locationNotSpecified: l10n.locationNotSpecified,
-            noScheduleLabel: l10n.noSchedule,
-            onTap: () {
-              if (AdaptiveScaffold.isTablet(context)) {
-                setState(() => _selectedOrder = order);
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => OrderDetailsScreen(order: order),
-                  ),
-                ).then((_) => _loadOrders());
-              }
-            },
-          ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final isTablet = width >= 600;
+        final crossAxisCount = isTablet ? 2 : 1;
+
+        Widget buildCard(Order order, int index) {
+          return AnimatedListItem(
+            index: index,
+            child: _OrderCard(
+              index: index + 1,
+              order: order,
+              roleLabel: _roleLabelForOrder(order, currentUserId, l10n),
+              locationNotSpecified: l10n.locationNotSpecified,
+              noScheduleLabel: l10n.noSchedule,
+              onTap: () {
+                if (AdaptiveScaffold.isTablet(context)) {
+                  setState(() => _selectedOrder = order);
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => OrderDetailsScreen(order: order),
+                    ),
+                  ).then((_) => _loadOrders());
+                }
+              },
+            ),
+          );
+        }
+
+        if (crossAxisCount > 1) {
+          return GridView.builder(
+            controller: _scrollController,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: 220,
+            ),
+            itemCount: orders.length,
+            itemBuilder: (context, index) => buildCard(orders[index], index),
+          );
+        }
+
+        return ListView.separated(
+          controller: _scrollController,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+          itemCount: orders.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          itemBuilder: (context, index) => buildCard(orders[index], index),
         );
       },
     );
@@ -331,12 +356,33 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
     String? currentUserId,
     AppLocalizations l10n,
   ) {
+    final creatorName = _resolveCreatorName(order, currentUserId);
+    final isCreator = currentUserId != null && order.criador?.id == currentUserId;
+    final isResponsible = currentUserId != null && order.responsavel?.id == currentUserId;
+
+    if (creatorName != null && creatorName.isNotEmpty) {
+      if (isCreator && isResponsible) {
+        return 'Criador: $creatorName (Resp.)';
+      }
+      return 'Criador: $creatorName';
+    }
+
     if (currentUserId == null) return null;
-    final isCreator = order.criador?.id == currentUserId;
-    final isResponsible = order.responsavel?.id == currentUserId;
     if (isCreator && isResponsible) return l10n.roleCreatorResponsible;
     if (isCreator) return l10n.roleCreator;
     if (isResponsible) return l10n.roleResponsible;
+    return null;
+  }
+
+  String? _resolveCreatorName(Order order, String? currentUserId) {
+    if (order.criador?.name != null && order.criador!.name.trim().isNotEmpty) {
+      return order.criador!.name.trim();
+    }
+    if (currentUserId != null && order.criador?.id == currentUserId) {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user?.displayName?.isNotEmpty == true) return user!.displayName!.trim();
+      if (user?.email?.isNotEmpty == true) return user!.email!.split('@').first;
+    }
     return null;
   }
 
@@ -422,8 +468,10 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
     );
   }
 
-  String _statusKey(String raw) {
-    switch (raw.toUpperCase()) {
+  String _statusKey(Order order) {
+    final raw = order.status.toUpperCase();
+    final acc = order.acceptanceStatus?.toUpperCase();
+    switch (raw) {
       case 'EM_EXECUCAO':
       case 'EM_EXECUÇÃO':
       case 'EM EXECUÇÃO':
@@ -439,6 +487,8 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
         return 'overdue';
       case 'CANCELADA':
         return 'cancelled';
+      case 'ATRIBUIDA':
+        return acc == 'ACEITO' ? 'in_progress' : 'pending';
       default:
         return 'pending';
     }
@@ -468,36 +518,44 @@ class _OrderCard extends StatelessWidget {
     required this.noScheduleLabel,
   });
 
-  StatusType _parseStatus(String raw) {
-    final status = raw.toUpperCase();
-    if (status.contains('ANDAMENTO') || status.contains('EXECU')) return StatusType.inProgress;
-    if (status.contains('CONCLU') || status.contains('FINALIZ')) {
+  StatusType _parseStatus(Order order) {
+    final status = order.status.toUpperCase();
+    final acc = order.acceptanceStatus?.toUpperCase();
+    if (status.contains('ANDAMENTO') || status.contains('EXECU') || status.contains('PROGRESS')) {
+      return StatusType.inProgress;
+    }
+    if (status.contains('CONCLU') || status.contains('FINALIZ') || status.contains('COMPLET') || status.contains('FINISH')) {
       return StatusType.completed;
     }
-    if (status.contains('ATRAS') || status.contains('FALHA')) {
+    if (status.contains('ATRAS') || status.contains('FALHA') || status.contains('FAIL')) {
       return StatusType.failed;
     }
-    if (status.contains('CANCEL')) return StatusType.cancelled;
+    if (status.contains('CANCEL') || status.contains('RECUS')) return StatusType.cancelled;
+    if (status == 'ATRIBUIDA' || acc == 'ACEITO') return StatusType.assigned;
     return StatusType.pending;
   }
 
-  String _statusLabel(String raw, BuildContext context) {
-    final status = raw.toUpperCase();
+  String _statusLabel(Order order, BuildContext context) {
+    final status = order.status.toUpperCase();
+    final acc = order.acceptanceStatus?.toUpperCase();
     final l10n = AppLocalizations.of(context)!;
-    if (status.contains('EXECU')) {
-      return 'Em Execução';
-    }
-    if (status.contains('ANDAMENTO')) {
+    if (status.contains('EXECU') || status.contains('ANDAMENTO') || status.contains('PROGRESS')) {
       return l10n.statusInProgress;
     }
-    if (status.contains('CONCLU') || status.contains('FINALIZ')) {
+    if (status.contains('CONCLU') || status.contains('FINALIZ') || status.contains('COMPLET') || status.contains('FINISH')) {
       return l10n.statusFinished;
     }
-    if (status.contains('ATRAS') || status.contains('FALHA')) {
+    if (status.contains('ATRAS') || status.contains('FALHA') || status.contains('FAIL')) {
       return l10n.statusOverdue;
     }
-    if (status.contains('CANCEL')) {
+    if (status.contains('CANCEL') || status.contains('RECUS')) {
       return l10n.statusCancelled;
+    }
+    if (acc == 'ACEITO' || (status == 'ATRIBUIDA' && acc != 'PENDENTE')) {
+      return 'ATRIBUÍDA (ACEITA)';
+    }
+    if (status == 'PENDENTE_ACEITACAO' || acc == 'PENDENTE') {
+      return 'PENDENTE ACEITE';
     }
     return l10n.statusPending;
   }
@@ -545,7 +603,7 @@ class _OrderCard extends StatelessWidget {
                   children: [
                     Text(
                       order.equipamento.nome,
-                      style: AppTypography.bodyText.copyWith(
+                      style: AppTypography.subtitle1.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                       ),
@@ -563,8 +621,8 @@ class _OrderCard extends StatelessWidget {
                 ),
               ),
               StatusBadge(
-                status: _parseStatus(order.status),
-                label: _statusLabel(order.status, context),
+                status: _parseStatus(order),
+                label: _statusLabel(order, context),
               ),
             ],
           ),
@@ -613,15 +671,21 @@ class _OrderCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Wrap(
-                spacing: 8,
-                children: [
-                  if (roleLabel != null) _buildPill(roleLabel!),
-                  _buildPill(order.priority),
-                ],
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    if (roleLabel != null) _buildPill(roleLabel!),
+                    _buildPill(order.priority),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(
                     Icons.access_time,
@@ -633,7 +697,6 @@ class _OrderCard extends StatelessWidget {
                     dueIn,
                     style: AppTypography.captionSmall.copyWith(
                       color: Colors.white70,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -647,6 +710,7 @@ class _OrderCard extends StatelessWidget {
 
   Widget _buildPill(String text) {
     return Container(
+      constraints: const BoxConstraints(maxWidth: 160),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: const Color(0xFF2C2C2E),
@@ -654,6 +718,8 @@ class _OrderCard extends StatelessWidget {
       ),
       child: Text(
         text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: AppTypography.captionSmall.copyWith(
           color: Colors.white70,
           fontWeight: FontWeight.w600,

@@ -114,7 +114,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
                   builder: (_) => const CreateChecklistTemplateScreen(),
                 ),
               ).then((result) {
-                if (result == true) _loadTemplates();
+                if (result != null) _loadTemplates();
               });
             },
             icon: const Icon(Icons.add),
@@ -143,7 +143,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
                 builder: (_) => const CreateChecklistTemplateScreen(),
               ),
             ).then((result) {
-              if (result == true) _loadTemplates();
+              if (result != null) _loadTemplates();
             });
           },
           backgroundColor: AppColors.primary,

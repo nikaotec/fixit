@@ -23,6 +23,12 @@ class PdfGeneratorService {
     required String? finalObservation,
     required String orderType,
     required List<InventoryItem> usedParts,
+    String? clientName,
+    String? clientPhone,
+    String? clientAddress,
+    String? equipmentName,
+    String? equipmentCode,
+    String? equipmentBrand,
   }) async {
     final pdf = pw.Document();
 
@@ -99,7 +105,17 @@ class PdfGeneratorService {
         },
         build: (context) {
           return [
-            _buildInfoSection(orderId, executionId, orderType),
+            _buildInfoSection(
+              orderId,
+              executionId,
+              orderType,
+              clientName: clientName,
+              clientPhone: clientPhone,
+              clientAddress: clientAddress,
+              equipmentName: equipmentName,
+              equipmentCode: equipmentCode,
+              equipmentBrand: equipmentBrand,
+            ),
             pw.SizedBox(height: 24),
 
             if (finalObservation != null && finalObservation.trim().isNotEmpty)
@@ -157,48 +173,125 @@ class PdfGeneratorService {
   static pw.Widget _buildInfoSection(
     String orderId,
     String executionId,
-    String orderType,
-  ) {
-    return pw.Container(
-      padding: const pw.EdgeInsets.all(12),
-      decoration: const pw.BoxDecoration(
-        color: PdfColors.grey100,
-        borderRadius: pw.BorderRadius.all(pw.Radius.circular(6)),
-      ),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            'DETALHES DO ATENDIMENTO',
-            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromHex('#1C1C1E')),
-          ),
-          pw.SizedBox(height: 8),
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text('Ordem de Serviço (OS): SO-$orderId', style: const pw.TextStyle(fontSize: 10)),
-                  pw.SizedBox(height: 4),
-                  pw.Text('Tipo de Serviço: $orderType', style: const pw.TextStyle(fontSize: 10)),
-                ],
+    String orderType, {
+    String? clientName,
+    String? clientPhone,
+    String? clientAddress,
+    String? equipmentName,
+    String? equipmentCode,
+    String? equipmentBrand,
+  }) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        // Status Badge & Emission Timestamp
+        pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Container(
+              padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: pw.BoxDecoration(
+                color: PdfColor.fromHex('#E6F4EA'),
+                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+                border: pw.Border.all(color: PdfColor.fromHex('#1E8E3E'), width: 1),
               ),
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.end,
-                children: [
-                  pw.Text('Execução ID: ${executionId.toUpperCase()}', style: const pw.TextStyle(fontSize: 10)),
-                  pw.SizedBox(height: 4),
-                  pw.Text(
-                    'Emissão: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}',
-                    style: const pw.TextStyle(fontSize: 10),
-                  ),
-                ],
+              child: pw.Text(
+                'STATUS: CONCLUÍDO COM SUCESSO',
+                style: pw.TextStyle(
+                  fontSize: 9,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColor.fromHex('#1E8E3E'),
+                ),
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+            pw.Text(
+              'Emissão: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}',
+              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+            ),
+          ],
+        ),
+        pw.SizedBox(height: 10),
+
+        // Grid of 2 Cards: Cliente & Equipamento / OS
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            // Card 1: Cliente e Local
+            pw.Expanded(
+              child: pw.Container(
+                padding: const pw.EdgeInsets.all(10),
+                decoration: pw.BoxDecoration(
+                  color: PdfColor.fromHex('#F8F9FA'),
+                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+                  border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      'DADOS DO CLIENTE',
+                      style: pw.TextStyle(
+                        fontSize: 9,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColor.fromHex('#1C1C1E'),
+                      ),
+                    ),
+                    pw.SizedBox(height: 4),
+                    pw.Text(
+                      'Cliente: ${clientName != null && clientName.isNotEmpty ? clientName : "Atendimento Geral"}',
+                      style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+                    ),
+                    if (clientPhone != null && clientPhone.isNotEmpty)
+                      pw.Text('Telefone: $clientPhone', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                    if (clientAddress != null && clientAddress.isNotEmpty)
+                      pw.Text('Local: $clientAddress', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                  ],
+                ),
+              ),
+            ),
+            pw.SizedBox(width: 10),
+            // Card 2: Equipamento e Atendimento
+            pw.Expanded(
+              child: pw.Container(
+                padding: const pw.EdgeInsets.all(10),
+                decoration: pw.BoxDecoration(
+                  color: PdfColor.fromHex('#F8F9FA'),
+                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+                  border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      'EQUIPAMENTO & ATENDIMENTO',
+                      style: pw.TextStyle(
+                        fontSize: 9,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColor.fromHex('#1C1C1E'),
+                      ),
+                    ),
+                    pw.SizedBox(height: 4),
+                    pw.Text(
+                      'Ordem de Serviço: SO-$orderId',
+                      style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+                    ),
+                    pw.Text(
+                      'Equipamento: ${equipmentName != null && equipmentName.isNotEmpty ? equipmentName : "Geral / Não especificado"}',
+                      style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey800),
+                    ),
+                    if (equipmentCode != null && equipmentCode.isNotEmpty)
+                      pw.Text(
+                        'Código: $equipmentCode ${equipmentBrand != null && equipmentBrand.isNotEmpty ? "• $equipmentBrand" : ""}',
+                        style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+                      ),
+                    pw.Text('Tipo: $orderType', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

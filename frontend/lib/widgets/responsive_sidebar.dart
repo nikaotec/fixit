@@ -5,11 +5,15 @@ import '../l10n/app_localizations.dart';
 class ResponsiveSidebar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final bool isCompact;
+  final VoidCallback? onToggleCompact;
 
   const ResponsiveSidebar({
     super.key,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.isCompact = false,
+    this.onToggleCompact,
   });
 
   @override
@@ -21,14 +25,17 @@ class ResponsiveSidebar extends StatelessWidget {
         isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight;
     final borderColor =
         isDark ? AppColors.borderDefaultDark : AppColors.borderLight;
-    final activeColor =
-        isDark ? AppColors.secondary : AppColors.secondary; // Lime Green
+    final activeColor = AppColors.primary;
     final activeBgColor = activeColor.withValues(alpha: 0.15);
     final inactiveColor =
         isDark ? AppColors.textSecondaryDark : AppColors.textSecondary;
 
-    return Container(
-      width: 250,
+    final sidebarWidth = isCompact ? 72.0 : 240.0;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      width: sidebarWidth,
       decoration: BoxDecoration(
         color: backgroundColor,
         border: Border(
@@ -36,36 +43,63 @@ class ResponsiveSidebar extends StatelessWidget {
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            isCompact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
           // Header / Logo
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: EdgeInsets.symmetric(
+              horizontal: isCompact ? 12 : 20,
+              vertical: 20,
+            ),
             child: Row(
+              mainAxisAlignment: isCompact
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.spaceBetween,
               children: [
-                Icon(
-                  Icons.build_circle,
-                  color: isDark ? Colors.white : Colors.black,
-                  size: 32,
+                Row(
+                  children: [
+                    Icon(
+                      Icons.build_circle,
+                      color: isDark ? Colors.white : Colors.black,
+                      size: 28,
+                    ),
+                    if (!isCompact) ...[
+                      const SizedBox(width: 10),
+                      Text(
+                        'Fixit',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  'Fixit',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
-                    letterSpacing: -0.5,
+                if (onToggleCompact != null && !isCompact)
+                  IconButton(
+                    icon: const Icon(Icons.chevron_left, color: Colors.white70),
+                    onPressed: onToggleCompact,
+                    tooltip: 'Recolher menu',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                   ),
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          if (onToggleCompact != null && isCompact)
+            IconButton(
+              icon: const Icon(Icons.chevron_right, color: Colors.white70),
+              onPressed: onToggleCompact,
+              tooltip: 'Expandir menu',
+            ),
+          const SizedBox(height: 8),
           // Navigation Items
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: isCompact ? 8 : 12),
               children: [
                 _buildSidebarItem(
                   icon: Icons.assignment_outlined,
@@ -74,6 +108,7 @@ class ResponsiveSidebar extends StatelessWidget {
                   activeColor: activeColor,
                   activeBgColor: activeBgColor,
                   inactiveColor: inactiveColor,
+                  isCompact: isCompact,
                   onTap: () => onDestinationSelected(0),
                 ),
                 _buildSidebarItem(
@@ -83,6 +118,7 @@ class ResponsiveSidebar extends StatelessWidget {
                   activeColor: activeColor,
                   activeBgColor: activeBgColor,
                   inactiveColor: inactiveColor,
+                  isCompact: isCompact,
                   onTap: () => onDestinationSelected(1),
                 ),
                 _buildSidebarItem(
@@ -92,6 +128,7 @@ class ResponsiveSidebar extends StatelessWidget {
                   activeColor: activeColor,
                   activeBgColor: activeBgColor,
                   inactiveColor: inactiveColor,
+                  isCompact: isCompact,
                   onTap: () => onDestinationSelected(2),
                 ),
                 _buildSidebarItem(
@@ -101,22 +138,24 @@ class ResponsiveSidebar extends StatelessWidget {
                   activeColor: activeColor,
                   activeBgColor: activeBgColor,
                   inactiveColor: inactiveColor,
+                  isCompact: isCompact,
                   onTap: () => onDestinationSelected(3),
                 ),
               ],
             ),
           ),
           // Footer
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'v1.0.0',
-              style: TextStyle(
-                color: inactiveColor,
-                fontSize: 12,
+          if (!isCompact)
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                'v1.0.0',
+                style: TextStyle(
+                  color: inactiveColor,
+                  fontSize: 12,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -129,11 +168,37 @@ class ResponsiveSidebar extends StatelessWidget {
     required Color activeColor,
     required Color activeBgColor,
     required Color inactiveColor,
+    required bool isCompact,
     required VoidCallback onTap,
   }) {
     final color = isSelected ? activeColor : inactiveColor;
     final bgColor = isSelected ? activeBgColor : Colors.transparent;
     final fontWeight = isSelected ? FontWeight.w600 : FontWeight.w500;
+
+    if (isCompact) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Tooltip(
+          message: label,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 48,
+              width: 48,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(12),
+                border: isSelected
+                    ? Border.all(color: activeColor.withValues(alpha: 0.3), width: 1)
+                    : null,
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -145,17 +210,20 @@ class ResponsiveSidebar extends StatelessWidget {
             color: bgColor,
             borderRadius: BorderRadius.circular(12),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               Icon(icon, color: color, size: 22),
-              const SizedBox(width: 16),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 15,
-                  fontWeight: fontWeight,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 14,
+                    fontWeight: fontWeight,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

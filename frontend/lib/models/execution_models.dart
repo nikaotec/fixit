@@ -21,12 +21,12 @@ class ExecutionStartResponse {
     Map<String, dynamic> map,
     String docId,
   ) {
-    final items = (map['checklistItems'] as List? ?? [])
-        .map(
-          (item) =>
-              ExecutionChecklistItem.fromMap(item as Map<String, dynamic>),
-        )
-        .toList();
+    final rawItems = (map['checklistItems'] as List? ?? []);
+    final items = <ExecutionChecklistItem>[];
+    for (int i = 0; i < rawItems.length; i++) {
+      final itemMap = rawItems[i] as Map<String, dynamic>? ?? {};
+      items.add(ExecutionChecklistItem.fromMap(itemMap, i));
+    }
     return ExecutionStartResponse(
       executionId: docId,
       maintenanceOrderId: map['maintenanceOrderId']?.toString() ?? '',
@@ -107,10 +107,15 @@ class ExecutionChecklistItem {
     this.commentVoice,
   });
 
-  factory ExecutionChecklistItem.fromMap(Map<String, dynamic> map) {
+  factory ExecutionChecklistItem.fromMap(Map<String, dynamic> map, [int index = 0]) {
+    final rawId = map['id']?.toString() ?? '';
+    final desc = map['descricao']?.toString() ?? '';
+    final fallbackId = rawId.isNotEmpty
+        ? rawId
+        : 'item_${index}_${desc.hashCode.abs()}';
     return ExecutionChecklistItem(
-      id: map['id']?.toString() ?? '',
-      descricao: map['descricao'] ?? '',
+      id: fallbackId,
+      descricao: desc,
       obrigatorioFoto: map['obrigatorioFoto'] ?? false,
       critico: map['critico'] ?? false,
       type: map['type'] ?? 'boolean',

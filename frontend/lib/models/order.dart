@@ -19,6 +19,9 @@ class Order {
   final DateTime? dataFinalizacao;
   final DateTime? dataInicioExecucao;
   final int? tempoExecucaoMinutos;
+  final String? acceptanceStatus;
+  final String? recusalReason;
+  final String? sourceCompanyId;
 
   Order({
     required this.id,
@@ -39,6 +42,9 @@ class Order {
     this.dataFinalizacao,
     this.dataInicioExecucao,
     this.tempoExecucaoMinutos,
+    this.acceptanceStatus,
+    this.recusalReason,
+    this.sourceCompanyId,
   });
 
   factory Order.fromMap(Map<String, dynamic> map, String docId) {
@@ -77,6 +83,9 @@ class Order {
       dataFinalizacao: _parseTimestamp(map['dataFinalizacao']),
       dataInicioExecucao: _parseTimestamp(map['dataInicioExecucao']),
       tempoExecucaoMinutos: map['tempoExecucaoMinutos'] as int?,
+      acceptanceStatus: map['acceptanceStatus'],
+      recusalReason: map['recusalReason'],
+      sourceCompanyId: map['sourceCompanyId'],
     );
   }
 
@@ -110,6 +119,9 @@ class Order {
         'dataInicioExecucao': Timestamp.fromDate(dataInicioExecucao!),
       if (tempoExecucaoMinutos != null)
         'tempoExecucaoMinutos': tempoExecucaoMinutos,
+      if (acceptanceStatus != null) 'acceptanceStatus': acceptanceStatus,
+      if (recusalReason != null) 'recusalReason': recusalReason,
+      if (sourceCompanyId != null) 'sourceCompanyId': sourceCompanyId,
     };
   }
 
@@ -132,6 +144,9 @@ class Order {
     DateTime? dataFinalizacao,
     DateTime? dataInicioExecucao,
     int? tempoExecucaoMinutos,
+    String? acceptanceStatus,
+    String? recusalReason,
+    String? sourceCompanyId,
   }) {
     return Order(
       id: id ?? this.id,
@@ -152,6 +167,9 @@ class Order {
       dataFinalizacao: dataFinalizacao ?? this.dataFinalizacao,
       dataInicioExecucao: dataInicioExecucao ?? this.dataInicioExecucao,
       tempoExecucaoMinutos: tempoExecucaoMinutos ?? this.tempoExecucaoMinutos,
+      acceptanceStatus: acceptanceStatus ?? this.acceptanceStatus,
+      recusalReason: recusalReason ?? this.recusalReason,
+      sourceCompanyId: sourceCompanyId ?? this.sourceCompanyId,
     );
   }
 }
@@ -269,10 +287,13 @@ class ChecklistItem {
     required this.critico,
   });
 
-  factory ChecklistItem.fromMap(Map<String, dynamic> map) {
+  factory ChecklistItem.fromMap(Map<String, dynamic> map, [int index = 0]) {
+    final rawId = map['id']?.toString() ?? '';
+    final desc = map['descricao']?.toString() ?? '';
+    final fallbackId = rawId.isNotEmpty ? rawId : 'item_${index}_${desc.hashCode.abs()}';
     return ChecklistItem(
-      id: map['id']?.toString() ?? '',
-      descricao: map['descricao'] ?? '',
+      id: fallbackId,
+      descricao: desc,
       obrigatorioFoto: map['obrigatorioFoto'] ?? false,
       critico: map['critico'] ?? false,
     );
@@ -388,15 +409,16 @@ class UserSummary {
   UserSummary({required this.id, required this.name, this.email});
 
   factory UserSummary.fromMap(Map<String, dynamic> map) {
+    final rawName = map['nome'] ?? map['name'] ?? map['displayName'] ?? map['email'] ?? '';
     return UserSummary(
       id: map['id']?.toString() ?? '',
-      name: map['name'] ?? '',
-      email: map['email'],
+      name: rawName.toString(),
+      email: map['email']?.toString(),
     );
   }
 
   Map<String, dynamic> toMap() {
-    return {'id': id, 'name': name, if (email != null) 'email': email};
+    return {'id': id, 'name': name, 'nome': name, if (email != null) 'email': email};
   }
 }
 
@@ -425,6 +447,7 @@ class ChecklistItemInstanciado {
   final bool critico;
   final bool completed;
   final String? fotoUrl;
+  final String? videoUrl;
   final String? observacao;
   final DateTime? completedAt;
   final String? completedBy;
@@ -437,6 +460,7 @@ class ChecklistItemInstanciado {
     required this.critico,
     this.completed = false,
     this.fotoUrl,
+    this.videoUrl,
     this.observacao,
     this.completedAt,
     this.completedBy,
@@ -453,15 +477,19 @@ class ChecklistItemInstanciado {
     );
   }
 
-  factory ChecklistItemInstanciado.fromMap(Map<String, dynamic> map) {
+  factory ChecklistItemInstanciado.fromMap(Map<String, dynamic> map, [int index = 0]) {
+    final rawId = map['id']?.toString() ?? '';
+    final desc = map['descricao']?.toString() ?? '';
+    final fallbackId = rawId.isNotEmpty ? rawId : 'item_${index}_${desc.hashCode.abs()}';
     return ChecklistItemInstanciado(
-      id: map['id']?.toString() ?? '',
-      descricao: map['descricao'] ?? '',
+      id: fallbackId,
+      descricao: desc,
       obrigatorio: map['obrigatorio'] ?? map['critico'] ?? false,
       obrigatorioFoto: map['obrigatorioFoto'] ?? false,
       critico: map['critico'] ?? false,
       completed: map['completed'] ?? false,
       fotoUrl: map['fotoUrl'],
+      videoUrl: map['videoUrl'],
       observacao: map['observacao'],
       completedAt: _parseTimestamp(map['completedAt']),
       completedBy: map['completedBy'],
@@ -477,6 +505,7 @@ class ChecklistItemInstanciado {
       'critico': critico,
       'completed': completed,
       if (fotoUrl != null) 'fotoUrl': fotoUrl,
+      if (videoUrl != null) 'videoUrl': videoUrl,
       if (observacao != null) 'observacao': observacao,
       if (completedAt != null) 'completedAt': Timestamp.fromDate(completedAt!),
       if (completedBy != null) 'completedBy': completedBy,
@@ -486,6 +515,7 @@ class ChecklistItemInstanciado {
   ChecklistItemInstanciado copyWith({
     bool? completed,
     String? fotoUrl,
+    String? videoUrl,
     String? observacao,
     DateTime? completedAt,
     String? completedBy,
@@ -498,6 +528,7 @@ class ChecklistItemInstanciado {
       critico: critico,
       completed: completed ?? this.completed,
       fotoUrl: fotoUrl ?? this.fotoUrl,
+      videoUrl: videoUrl ?? this.videoUrl,
       observacao: observacao ?? this.observacao,
       completedAt: completedAt ?? this.completedAt,
       completedBy: completedBy ?? this.completedBy,

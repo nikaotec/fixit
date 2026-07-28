@@ -24,14 +24,14 @@ class ChecklistTemplateDetailsScreen extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () async {
-              final updated = await Navigator.push<bool>(
+              final updated = await Navigator.push<dynamic>(
                 context,
                 MaterialPageRoute(
                   builder: (_) =>
                       CreateChecklistTemplateScreen(checklist: checklist),
                 ),
               );
-              if (updated == true && context.mounted) {
+              if (updated != null && context.mounted) {
                 Navigator.pop(context, true);
               }
             },

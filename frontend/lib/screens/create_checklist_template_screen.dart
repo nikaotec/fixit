@@ -348,14 +348,15 @@ class _CreateChecklistTemplateScreenState
         });
       }
 
+      Checklist saved;
       if (widget.checklist == null) {
-        await FirestoreChecklistService.create(
+        saved = await FirestoreChecklistService.create(
           nome: _titleController.text.trim(),
           descricao: _categoryController.text.trim(),
           itens: payload,
         );
       } else {
-        await FirestoreChecklistService.update(
+        saved = await FirestoreChecklistService.update(
           id: widget.checklist!.id,
           nome: _titleController.text.trim(),
           descricao: _categoryController.text.trim(),
@@ -373,7 +374,7 @@ class _CreateChecklistTemplateScreenState
           backgroundColor: AppColors.success,
         ),
       );
-      Navigator.pop(context, true);
+      Navigator.pop(context, saved);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

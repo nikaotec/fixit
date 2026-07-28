@@ -10,6 +10,7 @@ import 'package:fixit/domain/entities/technician/technician_entity.dart';
 import 'package:fixit/domain/usecases/technician/search_technicians_usecase.dart';
 import 'package:fixit/domain/usecases/technician/get_favorites_technicians_usecase.dart';
 import 'package:fixit/core/di/injection.dart';
+import 'technicians_screen.dart';
 
 class TechnicianSearchScreen extends StatefulWidget {
   final Set<String>? initialFavoriteIds;
@@ -259,52 +260,8 @@ class _TechnicianSearchScreenState extends State<TechnicianSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.slate900 : AppColors.slate50,
-      appBar: AppBar(
-        backgroundColor: isDark ? AppColors.slate800 : Colors.white,
-        elevation: 0,
-        title: NeumorphicContainer(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          borderRadius: 8,
-          isDebossed: true,
-          child: TextField(
-            controller: _searchController,
-            focusNode: _searchFocusNode,
-            decoration: InputDecoration(
-              hintText: l10n.searchTechnicians,
-              border: InputBorder.none,
-              prefixIcon: const Icon(Icons.search, color: AppColors.slate400),
-              suffixIcon: VoiceSuffixIcon(controller: _searchController),
-            ),
-            style: AppTypography.bodyText,
-            onChanged: (value) => _onSearchChanged(),
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (_favorites.isNotEmpty) ...[
-            _buildFavoritesSection(),
-            const Divider(height: 1),
-          ],
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 16),
-              children: _buildSearchResults(),
-            ),
-          ),
-        ],
-      ),
+    return TechniciansScreen(
+      isSelectionMode: widget.onSelectTechnician != null,
     );
   }
 }

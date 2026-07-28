@@ -1,10 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.calculateMTBF = exports.onPendingOrderReminder = exports.onExecutionFinalized = exports.onOrderAssigned = void 0;
+exports.calculateMTBF = exports.onPendingOrderReminder = exports.onExecutionFinalized = exports.onUserNotificationCreated = exports.onOrderAssigned = void 0;
 const admin = require("firebase-admin");
 admin.initializeApp();
 var onOrderAssigned_1 = require("./notifications/onOrderAssigned");
 Object.defineProperty(exports, "onOrderAssigned", { enumerable: true, get: function () { return onOrderAssigned_1.onOrderAssigned; } });
+var onUserNotificationCreated_1 = require("./notifications/onUserNotificationCreated");
+Object.defineProperty(exports, "onUserNotificationCreated", { enumerable: true, get: function () { return onUserNotificationCreated_1.onUserNotificationCreated; } });
 var onExecutionFinalized_1 = require("./notifications/onExecutionFinalized");
 Object.defineProperty(exports, "onExecutionFinalized", { enumerable: true, get: function () { return onExecutionFinalized_1.onExecutionFinalized; } });
 var onPendingOrderReminder_1 = require("./notifications/onPendingOrderReminder");

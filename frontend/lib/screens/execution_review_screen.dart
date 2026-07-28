@@ -15,11 +15,9 @@ import '../services/affiliate_search_service.dart';
 import '../services/firestore_inventory_service.dart';
 import 'quotation_editor_screen.dart';
 import '../services/firestore_execution_service.dart';
-import '../services/pdf_generator_service.dart';
 import '../services/speech_service.dart';
 import '../services/voice_preferences.dart';
 import '../theme/app_colors.dart';
-import 'package:printing/printing.dart';
 import '../theme/app_typography.dart';
 import '../presentation/widgets/glass_card.dart';
 import '../presentation/widgets/action_button.dart';
@@ -243,22 +241,6 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             ],
             _buildSignatureSection(isDark),
             const SizedBox(height: 32),
-            ElevatedButton.icon(
-              onPressed: _isSaving ? () {} : _sharePdf,
-              icon: const Icon(Icons.picture_as_pdf, color: Color(0xFFFF6D00)),
-              label: const Text(
-                'Visualizar PDF da OS',
-                style: TextStyle(color: Color(0xFFFF6D00)),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A1A1A),
-                minimumSize: const Size.fromHeight(56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(28),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
             _isSaving
                 ? const Center(
                     child: CircularProgressIndicator(color: Color(0xFFFF6D00)),
@@ -727,44 +709,6 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
           .replaceAll('Exception: ', '')
           .replaceAll('Instance of ', '');
       _showSnack('Erro ao finalizar: $msg');
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
-  }
-
-  Future<void> _sharePdf() async {
-    if (_signatureBytes == null) {
-      _showSnack('Assinatura obrigatória para exibir o relatório.');
-      return;
-    }
-
-    setState(() => _isSaving = true);
-    try {
-      final pdfBytes = await PdfGeneratorService.generateExecutionReport(
-        orderId: widget.orderId,
-        executionId: widget.executionId,
-        items: widget.items,
-        itemStatus: widget.itemStatus,
-        observations: widget.observations,
-        pendingEvidence: widget.pendingEvidence,
-        executionPhotos: _executionPhotos,
-        signatureBytes: _signatureBytes,
-        finalObservation: _finalObservationController.text.trim(),
-        orderType: widget.orderType,
-        usedParts: _usedParts,
-      );
-
-      await Printing.sharePdf(
-        bytes: pdfBytes,
-        filename: 'Fixit_OS_${widget.orderId}.pdf',
-      );
-    } catch (e) {
-      debugPrint('Share PDF error: $e');
-      final msg = e
-          .toString()
-          .replaceAll('Exception: ', '')
-          .replaceAll('Instance of ', '');
-      _showSnack('Erro ao gerar PDF: $msg');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

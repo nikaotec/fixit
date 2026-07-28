@@ -1,19 +1,43 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/technician.dart';
 import 'firestore_helper.dart';
 
 class FirestoreTechnicianService {
+  static FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  static void initializeForTest(FirebaseFirestore firestore) {
+    _firestore = firestore;
+  }
+
+  static FirebaseFirestore get _db => _firestore;
+
   static Future<List<Technician>> getAll() async {
     final companyId = await FirestoreHelper.getCompanyId();
-    final snapshot = await FirebaseFirestore.instance
+
+    // 1. Busca técnicos da mesma empresa
+    final snapshot = await _db
         .collection('users')
         .where('companyId', isEqualTo: companyId)
         .get();
-    return snapshot.docs.map((doc) {
+    final companyTechs = snapshot.docs.map((doc) {
       return Technician.fromMap(doc.data(), doc.id);
     }).toList();
+
+    // 2. Busca técnicos parceiros/favoritados pelo gestor/usuário
+    final favTechs = await getFavoriteDetails();
+
+    final Map<String, Technician> map = {};
+    for (var t in companyTechs) {
+      map[t.id] = t;
+    }
+    for (var t in favTechs) {
+      map[t.id] = t;
+    }
+
+    return map.values.toList();
   }
 
   // Helper to match existing signature
@@ -38,9 +62,21 @@ class FirestoreTechnicianService {
   }
 
   static Future<Set<String>> getFavorites() async {
-    // For now, using local storage as source of truth for favorites
-    // In a real app, we should sync this with a user's subcollection
-    return loadFavoriteIds();
+    final ids = await loadFavoriteIds();
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+        if (doc.exists) {
+          final data = doc.data() ?? {};
+          final firestoreFavs = (data['favoriteTechnicianUids'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ?? [];
+          ids.addAll(firestoreFavs);
+        }
+      } catch (_) {}
+    }
+    return ids;
   }
 
   static Future<List<Technician>> getFavoriteDetails() async {
@@ -68,9 +104,16 @@ class FirestoreTechnicianService {
     }
     await saveFavoriteIds(ids);
 
-    // Optionally sync with Firestore user profile here
-    // final userId = FirebaseAuth.instance.currentUser?.uid;
-    // if (userId != null) { ... }
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId != null) {
+      try {
+        await FirebaseFirestore.instance.collection('users').doc(userId).set({
+          'favoriteTechnicianUids': ids.toList(),
+        }, SetOptions(merge: true));
+      } catch (e) {
+        print('Erro ao sincronizar favoritos no Firestore: $e');
+      }
+    }
 
     return ids;
   }
@@ -199,6 +242,41 @@ class FirestoreTechnicianService {
         'badges': currentBadges,
         'onTimeExecutions': onTimeExecutions,
         'completed': completed,
+      });
+    });
+  }
+
+  static Future<void> updateTechnicianXp({
+    required String technicianId,
+    required int deltaXp,
+    required String reason,
+    String? orderId,
+  }) async {
+    final userRef = _db
+        .collection('users')
+        .doc(technicianId);
+
+    await _db.runTransaction((transaction) async {
+      final doc = await transaction.get(userRef);
+      if (!doc.exists) return;
+
+      final data = doc.data() as Map<String, dynamic>;
+      int currentXp = (data['xp'] as num?)?.toInt() ?? 0;
+      int newXp = (currentXp + deltaXp).clamp(0, 999999);
+      int newLevel = (newXp / 500).floor() + 1;
+
+      transaction.update(userRef, {
+        'xp': newXp,
+        'level': newLevel,
+      });
+
+      final historyRef = userRef.collection('xpHistory').doc();
+      transaction.set(historyRef, {
+        'deltaXp': deltaXp,
+        'newXp': newXp,
+        'reason': reason,
+        if (orderId != null) 'orderId': orderId,
+        'createdAt': FieldValue.serverTimestamp(),
       });
     });
   }

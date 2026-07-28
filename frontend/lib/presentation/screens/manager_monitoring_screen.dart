@@ -25,26 +25,25 @@ class _ManagerMonitoringScreenState extends State<ManagerMonitoringScreen> {
 
   StatusType _parseStatus(String raw) {
     final s = raw.toUpperCase();
-    if (s.contains('ACEITA')) return StatusType.completed;
+    if (s.contains('PENDENTE_ACEITACAO') || s == 'PENDENTE') return StatusType.pending;
+    if (s.contains('RECUSA')) return StatusType.failed;
     if (s.contains('DESLOCAMENTO') || s.contains('ATENDIMENTO') || s.contains('EXECU') || s.contains('ANDAMENTO')) {
       return StatusType.inProgress;
     }
     if (s.contains('CONCLU') || s.contains('FINALIZ')) return StatusType.completed;
-    if (s.contains('RECUSA') || s.contains('FALHA')) return StatusType.failed;
     return StatusType.pending;
   }
 
   String _statusLabel(String raw) {
     final status = raw.toUpperCase();
+    if (status.contains('PENDENTE_ACEITACAO')) return 'Aguardando Aceite';
+    if (status.contains('RECUSA')) return 'Recusada pelo Técnico';
     if (status.contains('EXECU')) return 'Em Execução';
     if (status.contains('ANDAMENTO') || status.contains('DESLOCAMENTO') || status.contains('ATENDIMENTO')) {
       return 'Em Andamento';
     }
-    if (status.contains('CONCLU') || status.contains('FINALIZ') || status.contains('ACEITA')) {
+    if (status.contains('CONCLU') || status.contains('FINALIZ')) {
       return 'Concluída';
-    }
-    if (status.contains('RECUSA') || status.contains('FALHA')) {
-      return 'Falhou';
     }
     return 'Pendente';
   }

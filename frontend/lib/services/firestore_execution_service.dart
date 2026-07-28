@@ -3,17 +3,15 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
+import 'package:flutter/material.dart' show TextEditingController;
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
-import '../models/order.dart';
 import '../models/execution_models.dart';
 import '../models/inventory_item.dart';
 import 'firestore_technician_service.dart';
 import 'firestore_helper.dart';
 import 'offline_sync_manager.dart';
+import 'pdf_generator_service.dart';
 
 class FirestoreExecutionService {
   static Future<CollectionReference> _executionsCollection(
@@ -68,9 +66,17 @@ class FirestoreExecutionService {
 
     // Extract checklist items from the order
     final checklistData = orderData['checklist'] as Map<String, dynamic>? ?? {};
-    final items = (checklistData['itens'] as List? ?? [])
-        .map((i) => i as Map<String, dynamic>)
-        .toList();
+    final rawItems = (checklistData['itens'] as List? ?? []);
+    final items = <Map<String, dynamic>>[];
+    for (int i = 0; i < rawItems.length; i++) {
+      final itemMap = Map<String, dynamic>.from(rawItems[i] as Map? ?? {});
+      final rawId = itemMap['id']?.toString() ?? '';
+      if (rawId.isEmpty) {
+        final desc = (itemMap['descricao'] ?? '').toString();
+        itemMap['id'] = 'item_${i}_${desc.hashCode.abs()}';
+      }
+      items.add(itemMap);
+    }
 
     final data = {
       'maintenanceOrderId': maintenanceOrderId,
@@ -504,167 +510,81 @@ class FirestoreExecutionService {
     final order = orderDoc.data() as Map<String, dynamic>;
     final execution = executionDoc.data() as Map<String, dynamic>;
 
-    // Fetch subcollections (items, evidences) if needed, or if they are embedded?
-    // In Firestore model, items are usually a subcollection 'items'
     final itemsSnap = await executionDoc.reference.collection('items').get();
-    final items = itemsSnap.docs.map((d) => d.data()).toList();
 
-    // 2. Build PDF
-    final pdf = pw.Document();
+    final clientMap = order['cliente'] as Map<String, dynamic>?;
+    final equipMap = order['equipamento'] as Map<String, dynamic>?;
 
-    pdf.addPage(
-      pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        build: (pw.Context context) {
-          return [
-            pw.Header(
-              level: 0,
-              child: pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                children: [
-                  pw.Text(
-                    'Relatório de Execução',
-                    style: pw.TextStyle(
-                      fontSize: 24,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                  ),
-                  pw.Text(
-                    'OS: ${_formatOrderId(orderId)}',
-                    style: const pw.TextStyle(fontSize: 16),
-                  ),
-                ],
-              ),
-            ),
-            pw.SizedBox(height: 20),
+    final clientName = clientMap?['nome'] as String?;
+    final clientPhone = clientMap?['telefone'] as String?;
+    final clientAddress = clientMap?['rua'] != null
+        ? '${clientMap!['rua']}, ${clientMap['numero'] ?? ''} - ${clientMap['bairro'] ?? ''}'
+        : null;
 
-            // Info Section
-            pw.Row(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Expanded(
-                  child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      _buildInfoRow(
-                        'Cliente',
-                        order['cliente']?['nome'] ?? 'N/A',
-                      ),
-                      _buildInfoRow(
-                        'Equipamento',
-                        order['equipamento']?['nome'] ?? 'N/A',
-                      ),
-                      _buildInfoRow(
-                        'Código',
-                        order['equipamento']?['codigo'] ?? 'N/A',
-                      ),
-                    ],
-                  ),
-                ),
-                pw.Expanded(
-                  child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      _buildInfoRow(
-                        'Técnico',
-                        'Tech Ref $executionId',
-                      ), // TODO: fetch updated names
-                      _buildInfoRow(
-                        'Data Início',
-                        _formatDate(execution['startedAt']),
-                      ),
-                      _buildInfoRow(
-                        'Data Fim',
-                        _formatDate(execution['completedAt']),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            pw.SizedBox(height: 20),
-            pw.Divider(),
+    final equipmentName = equipMap?['nome'] as String?;
+    final equipmentCode = equipMap?['codigo'] as String?;
+    final equipmentBrand = order['equipmentBrand'] as String?;
 
-            // Checklist Items
-            if (items.isNotEmpty) ...[
-              pw.Text(
-                'Checklist',
-                style: pw.TextStyle(
-                  fontSize: 18,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-              pw.SizedBox(height: 10),
-              pw.Table.fromTextArray(
-                context: context,
-                headerDecoration: const pw.BoxDecoration(
-                  color: PdfColors.grey300,
-                ),
-                headers: ['Item', 'Status', 'Observação'],
-                data: items.map((item) {
-                  // We need item description. It might be in 'checklistItems' array in execution doc or we fetch it.
-                  // For simplicity, using ID or if we have embedded data.
-                  // The 'startExecution' copied 'checklistItems' (list of maps) to execution doc.
-                  // So we should look there for names.
-                  // Actually 'items' subcollection has 'checklistItemId'.
-                  // To get names we might need to map 'checklistItemId' to names in execution['checklistItems'].
-                  final name = _findItemName(
-                    item['checklistItemId'],
-                    execution['checklistItems'],
-                  );
-                  final status = item['status'] == true
-                      ? 'Conforme'
-                      : 'Não Conforme';
-                  return [name, status, item['observation'] ?? ''];
-                }).toList(),
-              ),
-              pw.SizedBox(height: 20),
-            ],
+    final orderType = order['tipo']?.toString() ?? 'MANUTENCAO';
+    final finalObservation = execution['finalObservation'] as String?;
 
-            // Signatures & Photos would go here
-            if (execution['signatureBase64'] != null) ...[
-              pw.Text(
-                'Assinatura',
-                style: pw.TextStyle(
-                  fontSize: 18,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-              pw.SizedBox(height: 10),
-              // pw.Image(pw.MemoryImage(base64Decode(execution['signatureBase64']))), // Requires valid base64
-            ],
-          ];
-        },
-      ),
-    );
+    final rawChecklistItems = execution['checklistItems'] as List<dynamic>? ?? [];
+    final itemsList = <ExecutionChecklistItem>[];
+    final itemStatusMap = <String, bool>{};
+    final observationsMap = <String, TextEditingController>{};
 
-    return pdf.save();
-  }
+    for (final it in itemsSnap.docs) {
+      final data = it.data();
+      final itemId = data['checklistItemId']?.toString() ?? it.id;
+      final itemName = _findItemName(itemId, rawChecklistItems);
+      final isConforme = data['status'] == true;
+      final obsText = data['observation']?.toString() ?? '';
 
-  static String _formatOrderId(String id) {
-    return id.length > 6 ? id.substring(0, 6).toUpperCase() : id;
-  }
-
-  static String _formatDate(dynamic timestamp) {
-    if (timestamp == null) return '-';
-    if (timestamp is Timestamp) {
-      return DateFormat('dd/MM/yyyy HH:mm').format(timestamp.toDate());
+      itemsList.add(ExecutionChecklistItem(
+        id: itemId,
+        descricao: itemName.isNotEmpty ? itemName : 'Item de Checklist',
+        obrigatorioFoto: false,
+        critico: false,
+      ));
+      itemStatusMap[itemId] = isConforme;
+      if (obsText.isNotEmpty) {
+        observationsMap[itemId] = TextEditingController(text: obsText);
+      }
     }
-    return timestamp.toString();
-  }
 
-  static pw.Widget _buildInfoRow(String label, String value) {
-    return pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 4),
-      child: pw.Row(
-        children: [
-          pw.Text(
-            '$label: ',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-          ),
-          pw.Text(value),
-        ],
-      ),
+    Uint8List? signatureBytes;
+    if (execution['signatureBase64'] != null) {
+      try {
+        signatureBytes = base64Decode(execution['signatureBase64']);
+      } catch (_) {}
+    }
+
+    final rawParts = execution['usedParts'] as List<dynamic>? ?? [];
+    final usedPartsList = rawParts
+        .map((p) => InventoryItem.fromMap(
+              p as Map<String, dynamic>,
+              (p as Map<String, dynamic>)['id']?.toString() ?? '',
+            ))
+        .toList();
+
+    return PdfGeneratorService.generateExecutionReport(
+      orderId: orderId,
+      executionId: executionId,
+      items: itemsList,
+      itemStatus: itemStatusMap,
+      observations: observationsMap,
+      pendingEvidence: {},
+      executionPhotos: [],
+      signatureBytes: signatureBytes,
+      finalObservation: finalObservation,
+      orderType: orderType,
+      usedParts: usedPartsList,
+      clientName: clientName,
+      clientPhone: clientPhone,
+      clientAddress: clientAddress,
+      equipmentName: equipmentName,
+      equipmentCode: equipmentCode,
+      equipmentBrand: equipmentBrand,
     );
   }
 

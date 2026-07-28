@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// A pill-shaped status badge with semantic coloring.
 /// Shows a colored dot + label text.
-enum StatusType { pending, inProgress, completed, failed, cancelled }
+enum StatusType { pending, assigned, inProgress, completed, failed, cancelled }
 
 class StatusBadge extends StatelessWidget {
   final StatusType status;
@@ -20,6 +20,8 @@ class StatusBadge extends StatelessWidget {
     switch (status) {
       case StatusType.pending:
         return const Color(0xFFFFC107); // amber
+      case StatusType.assigned:
+        return const Color(0xFF2196F3); // blue
       case StatusType.inProgress:
         return const Color(0xFFFF6D00); // orange
       case StatusType.completed:
@@ -35,6 +37,8 @@ class StatusBadge extends StatelessWidget {
     switch (status) {
       case StatusType.pending:
         return 'PENDING';
+      case StatusType.assigned:
+        return 'ATRIBUÍDA';
       case StatusType.inProgress:
         return 'IN PROGRESS';
       case StatusType.completed:

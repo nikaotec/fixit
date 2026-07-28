@@ -21,6 +21,8 @@ import 'qr_scanner_screen.dart';
 import 'route_screen.dart';
 import 'service_orders_screen.dart';
 
+import '../services/firestore_notification_service.dart';
+
 class TechnicianDashboardScreen extends StatefulWidget {
   const TechnicianDashboardScreen({super.key});
 
@@ -40,6 +42,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
     super.initState();
     _subscribeOrders();
     _subscribeVoiceCommands();
+    FirestoreNotificationService.listenToUserNotifications();
   }
 
   @override
@@ -109,6 +112,14 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
       return o.responsavel?.id == techId;
     }).toList();
 
+    final pendingAcceptanceOrders = techOrders
+        .where(
+          (o) =>
+              o.acceptanceStatus == 'PENDENTE' ||
+              o.status.toUpperCase().contains('PENDENTE_ACEITACAO'),
+        )
+        .toList();
+
     final todayOrders = techOrders.isEmpty ? _allOrders : techOrders;
     final inProgressOrders = todayOrders
         .where((o) => o.status.toUpperCase().contains('ANDAMENTO'))
@@ -125,7 +136,8 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
           (o) =>
               !o.status.toUpperCase().contains('CONCLU') &&
               !o.status.toUpperCase().contains('FINALIZ') &&
-              !o.status.toUpperCase().contains('ANDAMENTO'),
+              !o.status.toUpperCase().contains('ANDAMENTO') &&
+              !o.status.toUpperCase().contains('PENDENTE_ACEITACAO'),
         )
         .toList();
 
@@ -176,8 +188,19 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (pendingAcceptanceOrders.isNotEmpty) ...[
+                        AnimatedListItem(
+                          index: 0,
+                          child: _buildPendingAcceptanceSection(
+                            pendingAcceptanceOrders,
+                            techId,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+
                       AnimatedListItem(
-                        index: 0,
+                        index: 1,
                         child: _buildHeaderCard(techName),
                       ),
                       const SizedBox(height: 20),
@@ -628,5 +651,249 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
       context,
       MaterialPageRoute(builder: (_) => const ServiceOrdersScreen()),
     );
+  }
+
+  Widget _buildPendingAcceptanceSection(List<Order> orders, String? techId) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.notifications_active_outlined,
+              color: AppColors.warning,
+              size: 22,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Novas Atribuições • Aguardando Aceite',
+              style: AppTypography.subtitle1.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ...orders.map((order) => _buildPendingAcceptanceCard(order, techId)),
+      ],
+    );
+  }
+
+  Widget _buildPendingAcceptanceCard(Order order, String? techId) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        padding: const EdgeInsets.all(16),
+        borderRadius: 16,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.warning.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.warning.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: Text(
+                    'Nova OS #${order.id}',
+                    style: AppTypography.captionSmall.copyWith(
+                      color: AppColors.warning,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Text(
+                  order.equipamento.nome,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.slate400,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              order.problemDescription ?? order.orderType,
+              style: AppTypography.bodyText.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.stars, color: AppColors.primary, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  '+50 XP no aceite  •  -30 XP na recusa',
+                  style: AppTypography.captionSmall.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _handleDeclineOrder(order, techId),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      side: const BorderSide(color: AppColors.danger),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    child: const Text(
+                      'Recusar (-30 XP)',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => _handleAcceptOrder(order, techId),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    child: const Text(
+                      'Aceitar (+50 XP)',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleAcceptOrder(Order order, String? techId) async {
+    if (techId == null) return;
+    try {
+      await FirestoreOrderService.acceptOrder(
+        orderId: order.id,
+        technicianId: techId,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Ordem aceita com sucesso! +50 XP adicionados ao seu perfil. 🎉',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erro ao aceitar ordem: ${e.toString()}'),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _handleDeclineOrder(Order order, String? techId) async {
+    if (techId == null) return;
+    final reasonController = TextEditingController();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: AppColors.surfaceDarkTheme,
+            title: const Text(
+              'Recusar Ordem de Serviço',
+              style: TextStyle(color: Colors.white),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Atenção: Ao recusar a Ordem de Serviço, 30 XP serão deduzidos da sua pontuação de gamificação.',
+                  style: TextStyle(color: AppColors.slate300, fontSize: 13),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: reasonController,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(
+                    labelText: 'Motivo da Recusa (opcional)',
+                    labelStyle: TextStyle(color: AppColors.slate400),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancelar'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.danger,
+                ),
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Confirmar Recusa'),
+              ),
+            ],
+          ),
+    );
+
+    if (confirmed == true && mounted) {
+      try {
+        await FirestoreOrderService.declineOrder(
+          orderId: order.id,
+          technicianId: techId,
+          reason: reasonController.text.trim(),
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Ordem recusada. -30 XP aplicados.'),
+              backgroundColor: AppColors.warning,
+            ),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Erro ao recusar ordem: ${e.toString()}'),
+              backgroundColor: AppColors.danger,
+            ),
+          );
+        }
+      }
+    }
   }
 }

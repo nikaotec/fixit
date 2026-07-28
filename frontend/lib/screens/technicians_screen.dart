@@ -14,7 +14,14 @@ import '../widgets/voice_suffix_icon.dart';
 import 'technician_profile_screen.dart';
 
 class TechniciansScreen extends StatefulWidget {
-  const TechniciansScreen({super.key});
+  final bool isSelectionMode;
+  final String? selectedTechnicianId;
+
+  const TechniciansScreen({
+    super.key,
+    this.isSelectionMode = false,
+    this.selectedTechnicianId,
+  });
 
   @override
   State<TechniciansScreen> createState() => _TechniciansScreenState();
@@ -83,7 +90,17 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
 
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(title: const Text('Técnicos')),
+      appBar: AppBar(
+        title: Text(widget.isSelectionMode ? 'Selecionar Técnico' : 'Técnicos'),
+        actions: widget.isSelectionMode
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ]
+            : null,
+      ),
       body: Column(
         children: [
           Padding(
@@ -355,30 +372,68 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
         ),
       );
     }
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      itemCount: list.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (_, index) {
-        final tech = list[index];
-        final isExternal = !_technicians.any((t) => t.id == tech.id);
-        return AnimatedListItem(
-          index: index,
-          child: _TechnicianCard(
-            tech: tech,
-            surface: surface,
-            border: border,
-            text: text,
-            subtitle: subtitle,
-            isDark: isDark,
-            isFavorite: favoriteIds.contains(tech.id),
-            isExternal: isExternal,
-            onFavorite: () => _toggleFavorite(tech, favoriteIds),
-            onCall: () => _showSnack('Em breve: chamada'),
-            onProfile: () => _openProfile(tech),
-            onAssign: () => _showSnack('Em breve: atribuir ordem'),
-          ),
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final isTabletPortrait = width >= 600 && width < 900;
+        final isTabletLandscape = width >= 900;
+        final crossAxisCount = isTabletLandscape ? 3 : (isTabletPortrait ? 2 : 1);
+
+        Widget buildCard(Technician tech, int index) {
+          final isExternal = !_technicians.any((t) => t.id == tech.id);
+          final isSelected = widget.isSelectionMode && tech.id == widget.selectedTechnicianId;
+          return AnimatedListItem(
+            index: index,
+            child: _TechnicianCard(
+              tech: tech,
+              surface: surface,
+              border: isSelected ? AppColors.primary : border,
+              text: text,
+              subtitle: subtitle,
+              isDark: isDark,
+              isFavorite: favoriteIds.contains(tech.id),
+              isExternal: isExternal,
+              isSelected: isSelected,
+              isSelectionMode: widget.isSelectionMode,
+              onFavorite: () => _toggleFavorite(tech, favoriteIds),
+              onCall: () => _showSnack('Em breve: chamada'),
+              onProfile: () => _openProfile(tech),
+              onAssign: () {
+                if (widget.isSelectionMode) {
+                  Navigator.pop(context, tech.id);
+                } else {
+                  _showSnack('Técnico selecionado: ${tech.name}');
+                }
+              },
+              onSelect: widget.isSelectionMode
+                  ? () => Navigator.pop(context, tech.id)
+                  : null,
+            ),
+          );
+        }
+
+        if (crossAxisCount > 1) {
+          return GridView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: 225,
+            ),
+            itemCount: list.length,
+            itemBuilder: (_, index) => buildCard(list[index], index),
+          );
+        }
+
+        return ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          itemCount: list.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (_, index) => buildCard(list[index], index),
         );
       },
     );
@@ -494,10 +549,13 @@ class _TechnicianCard extends StatelessWidget {
   final bool isDark;
   final bool isFavorite;
   final bool isExternal;
+  final bool isSelected;
+  final bool isSelectionMode;
   final VoidCallback? onFavorite;
   final VoidCallback? onCall;
   final VoidCallback? onProfile;
   final VoidCallback? onAssign;
+  final VoidCallback? onSelect;
 
   const _TechnicianCard({
     required this.tech,
@@ -508,10 +566,13 @@ class _TechnicianCard extends StatelessWidget {
     required this.isDark,
     required this.isFavorite,
     required this.isExternal,
+    this.isSelected = false,
+    this.isSelectionMode = false,
     this.onFavorite,
     this.onCall,
     this.onProfile,
     this.onAssign,
+    this.onSelect,
   });
 
   @override
@@ -521,7 +582,7 @@ class _TechnicianCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: onProfile,
+        onTap: isSelectionMode ? onSelect : onProfile,
         child: GlassCard(
           padding: const EdgeInsets.all(16),
           borderRadius: 16,
@@ -672,25 +733,51 @@ class _TechnicianCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  IconButton(
-                    onPressed: onProfile,
-                    icon: const Icon(Icons.person_outline, size: 18, color: AppColors.primary),
-                    tooltip: 'Perfil',
-                  ),
-                  IconButton(
-                    onPressed: onCall,
-                    icon: const Icon(Icons.call_outlined, size: 18, color: AppColors.primary),
-                    tooltip: 'Ligar',
-                  ),
-                  IconButton(
-                    onPressed: onAssign,
-                    icon: const Icon(
-                      Icons.assignment_turned_in_outlined,
-                      size: 18,
-                      color: AppColors.primary,
+                  if (isSelectionMode) ...[
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isSelected ? AppColors.success : AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      onPressed: onSelect,
+                      icon: Icon(
+                        isSelected ? Icons.check_circle : Icons.person_add_alt_1,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        isSelected ? 'Selecionado' : 'Selecionar',
+                        style: AppTypography.captionSmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                    tooltip: 'Atribuir',
-                  ),
+                  ] else ...[
+                    IconButton(
+                      onPressed: onProfile,
+                      icon: const Icon(Icons.person_outline, size: 18, color: AppColors.primary),
+                      tooltip: 'Perfil',
+                    ),
+                    IconButton(
+                      onPressed: onCall,
+                      icon: const Icon(Icons.call_outlined, size: 18, color: AppColors.primary),
+                      tooltip: 'Ligar',
+                    ),
+                    IconButton(
+                      onPressed: onAssign,
+                      icon: const Icon(
+                        Icons.assignment_turned_in_outlined,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                      tooltip: 'Atribuir',
+                    ),
+                  ],
                 ],
               ),
             ],

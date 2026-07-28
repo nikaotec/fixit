@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import '../models/order.dart';
 import '../services/firestore_client_service.dart';
 import '../services/firestore_equipment_service.dart';
 import '../services/geocoding_service.dart';
@@ -314,8 +315,9 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
         long = double.tryParse(_longController.text.replaceAll(',', '.'));
       }
 
+      Equipamento saved;
       if (widget.equipment != null && widget.equipment!['id'] != null) {
-        await FirestoreEquipmentService.updateEquipamento(
+        saved = await FirestoreEquipmentService.updateEquipamento(
           id: widget.equipment!['id'].toString(),
           nome: _nameController.text,
           serial: _serialController.text.isEmpty
@@ -326,7 +328,7 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
           longitude: long,
         );
       } else {
-        await FirestoreEquipmentService.createEquipamento(
+        saved = await FirestoreEquipmentService.createEquipamento(
           nome: _nameController.text,
           serial: _serialController.text.isEmpty
               ? null
@@ -344,7 +346,7 @@ class _AddEditEquipmentScreenState extends State<AddEditEquipmentScreen>
             backgroundColor: AppColors.success,
           ),
         );
-        Navigator.pop(context, true);
+        Navigator.pop(context, saved);
       }
     } catch (e) {
       if (mounted) {

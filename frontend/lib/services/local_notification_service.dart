@@ -6,7 +6,7 @@ class LocalNotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   static bool _initialized = false;
-  static const String _channelId = 'orders_channel';
+  static const String _channelId = 'high_importance_channel';
   static const String _channelName = 'Ordens de Servico';
   static const String _channelDescription =
       'Notificacoes de ordens e atribuicoes';

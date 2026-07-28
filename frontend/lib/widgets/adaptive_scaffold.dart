@@ -1,6 +1,7 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-const double _tabletBreakpoint = 600.0;
+const double _tabletBreakpoint = 750.0;
 
 class AdaptiveScaffold extends StatelessWidget {
   final Widget masterPane;
@@ -23,18 +24,19 @@ class AdaptiveScaffold extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= _tabletBreakpoint) {
-          return _buildTabletLayout(context);
+          return _buildTabletLayout(context, constraints);
         }
         return masterPane;
       },
     );
   }
 
-  Widget _buildTabletLayout(BuildContext context) {
+  Widget _buildTabletLayout(BuildContext context, BoxConstraints constraints) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final masterWidth = math.min(380.0, math.max(320.0, constraints.maxWidth * 0.38));
     return Row(
       children: [
-        SizedBox(width: 380, child: masterPane),
+        SizedBox(width: masterWidth, child: masterPane),
         VerticalDivider(
           width: 1,
           thickness: 1,

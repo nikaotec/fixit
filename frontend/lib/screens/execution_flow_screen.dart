@@ -1278,23 +1278,33 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           ElevatedButton.icon(
             onPressed: _viewReport,
-            icon: const Icon(Icons.picture_as_pdf),
-            label: Text(AppLocalizations.of(context)!.viewPdf),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _downloadReport,
-            icon: const Icon(Icons.share_outlined),
-            label: Text(AppLocalizations.of(context)!.sharePdf),
+            icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
+            label: const Text(
+              'Visualizar & Compartilhar Relatório (PDF)',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              minimumSize: const Size.fromHeight(50),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _goToDashboard,
             icon: const Icon(Icons.dashboard_outlined),
             label: Text(AppLocalizations.of(context)!.backToDashboard),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
           ),
         ],
       ),
@@ -1599,11 +1609,6 @@ class _ExecutionFlowScreenState extends State<ExecutionFlowScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _downloadReport() async {
-    // Client-side PDF generation is handled in the preview screen
-    _viewReport();
   }
 
   Future<Position> _getPosition() async {

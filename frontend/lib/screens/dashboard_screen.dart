@@ -10,6 +10,7 @@ import 'service_orders_screen.dart';
 import 'menu_screen.dart';
 import 'notifications_screen.dart';
 import 'profile/user_profile_screen.dart';
+import '../services/firestore_notification_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -23,10 +24,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final GlobalKey<ServiceOrdersScreenState> _ordersKey = GlobalKey<ServiceOrdersScreenState>();
 
   @override
+  void initState() {
+    super.initState();
+    FirestoreNotificationService.listenToUserNotifications();
+  }
+
+  @override
+  void dispose() {
+    FirestoreNotificationService.stopListening();
+    super.dispose();
+  }
+
+  bool? _manualCompact;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = AppColors.backgroundLight; // Always true black per new design system
+    final backgroundColor = AppColors.backgroundLight;
     final surfaceColor = AppColors.surfaceLight;
     final borderColor = AppColors.borderLight;
 
@@ -43,15 +58,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isDesktop = constraints.maxWidth >= 800;
+          final isTabletOrDesktop = constraints.maxWidth >= 650;
+          final isCompact = _manualCompact ?? (constraints.maxWidth < 1100);
 
-          if (isDesktop) {
+          if (isTabletOrDesktop) {
             return _buildDesktopLayout(
               backgroundColor,
               surfaceColor,
               borderColor,
               isDark,
               l10n,
+              isCompact,
             );
           }
 
@@ -73,6 +90,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     Color borderColor,
     bool isDark,
     AppLocalizations l10n,
+    bool isCompact,
   ) {
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -80,6 +98,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           ResponsiveSidebar(
             selectedIndex: _selectedIndex,
+            isCompact: isCompact,
+            onToggleCompact: () {
+              setState(() {
+                _manualCompact = !isCompact;
+              });
+            },
             onDestinationSelected: (index) {
               setState(() => _selectedIndex = index);
             },
@@ -407,6 +431,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final inactiveColor = isDark ? AppColors.textSecondary : AppColors.textSecondary;
     final color = isSelected ? activeColor : inactiveColor;
 
+    Widget iconWidget = Icon(icon, color: color, size: 24);
+
+    if (index == 2) {
+      iconWidget = StreamBuilder<int>(
+        stream: FirestoreNotificationService.streamUnreadCount(),
+        builder: (context, snapshot) {
+          final count = snapshot.data ?? 0;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(icon, color: color, size: 24),
+              if (count > 0)
+                Positioned(
+                  top: -4,
+                  right: -6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.danger,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    child: Text(
+                      count > 99 ? '99+' : '$count',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+    }
+
     return InkWell(
       onTap: () {
         setState(() {
@@ -419,7 +482,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 24),
+            iconWidget,
             const SizedBox(height: 4),
             Text(
               label,

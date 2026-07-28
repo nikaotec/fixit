@@ -285,7 +285,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     builder: (context) => const AddEditEquipmentScreen(),
                   ),
                 );
-                if (result == true) {
+                if (result != null) {
                   _loadEquipment();
                 }
               },

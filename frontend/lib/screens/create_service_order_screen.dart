@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import 'package:flutter/material.dart';
 import 'qr_scanner_screen.dart';
 import 'package:provider/provider.dart';
@@ -19,10 +20,13 @@ import '../l10n/app_localizations.dart';
 import '../widgets/voice_suffix_icon.dart';
 import '../presentation/widgets/glass_card.dart';
 import '../presentation/widgets/action_button.dart';
-import '../screens/technician_search_screen.dart';
+import '../screens/technicians_screen.dart';
+import 'add_edit_equipment_screen.dart';
+import 'create_checklist_template_screen.dart';
 
 class CreateServiceOrderScreen extends StatefulWidget {
-  const CreateServiceOrderScreen({super.key});
+  final Order? orderToEdit;
+  const CreateServiceOrderScreen({super.key, this.orderToEdit});
 
   @override
   State<CreateServiceOrderScreen> createState() =>
@@ -545,10 +549,14 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
       final equipments = await FirestoreEquipmentService.getAll();
       final checklists = await FirestoreChecklistService.getAll();
       final technicians = await FirestoreTechnicianService.getAll();
+      final serviceFavoriteIds = await FirestoreTechnicianService.getFavorites();
       if (!mounted) return;
 
       final userProvider = Provider.of<UserProvider>(context, listen: false);
-      final favoriteIds = userProvider.favoriteTechnicianUids.toSet();
+      final favoriteIds = {
+        ...userProvider.favoriteTechnicianUids,
+        ...serviceFavoriteIds,
+      };
 
       setState(() {
         _equipments = equipments;
@@ -562,6 +570,28 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
           if (!a.isFavorite && b.isFavorite) return 1;
           return a.name.toLowerCase().compareTo(b.name.toLowerCase());
         });
+
+        if (widget.orderToEdit != null) {
+          final o = widget.orderToEdit!;
+          _priority = o.priority;
+          _orderType = o.orderType;
+          _scheduledFor = o.dataPrevista;
+          _selectedTechnicianId = o.responsavel?.id ?? 'none';
+          _problemDescriptionController.text = o.problemDescription ?? '';
+          _brandController.text = o.equipmentBrand ?? '';
+          _modelController.text = o.equipmentModel ?? '';
+          if (o.equipamento.id.isNotEmpty) {
+            _selectedEquipment = _equipments.where((e) => e.id == o.equipamento.id).firstOrNull;
+            if (_selectedEquipment != null) {
+              if (_selectedEquipment!.latitude != null) _latController.text = _selectedEquipment!.latitude!.toString();
+              if (_selectedEquipment!.longitude != null) _longController.text = _selectedEquipment!.longitude!.toString();
+              if (_selectedEquipment!.localizacao != null) _addressController.text = _selectedEquipment!.localizacao!;
+            }
+          }
+          if (o.checklist.id.isNotEmpty) {
+            _selectedChecklist = _checklists.where((c) => c.id == o.checklist.id).firstOrNull;
+          }
+        }
       });
     } catch (e) {
       if (!mounted) return;
@@ -609,13 +639,25 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
     try {
       final equipmentId = _selectedEquipment?.id;
       final clienteId = _selectedEquipment?.cliente?.id;
-      final responsavelId = _selectedTechnicianId == 'none'
+      final responsavelId = (_selectedTechnicianId == null || _selectedTechnicianId == 'none')
           ? null
           : _selectedTechnicianId;
 
-      final selectedTech = responsavelId != null
-          ? _technicians.where((t) => t.id == responsavelId).firstOrNull
-          : null;
+      Map<String, dynamic>? responsavelData;
+      if (responsavelId != null) {
+        final userId = Provider.of<UserProvider>(context, listen: false).id;
+        final userName = Provider.of<UserProvider>(context, listen: false).name;
+        if (responsavelId == userId) {
+          responsavelData = {'id': userId, 'name': userName ?? 'Eu'};
+        } else {
+          final tech = _technicians.where((t) => t.id == responsavelId).firstOrNull;
+          if (tech != null) {
+            responsavelData = {'id': tech.id, 'name': tech.name};
+          } else {
+            responsavelData = {'id': responsavelId, 'name': 'Técnico'};
+          }
+        }
+      }
 
       // Update equipment location if changed
       if (_selectedEquipment != null) {
@@ -636,6 +678,37 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
         }
       }
 
+      if (widget.orderToEdit != null) {
+        await FirestoreOrderService.updateOrderFields(
+          orderId: widget.orderToEdit!.id,
+          fields: {
+            if (equipmentId != null) 'equipamentoId': equipmentId,
+            if (needsChecklist && _selectedChecklist != null) 'checklistId': _selectedChecklist!.id,
+            if (clienteId != null) 'clienteId': clienteId,
+            'responsavelId': responsavelId,
+            'prioridade': _priority,
+            if (_scheduledFor != null) 'dataPrevista': Timestamp.fromDate(_scheduledFor!),
+            'tipo': _orderType,
+            if (!needsChecklist) 'problemDescription': _problemDescriptionController.text,
+            if (!needsChecklist) 'equipmentBrand': _brandController.text,
+            if (!needsChecklist) 'equipmentModel': _modelController.text,
+            if (_selectedEquipment != null) 'equipamento': _selectedEquipment!.toMap(),
+            if (needsChecklist && _selectedChecklist != null) 'checklist': _selectedChecklist!.toMap(),
+            if (_selectedEquipment?.cliente != null) 'cliente': _selectedEquipment!.cliente!.toMap(),
+            if (responsavelData != null) 'responsavel': responsavelData,
+          },
+        );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Ordem de serviço atualizada com sucesso!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        Navigator.pop(context, true);
+        return;
+      }
+
       await FirestoreOrderService.create(
         equipamentoId: equipmentId,
         checklistId: needsChecklist ? _selectedChecklist!.id : null,
@@ -652,9 +725,7 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
         equipamentoData: _selectedEquipment?.toMap(),
         checklistData: needsChecklist ? _selectedChecklist!.toMap() : null,
         clienteData: _selectedEquipment?.cliente?.toMap(),
-        responsavelData: selectedTech != null
-            ? {'id': selectedTech.id, 'name': selectedTech.name}
-            : null,
+        responsavelData: responsavelData,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -751,9 +822,13 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
               children: [
                 SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 850),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                       // --- FAST TRACK ---
                       _buildSectionHeader(l10n.equipmentLabel, isDark),
                       _buildEquipmentSelector(l10n, isDark),
@@ -1004,10 +1079,12 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
                             ),
                           ],
                         ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
+              ),
                 Positioned(
                   bottom: 0,
                   left: 0,
@@ -1021,91 +1098,219 @@ class _CreateServiceOrderScreenState extends State<CreateServiceOrderScreen> {
 
   
   Widget _buildEquipmentSelector(AppLocalizations l10n, bool isDark) {
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      borderRadius: 8,
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<Equipamento>(
-          value: _selectedEquipment,
-          hint: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.qr_code_scanner, color: AppColors.primary, size: 24),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                onPressed: () async {
-                  final scannedCode = await Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const QRScannerScreen()),
-                  );
-                  if (scannedCode != null && scannedCode is String) {
-                    try {
-                      final equip = _equipments.firstWhere((e) => e.id == scannedCode || e.nome.contains(scannedCode));
-                      setState(() {
-                        _selectedEquipment = equip;
-                        _latController.text = equip.latitude?.toString() ?? '';
-                        _longController.text = equip.longitude?.toString() ?? '';
-                        _addressController.text = equip.localizacao ?? '';
-                      });
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Equipamento encontrado: ${equip.nome}')));
-                    } catch (e) {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Equipamento não encontrado')));
+    return Row(
+      children: [
+        Expanded(
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            borderRadius: 8,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<Equipamento>(
+                value: _selectedEquipment,
+                hint: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.qr_code_scanner, color: AppColors.primary, size: 24),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () async {
+                        final scannedCode = await Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const QRScannerScreen()),
+                        );
+                        if (scannedCode != null && scannedCode is String) {
+                          try {
+                            final equip = _equipments.firstWhere((e) => e.id == scannedCode || e.nome.contains(scannedCode));
+                            setState(() {
+                              _selectedEquipment = equip;
+                              _latController.text = equip.latitude?.toString() ?? '';
+                              _longController.text = equip.longitude?.toString() ?? '';
+                              _addressController.text = equip.localizacao ?? '';
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Equipamento encontrado: ${equip.nome}')));
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Equipamento não encontrado')));
+                          }
+                        }
+                      },
+                    ),
+                    const SizedBox(width: 12),
+                    Text(l10n.equipmentLabel, style: TextStyle(color: AppColors.slate400)),
+                  ],
+                ),
+                isExpanded: true,
+                dropdownColor: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+                style: AppTypography.bodyText.copyWith(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+                icon: const Icon(Icons.unfold_more, color: AppColors.slate500),
+                items: _equipments.map((e) => DropdownMenuItem(value: e, child: Text(e.nome))).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _selectedEquipment = value;
+                    if (value != null) {
+                      _latController.text = value.latitude?.toString() ?? '';
+                      _longController.text = value.longitude?.toString() ?? '';
+                      _addressController.text = value.localizacao ?? '';
                     }
-                  }
+                  });
                 },
               ),
-              const SizedBox(width: 12),
-              Text(l10n.equipmentLabel, style: TextStyle(color: AppColors.slate400)),
-            ],
+            ),
           ),
-          isExpanded: true,
-          dropdownColor: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-          style: AppTypography.bodyText.copyWith(
-            color: isDark ? Colors.white : AppColors.textPrimary,
-          ),
-          icon: const Icon(Icons.unfold_more, color: AppColors.slate500),
-          items: _equipments.map((e) => DropdownMenuItem(value: e, child: Text(e.nome))).toList(),
-          onChanged: (value) {
-            setState(() {
-              _selectedEquipment = value;
-              if (value != null) {
-                _latController.text = value.latitude?.toString() ?? '';
-                _longController.text = value.longitude?.toString() ?? '';
-                _addressController.text = value.localizacao ?? '';
-              }
-            });
-          },
         ),
-      ),
+        const SizedBox(width: 8),
+        Container(
+          height: 48,
+          width: 48,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () async {
+                final newEquip = await Navigator.push<dynamic>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const AddEditEquipmentScreen(),
+                  ),
+                );
+                if (newEquip != null && newEquip is Equipamento) {
+                  setState(() => _isLoading = true);
+                  try {
+                    final equipments = await FirestoreEquipmentService.getAll();
+                    setState(() {
+                      _equipments = equipments;
+                      try {
+                        _selectedEquipment = _equipments.firstWhere((e) => e.id == newEquip.id);
+                      } catch (_) {
+                        _equipments.add(newEquip);
+                        _selectedEquipment = newEquip;
+                      }
+                      if (_selectedEquipment != null) {
+                        _latController.text = _selectedEquipment!.latitude?.toString() ?? '';
+                        _longController.text = _selectedEquipment!.longitude?.toString() ?? '';
+                        _addressController.text = _selectedEquipment!.localizacao ?? '';
+                      }
+                    });
+                  } catch (_) {
+                    setState(() {
+                      _equipments.add(newEquip);
+                      _selectedEquipment = newEquip;
+                      _latController.text = newEquip.latitude?.toString() ?? '';
+                      _longController.text = newEquip.longitude?.toString() ?? '';
+                      _addressController.text = newEquip.localizacao ?? '';
+                    });
+                  } finally {
+                    setState(() => _isLoading = false);
+                  }
+                }
+              },
+              child: const Icon(
+                Icons.add,
+                color: AppColors.primary,
+                size: 24,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildChecklistSelector(AppLocalizations l10n, bool isDark) {
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      borderRadius: 8,
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<Checklist>(
-          value: _selectedChecklist,
-          hint: Row(
-            children: [
-              const Icon(Icons.checklist, color: AppColors.slate500, size: 20),
-              const SizedBox(width: 12),
-              Text(l10n.checklistTitle, style: TextStyle(color: AppColors.slate400)),
-            ],
+    return Row(
+      children: [
+        Expanded(
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            borderRadius: 8,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<Checklist>(
+                value: _selectedChecklist,
+                hint: Row(
+                  children: [
+                    const Icon(Icons.checklist, color: AppColors.slate500, size: 20),
+                    const SizedBox(width: 12),
+                    Text(l10n.checklistTitle, style: TextStyle(color: AppColors.slate400)),
+                  ],
+                ),
+                isExpanded: true,
+                dropdownColor: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+                style: AppTypography.bodyText.copyWith(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+                icon: const Icon(Icons.unfold_more, color: AppColors.slate500),
+                items: _checklists.map((c) => DropdownMenuItem(value: c, child: Text(c.nome))).toList(),
+                onChanged: (value) {
+                  setState(() => _selectedChecklist = value);
+                },
+              ),
+            ),
           ),
-          isExpanded: true,
-          dropdownColor: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-          style: AppTypography.bodyText.copyWith(
-            color: isDark ? Colors.white : AppColors.textPrimary,
-          ),
-          icon: const Icon(Icons.unfold_more, color: AppColors.slate500),
-          items: _checklists.map((c) => DropdownMenuItem(value: c, child: Text(c.nome))).toList(),
-          onChanged: (value) {
-            setState(() => _selectedChecklist = value);
-          },
         ),
-      ),
+        const SizedBox(width: 8),
+        Container(
+          height: 48,
+          width: 48,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () async {
+                final newChecklist = await Navigator.push<dynamic>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CreateChecklistTemplateScreen(),
+                  ),
+                );
+                if (newChecklist != null && newChecklist is Checklist) {
+                  setState(() => _isLoading = true);
+                  try {
+                    final checklists = await FirestoreChecklistService.getAll();
+                    setState(() {
+                      _checklists = checklists;
+                      try {
+                        _selectedChecklist = _checklists.firstWhere((c) => c.id == newChecklist.id);
+                      } catch (_) {
+                        _checklists.add(newChecklist);
+                        _selectedChecklist = newChecklist;
+                      }
+                    });
+                  } catch (_) {
+                    setState(() {
+                      _checklists.add(newChecklist);
+                      _selectedChecklist = newChecklist;
+                    });
+                  } finally {
+                    setState(() => _isLoading = false);
+                  }
+                }
+              },
+              child: const Icon(
+                Icons.add,
+                color: AppColors.primary,
+                size: 24,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
@@ -1163,16 +1368,58 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
   Future<void> _openTechnicianSearch() async {
     final result = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => TechnicianSearchScreen()),
+      MaterialPageRoute(
+        builder: (context) => TechniciansScreen(
+          isSelectionMode: true,
+          selectedTechnicianId: _selectedTechnicianId,
+        ),
+      ),
     );
 
-    if (result != null && mounted) {
-      setState(() => _selectedTechnicianId = result as String);
+    if (result != null && result is String && mounted) {
+      setState(() => _selectedTechnicianId = result);
+      await _ensureTechnicianInList(result);
     }
   }
 
+  Future<void> _ensureTechnicianInList(String techId) async {
+    if (techId == 'none') return;
+    if (_technicians.any((t) => t.id == techId)) return;
+    try {
+      final updatedTechs = await FirestoreTechnicianService.getAll();
+      if (mounted) {
+        final userProvider = Provider.of<UserProvider>(context, listen: false);
+        final favoriteIds = userProvider.favoriteTechnicianUids.toSet();
+        setState(() {
+          _technicians = updatedTechs;
+          for (var tech in _technicians) {
+            tech.isFavorite = favoriteIds.contains(tech.id);
+          }
+          _technicians.sort((a, b) {
+            if (a.isFavorite && !b.isFavorite) return -1;
+            if (!a.isFavorite && b.isFavorite) return 1;
+            return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          });
+        });
+      }
+    } catch (_) {}
+  }
+
+  String? _selectedTechnicianName(AppLocalizations l10n, String? userId, String? userName) {
+    if (_selectedTechnicianId == null || _selectedTechnicianId == 'none') return null;
+    if (_selectedTechnicianId == userId) {
+      return userName != null ? l10n.meWithName(userName) : l10n.meLabel;
+    }
+    final tech = _technicians.where((t) => t.id == _selectedTechnicianId).firstOrNull;
+    if (tech != null) return tech.name;
+    return 'Técnico selecionado';
+  }
+
   Widget _buildTechnicianSelection(AppLocalizations l10n, bool isDark) {
-    final userId = Provider.of<UserProvider>(context, listen: false).id;
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final userId = userProvider.id;
+    final userName = userProvider.name;
+    final selectedName = _selectedTechnicianName(l10n, userId, userName);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1221,18 +1468,28 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.search,
+                    Icon(
+                      selectedName != null ? Icons.check_circle : Icons.search,
                       color: AppColors.primary,
                       size: 20,
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      l10n.searchTechnicians,
-                      style: AppTypography.bodyText.copyWith(
-                        color: isDark ? Colors.white : AppColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        selectedName != null ? 'Técnico: $selectedName' : l10n.searchTechnicians,
+                        style: AppTypography.bodyText.copyWith(
+                          color: isDark ? Colors.white : AppColors.textPrimary,
+                          fontWeight: selectedName != null ? FontWeight.w600 : FontWeight.normal,
+                        ),
                       ),
                     ),
+                    if (selectedName != null)
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 18, color: AppColors.slate400),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () => setState(() => _selectedTechnicianId = 'none'),
+                      ),
                   ],
                 ),
               ),
@@ -1385,6 +1642,17 @@ Widget _buildVoiceInputRow(AppLocalizations l10n, bool isDark) {
           ? '${tech.name} • ${tech.role}'
           : tech.name;
       items.add(DropdownMenuItem(value: tech.id, child: Text(label)));
+    }
+    if (_selectedTechnicianId != null &&
+        _selectedTechnicianId != 'none' &&
+        !items.any((item) => item.value == _selectedTechnicianId)) {
+      final tech = _technicians.where((t) => t.id == _selectedTechnicianId).firstOrNull;
+      items.add(
+        DropdownMenuItem(
+          value: _selectedTechnicianId!,
+          child: Text(tech != null ? tech.name : 'Técnico Selecionado'),
+        ),
+      );
     }
     return items;
   }
