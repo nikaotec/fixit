@@ -78,11 +78,13 @@
   "clients": "Clients",
   "searchClients": "Search by name or tax ID",
   "all": "All",
+  "favorites": "Favorites",
   "active": "Active",
   "region": "Region",
   "overdue": "Overdue",
   "addClient": "Add Client",
   "noClientsFound": "No clients found",
+  "noTechniciansFound": "No technicians found",
   "noClientsMessage": "Your client list is empty. Start adding your first individual or corporate client to manage their equipment and service orders.",
   "addFirstClient": "Add First Client",
   "addEquipment": "Add Equipment",
@@ -146,6 +148,14 @@
       "error": {}
     }
   },
+  "distanceExceededError": "You are {distance} meters away from the equipment. The maximum allowed is 50 meters.",
+  "@distanceExceededError": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
   "save": "Save",
   "equipmentInventory": "Equipment Inventory",
   "searchEquipmentPlaceholder": "Search by name or serial...",
@@ -164,6 +174,7 @@
   "serviceOrdersTitle": "Service Orders",
   "searchOrdersPlaceholder": "Search orders",
   "statusPending": "Pending",
+  "myOrders": "My Orders",
   "statusCancelled": "Cancelled",
   "locationNotSpecified": "Location not specified",
   "noSchedule": "No schedule",
@@ -253,6 +264,8 @@
   "saving": "Saving...",
   "createOrder": "Create Order",
   "responsibleTechnician": "Responsible technician",
+  "searchTechnicians": "Search technicians",
+  "assignToMe": "Assign to me",
   "priorityLabel": "Priority",
   "priorityHigh": "High",
   "priorityMedium": "Medium",
@@ -325,5 +338,221 @@
     "placeholders": {
       "code": {}
     }
-  }
+  },
+  "loginFailed": "Login failed. Check your credentials.",
+  "appTagline": "Professional maintenance and service\nmanagement for global teams.",
+  "continueWithGoogle": "Continue with Google",
+  "emailHintLogin": "name@company.com",
+  "percentOfTotal": "{percent} of total",
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "noItemsFound": "No items found",
+  "noEquipmentYet": "No equipment registered yet",
+  "noEquipmentMessage": "Tap the + button to register your first piece of equipment.",
+  "searchingLocation": "Searching location...",
+  "locationUnavailable": "Location unavailable",
+  "locationFetchError": "Error fetching location",
+  "daysAgo": "{count} days",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count} h",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count} min",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationCaptured": "Location captured",
+  "locationNotCaptured": "No location set",
+  "noClientSelected": "None (no client)",
+  "basicInfoSection": "BASIC INFORMATION",
+  "clientSection": "CLIENT",
+  "locationSectionLabel": "LOCATION",
+  "capturingLocation": "Capturing location...",
+  "locationMethodGps": "Current GPS",
+  "locationMethodAddress": "Type address",
+  "addressSearchHint": "e.g. 1600 Amphitheatre Parkway, Mountain View",
+  "searchingAddress": "Searching address...",
+  "addressNotFound": "Address not found. Try being more specific.",
+  "selectAddress": "Select the address",
+  "addressSearchError": "Error searching address",
+  "deleteConfirmation": "Delete Item?",
+  "deleteMessage": "Are you sure you want to delete this item? This action cannot be undone.",
+  "delete": "Delete",
+  "itemDeleted": "Item deleted successfully",
+  "filters": "Filters",
+  "advanceChecklist": "Next (Checklist)",
+  "advanceReview": "Next (Revision)",
+  "back": "Go back",
+  "advance": "Advance",
+  "finish": "Finish",
+  "saveAndGeneratePdf": "Save and generate PDF",
+  "completeChecklist": "Finish checklist",
+  "scanQr": "Scan QR",
+  "reviewAndComplete": "Review & Complete",
+  "reviewExecution": "Review Execution",
+  "viewPdf": "See pdf",
+  "sharePdf": "Share PDF",
+  "backToDashboard": "Return to the Dashboard",
+  "proximityValidation": "Proximity Validation",
+  "useQrCode": "Use QR code",
+  "sendJustification": "Send Justification",
+  "localInventory": "On Site Stock",
+  "partnerSearch": "Search for partners",
+  "mercadoLivre": "Mercado Livre",
+  "amazon": "Amazon",
+  "addPart": "Add Part",
+  "errorLoadingTechnicians": "Error loading technicians: error_PLACEHOLDER",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "Successfully passed ON!",
+  "errorForwardingOs": "Error passing on: error_PLACEHOLDER",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "Error sending: error_PLACEHOLDER",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "Erro",
+  "noPartsAdded": "No parts added.",
+  "noServicesAdded": "No services added.",
+  "subtotalParts": "Subtotal Parts",
+  "subtotalServices": "Subtotal Services",
+  "sendToClient": "Send to Customer (WhatsApp / Email)",
+  "saveAndViewPrint": "Save and Preview Print",
+  "hours": "hrs",
+  "addPartTitle": "Add Part",
+  "addWithMargin": "Add (+30% Margin)",
+  "addService": "Add Service",
+  "addTitle": "Add ons",
+  "addAtLeastOneItemError": "Add at least one item or service to the quote.",
+  "errorSavingQuotation": "Error saving budget: error_PLACEHOLDER",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "Signature is required",
+  "addItem": "Add item",
+  "errorSaving": "Error saving: error_PLACEHOLDER",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "My Route",
+  "tryAgain": "Try Again",
+  "routeStartedSuccess": "Route started!",
+  "startRoute": "Start Route",
+  "osDetailsTitle": "OS Details",
+  "errorLoadingEquipment": "Error loading equipment: error_PLACEHOLDER",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "Error deleting item: error_PLACEHOLDER",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notifications",
+  "markAllAsRead": "Mark All As Read",
+  "clearReadNotifications": "Clear read notifications",
+  "allNotificationsMarkedRead": "All notifications have been marked as read.",
+  "readNotificationsRemoved": "Removed read notifications",
+  "dataExtractedAutomatically": "Data extracted from text automatically ✨",
+  "address": "Address",
+  "searchAddress": "Find Address",
+  "search": "Lookup",
+  "trackingTitle": "Follow-up",
+  "linkCopied": "Copied link!",
+  "shareTrackingTitle": "Share Tracking",
+  "errorGeneratingLink": "Error generating link",
+  "whatsapp": "WhatsApp",
+  "sms": "SMS",
+  "errorLoadingClients": "Error loading clients: error_PLACEHOLDER",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Technicians  ",
+  "confirmDeleteTitle": "Confirm Delete",
+  "confirmDeleteMessage": "Are you sure you want to delete this client?",
+  "clientDeletedSuccess": "Client successfully deleted",
+  "errorDeletingClient": "Error deleting client: error_PLACEHOLDER",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "Successfully updated your profile",
+  "errorUpdatingProfile": "Error updating profile: error_PLACEHOLDER",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

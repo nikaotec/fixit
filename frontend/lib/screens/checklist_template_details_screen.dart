@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../models/order.dart';
 import 'create_checklist_template_screen.dart';
+import '../widgets/neumorphic_container.dart';
 
 class ChecklistTemplateDetailsScreen extends StatelessWidget {
   final Checklist checklist;
@@ -13,25 +14,24 @@ class ChecklistTemplateDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = isDark ? AppColors.surfaceDarkTheme : Colors.white;
-    final border = isDark ? AppColors.borderDefaultDark : AppColors.borderLight;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.backgroundDarkTheme : AppColors.backgroundLight,
+      backgroundColor: isDark
+          ? AppColors.backgroundDarkTheme
+          : AppColors.backgroundLight,
       appBar: AppBar(
         title: const Text('Checklist Details'),
         actions: [
           IconButton(
             onPressed: () async {
-              final updated = await Navigator.push<bool>(
+              final updated = await Navigator.push<dynamic>(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => CreateChecklistTemplateScreen(
-                    checklist: checklist,
-                  ),
+                  builder: (_) =>
+                      CreateChecklistTemplateScreen(checklist: checklist),
                 ),
               );
-              if (updated == true && context.mounted) {
+              if (updated != null && context.mounted) {
                 Navigator.pop(context, true);
               }
             },
@@ -44,22 +44,10 @@ class ChecklistTemplateDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
+            NeumorphicContainer(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: border),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
+              color: surface,
+              borderRadius: 16,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -90,22 +78,10 @@ class ChecklistTemplateDetailsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Container(
+            NeumorphicContainer(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: border),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
+              color: surface,
+              borderRadius: 16,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

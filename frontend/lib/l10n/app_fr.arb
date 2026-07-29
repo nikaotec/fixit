@@ -78,6 +78,7 @@
   "clients": "Clients",
   "searchClients": "Rechercher par nom ou identifiant fiscal",
   "all": "Tous",
+  "favorites": "Favoris",
   "active": "Actifs",
   "region": "Région",
   "overdue": "En retard",
@@ -300,5 +301,221 @@
   "chooseEquipmentIdentification": "Choisissez comment identifier l'équipement",
   "continueButton": "Continuer",
   "equipmentCodeValue": "Code de l'équipement : {code}",
-  "qrCodeValue": "QR code : {code}"
+  "qrCodeValue": "QR code : {code}",
+  "loginFailed": "Échec de la connexion. Vérifiez vos identifiants.",
+  "appTagline": "Gestion professionnelle de la maintenance\net des services pour les équipes mondiales.",
+  "continueWithGoogle": "Continuer avec Google",
+  "emailHintLogin": "nom@entreprise.com",
+  "percentOfTotal": "{percent} du total",
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "noItemsFound": "Aucun élément trouvé",
+  "noEquipmentYet": "Aucun équipement enregistré",
+  "noEquipmentMessage": "Appuyez sur le bouton + pour enregistrer votre premier équipement.",
+  "searchingLocation": "Recherche de la localisation...",
+  "locationUnavailable": "Localisation indisponible",
+  "locationFetchError": "Erreur lors de la récupération de la localisation",
+  "daysAgo": "{count} jours",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count} h",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count} min",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationCaptured": "Localisation capturée",
+  "locationNotCaptured": "Aucune localisation définie",
+  "noClientSelected": "Aucun (sans client)",
+  "basicInfoSection": "INFORMATIONS DE BASE",
+  "clientSection": "CLIENT",
+  "locationSectionLabel": "LOCALISATION",
+  "capturingLocation": "Capture de la localisation...",
+  "locationMethodGps": "GPS actuel",
+  "locationMethodAddress": "Saisir l'adresse",
+  "addressSearchHint": "ex. 1 rue de la Paix, Paris",
+  "searchingAddress": "Recherche de l'adresse...",
+  "addressNotFound": "Adresse introuvable. Essayez d'être plus précis.",
+  "selectAddress": "Sélectionner l'adresse",
+  "addressSearchError": "Erreur lors de la recherche d'adresse",
+  "assignToMe": "M'assigner",
+  "deleteConfirmation": "Supprimer l'élément ?",
+  "deleteMessage": "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action ne peut pas être annulée.",
+  "delete": "Supprimer",
+  "itemDeleted": "Élément supprimé avec succès",
+  "advanceChecklist": "Suivant (liste de contrôle)",
+  "advanceReview": "Suivant (révision)",
+  "back": "Retour",
+  "advance": "Suivant",
+  "finish": "Terminer",
+  "saveAndGeneratePdf": "Enregistrer et générer des PDF",
+  "completeChecklist": "Terminer la liste de contrôle",
+  "scanQr": "Scanner QR",
+  "reviewAndComplete": "Examiner et terminer",
+  "reviewExecution": "Vérifier l'exécution",
+  "viewPdf": "Afficher le PDF",
+  "sharePdf": "Partager le PDF",
+  "backToDashboard": "Retour au tableau de bord",
+  "proximityValidation": "Validation de proximité",
+  "useQrCode": "Utiliser le code QR",
+  "sendJustification": "Envoyer la justification",
+  "localInventory": "Inventaire local",
+  "partnerSearch": "Rechercher des partenaires",
+  "mercadoLivre": "marché de gré à gré",
+  "amazon": "Amazon",
+  "addPart": "Ajouter une pièce",
+  "errorLoadingTechnicians": "Erreur lors du chargement des techniciens : error_PLACEHOLDER",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "Transmis avec succès !",
+  "errorForwardingOs": "Erreur de transmission sur : error_PLACEHOLDER",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "Erreur lors de l'envoi : error_PLACEHOLDER",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "Erreur",
+  "noPartsAdded": "Aucune pièce ajoutée.",
+  "noServicesAdded": "Aucun service ajouté.",
+  "subtotalParts": "Sous-total des pièces",
+  "subtotalServices": "Sous-total Services",
+  "sendToClient": "Envoyer au client (WhatsApp / Email)",
+  "saveAndViewPrint": "Enregistrer et prévisualiser l'impression",
+  "hours": "heures",
+  "addPartTitle": "Ajouter une pièce",
+  "addWithMargin": "Ajouter (marge de +30 %)",
+  "addService": "Ajouter",
+  "addTitle": "Ajouter",
+  "addAtLeastOneItemError": "Ajoutez au moins un article ou un service au devis.",
+  "errorSavingQuotation": "Erreur lors de l'enregistrement du budget : error_PLACEHOLDER",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "La signature est requise",
+  "addItem": "Ajouter une tâche",
+  "errorSaving": "Erreur lors de l'enregistrement : error_PLACEHOLDER",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "Mon itinéraire",
+  "tryAgain": "Réessayer",
+  "routeStartedSuccess": "Itinéraire commencé !",
+  "startRoute": "Démarrer l'itinéraire",
+  "osDetailsTitle": "Détails du système d'exploitation",
+  "errorLoadingEquipment": "Erreur lors du chargement de l'équipement : error_PLACEHOLDER",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "Erreur lors de la suppression de l'élément : error_PLACEHOLDER",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notifications",
+  "markAllAsRead": "Marquer tous comme lus",
+  "clearReadNotifications": "Effacer les notifications de lecture",
+  "allNotificationsMarkedRead": "Toutes les notifications marquées comme lues",
+  "readNotificationsRemoved": "Notifications lues supprimées",
+  "dataExtractedAutomatically": "Données extraites automatiquement du texte ✨",
+  "address": "Adresse",
+  "searchAddress": "Rechercher une adresse",
+  "search": "Chercher",
+  "trackingTitle": "L’ACCOMPAGNEMENT",
+  "linkCopied": "Lien copié !",
+  "shareTrackingTitle": "Suivi des partages",
+  "errorGeneratingLink": "Erreur lors de la génération du lien",
+  "whatsapp": "WhatsApp",
+  "sms": "Communication par SMS",
+  "errorLoadingClients": "Erreur lors du chargement des clients : error_PLACEHOLDER",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Techniciens",
+  "confirmDeleteTitle": "Confirmez la suppression",
+  "confirmDeleteMessage": "Voulez-vous vraiment supprimer ce client ?",
+  "clientDeletedSuccess": "Client supprimé avec succès",
+  "errorDeletingClient": "Erreur lors de la suppression du client : error_PLACEHOLDER",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "Profil mis à jour avec succès",
+  "errorUpdatingProfile": "Erreur lors de la mise à jour du profil : error_PLACEHOLDER",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

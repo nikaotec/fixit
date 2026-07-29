@@ -246,6 +246,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get all => 'すべて';
 
   @override
+  String get favorites => 'お気に入り';
+
+  @override
   String get active => '有効';
 
   @override
@@ -259,6 +262,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noClientsFound => '顧客が見つかりません';
+
+  @override
+  String get noTechniciansFound => 'No technicians found';
 
   @override
   String get noClientsMessage =>
@@ -386,6 +392,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => '保存';
 
   @override
@@ -419,6 +430,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get statusPending => '保留';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => 'キャンセル';
@@ -650,6 +664,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get responsibleTechnician => '担当技術者';
 
   @override
+  String get searchTechnicians => 'Search technicians';
+
+  @override
+  String get assignToMe => '自分に割り当て';
+
+  @override
   String get priorityLabel => '優先度';
 
   @override
@@ -791,4 +811,394 @@ class AppLocalizationsJa extends AppLocalizations {
   String qrCodeValue(Object code) {
     return 'QRコード: $code';
   }
+
+  @override
+  String get loginFailed => 'ログインに失敗しました。認証情報を確認してください。';
+
+  @override
+  String get appTagline => 'グローバルチームのための\nプロフェッショナルな保守・サービス管理。';
+
+  @override
+  String get continueWithGoogle => 'Google で続ける';
+
+  @override
+  String get emailHintLogin => 'name@company.com';
+
+  @override
+  String percentOfTotal(Object percent) {
+    return '合計の $percent';
+  }
+
+  @override
+  String get noItemsFound => 'アイテムが見つかりません';
+
+  @override
+  String get noEquipmentYet => '登録された設備はありません';
+
+  @override
+  String get noEquipmentMessage => '+ ボタンをタップして最初の設備を登録してください。';
+
+  @override
+  String get searchingLocation => '場所を検索中...';
+
+  @override
+  String get locationUnavailable => '場所を利用できません';
+
+  @override
+  String get locationFetchError => '場所の取得中にエラーが発生しました';
+
+  @override
+  String daysAgo(int count) {
+    return '$count 日';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    return '$count 時間';
+  }
+
+  @override
+  String minutesAgo(int count) {
+    return '$count 分';
+  }
+
+  @override
+  String get locationCaptured => '場所を取得しました';
+
+  @override
+  String get locationNotCaptured => '場所が設定されていません';
+
+  @override
+  String get noClientSelected => 'なし（顧客なし）';
+
+  @override
+  String get basicInfoSection => '基本情報';
+
+  @override
+  String get clientSection => '顧客';
+
+  @override
+  String get locationSectionLabel => '場所';
+
+  @override
+  String get capturingLocation => '場所を取得中...';
+
+  @override
+  String get locationMethodGps => '現在の GPS';
+
+  @override
+  String get locationMethodAddress => '住所を入力';
+
+  @override
+  String get addressSearchHint => '例：東京都渋谷区1-1';
+
+  @override
+  String get searchingAddress => '住所を検索中...';
+
+  @override
+  String get addressNotFound => '住所が見つかりません。より具体的に入力してください。';
+
+  @override
+  String get selectAddress => '住所を選択';
+
+  @override
+  String get addressSearchError => '住所の検索中にエラーが発生しました';
+
+  @override
+  String get deleteConfirmation => 'アイテムを削除しますか？';
+
+  @override
+  String get deleteMessage => 'このアイテムを削除してもよろしいですか？この操作は元に戻せません。';
+
+  @override
+  String get delete => '削除';
+
+  @override
+  String get itemDeleted => 'アイテムを正常に削除しました';
+
+  @override
+  String get filters => 'フィルタ';
+
+  @override
+  String get advanceChecklist => '次へ（チェックリスト）';
+
+  @override
+  String get advanceReview => '次へ（改訂）';
+
+  @override
+  String get back => '戻る(B)';
+
+  @override
+  String get advance => '進む';
+
+  @override
+  String get finish => '終了(Q)';
+
+  @override
+  String get saveAndGeneratePdf => 'PDFを保存して生成';
+
+  @override
+  String get completeChecklist => 'チェックリストを完成させる';
+
+  @override
+  String get scanQr => 'QRをスキャン';
+
+  @override
+  String get reviewAndComplete => '確認して完了';
+
+  @override
+  String get reviewExecution => '実行を確認する';
+
+  @override
+  String get viewPdf => 'PDFを表示';
+
+  @override
+  String get sharePdf => 'PDFを共有';
+
+  @override
+  String get backToDashboard => 'ダッシュボードに戻る';
+
+  @override
+  String get proximityValidation => '近接検証';
+
+  @override
+  String get useQrCode => 'QRコードを使用する';
+
+  @override
+  String get sendJustification => '正当化の送信';
+
+  @override
+  String get localInventory => 'ローカルインベントリ';
+
+  @override
+  String get partnerSearch => 'パートナーを検索';
+
+  @override
+  String get mercadoLivre => 'メルカド・リヴル';
+
+  @override
+  String get amazon => 'Amazon';
+
+  @override
+  String get addPart => 'パーツを追加';
+
+  @override
+  String errorLoadingTechnicians(String error) {
+    return '技術者の読み込み中にエラーが発生しました： ERROR_PLACEHOLD';
+  }
+
+  @override
+  String get osForwardedSuccess => '正常に渡されました！';
+
+  @override
+  String errorForwardingOs(String error) {
+    return '次のパスでエラーが発生しました: $error';
+  }
+
+  @override
+  String errorSending(String error) {
+    return '送信エラー: $error';
+  }
+
+  @override
+  String get errorTitle => 'エラー';
+
+  @override
+  String get noPartsAdded => 'パーツが追加されていません。';
+
+  @override
+  String get noServicesAdded => 'サービスは追加されていません。';
+
+  @override
+  String get subtotalParts => '部品小計';
+
+  @override
+  String get subtotalServices => '小計サービス';
+
+  @override
+  String get sendToClient => '顧客に送信（ WhatsApp/メール）';
+
+  @override
+  String get saveAndViewPrint => '印刷を保存してプレビュー';
+
+  @override
+  String get hours => '時間';
+
+  @override
+  String get addPartTitle => '部品を追加';
+
+  @override
+  String get addWithMargin => '追加（マージン+30 ％ ）';
+
+  @override
+  String get addService => 'サービスを追加';
+
+  @override
+  String get addTitle => '学習';
+
+  @override
+  String get addAtLeastOneItemError => '見積もりに少なくとも1つのアイテムまたはサービスを追加します。';
+
+  @override
+  String errorSavingQuotation(String error) {
+    return '予算の保存中にエラーが発生しました： ERROR_PLACE';
+  }
+
+  @override
+  String get signatureRequired => '署名が必要です';
+
+  @override
+  String get addItem => 'アイテムを編集';
+
+  @override
+  String errorSaving(String error) {
+    return '保存中のエラー: $error';
+  }
+
+  @override
+  String get myRoute => 'マイルート';
+
+  @override
+  String get tryAgain => '再試行しますか？';
+
+  @override
+  String get routeStartedSuccess => 'ルートが開始されました！';
+
+  @override
+  String get startRoute => 'ルートを開始';
+
+  @override
+  String get osDetailsTitle => 'OSの詳細';
+
+  @override
+  String errorLoadingEquipment(String error) {
+    return '機器の読み込み中にエラーが発生しました： ERROR_PLACEHOL';
+  }
+
+  @override
+  String errorDeletingItem(String error) {
+    return 'アイテムの削除中にエラーが発生しました： $error';
+  }
+
+  @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get markAllAsRead => 'すべて既読にする';
+
+  @override
+  String get clearReadNotifications => '既読通知をクリア';
+
+  @override
+  String get allNotificationsMarkedRead => 'すべての通知が既読としてマークされました';
+
+  @override
+  String get readNotificationsRemoved => '既読通知を削除しました';
+
+  @override
+  String get dataExtractedAutomatically => 'テキストから自動的に抽出されたデータ ✨';
+
+  @override
+  String get address => 'アドレス';
+
+  @override
+  String get searchAddress => '住所を検索';
+
+  @override
+  String get search => 'Trova';
+
+  @override
+  String get trackingTitle => '伴奏';
+
+  @override
+  String get linkCopied => 'リンクをコピーしました！';
+
+  @override
+  String get shareTrackingTitle => 'トラッキングを共有';
+
+  @override
+  String get errorGeneratingLink => 'リンクの生成中にエラーが発生しました';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String get sms => 'SMS';
+
+  @override
+  String errorLoadingClients(String error) {
+    return 'クライアントの読み込み中にエラーが発生しました: ERROR_PLACEHOL';
+  }
+
+  @override
+  String get techniciansTitle => 'テクニシャン';
+
+  @override
+  String get confirmDeleteTitle => '削除の確認';
+
+  @override
+  String get confirmDeleteMessage => 'このクライアントを削除してもよろしいですか？';
+
+  @override
+  String get clientDeletedSuccess => 'クライアントが正常に削除されました';
+
+  @override
+  String errorDeletingClient(String error) {
+    return 'クライアントの削除中にエラーが発生しました： $error';
+  }
+
+  @override
+  String get profileUpdatedSuccess => 'プロフィールが正常に更新されました！';
+
+  @override
+  String errorUpdatingProfile(String error) {
+    return 'プロフィールの更新中にエラーが発生しました: ERROR_PLACEH';
+  }
+
+  @override
+  String get myProfessionalProfile => 'Meu Perfil Profissional';
+
+  @override
+  String get errorLoadingProfile => 'Não foi possível carregar o perfil.';
+
+  @override
+  String get expertScoreTitle => 'Score de Especialista';
+
+  @override
+  String get officialAchievements => 'Conquistas Oficiais';
+
+  @override
+  String get addBioPlaceholder =>
+      'Adicione uma breve descrição sobre sua experiência...';
+
+  @override
+  String get noSpecialtiesAdded => 'Nenhuma especialidade adicionada.';
+
+  @override
+  String get noCertificatesAdded => 'Nenhum certificado adicionado.';
+
+  @override
+  String get upgradeProForLogo =>
+      'Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.';
+
+  @override
+  String get checkPlans => 'CONFERIR PLANOS';
+
+  @override
+  String get changeLogo => 'Trocar Logo';
+
+  @override
+  String get addLogo => 'Adicionar Logo';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get adminModules => 'Módulos Administrativos';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get settings => 'Configurações do App';
 }

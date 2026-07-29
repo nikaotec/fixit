@@ -5,10 +5,10 @@ class FloatingWarningCard extends StatelessWidget {
   final VoidCallback onDismiss;
 
   const FloatingWarningCard({
-    Key? key,
+    super.key,
     required this.onViewProfile,
     required this.onDismiss,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class FloatingWarningCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.red.withOpacity(0.2),
+            color: Colors.red.withValues(alpha: 0.2),
             blurRadius: 16,
             spreadRadius: 2,
           ),
@@ -57,7 +57,7 @@ class FloatingWarningCard extends StatelessWidget {
                       style: TextStyle(
                         color: const Color(
                           0xFFFFCDD2,
-                        ).withOpacity(0.7), // red-100/70
+                        ).withValues(alpha: 0.7), // red-100/70
                         fontSize: 14,
                       ),
                     ),

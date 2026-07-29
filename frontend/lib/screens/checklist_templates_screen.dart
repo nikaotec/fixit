@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import '../models/order.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import '../models/order.dart';
-import '../providers/user_provider.dart';
-import '../services/checklist_service.dart';
+import '../services/firestore_checklist_service.dart';
 import 'create_checklist_template_screen.dart';
 import 'checklist_template_details_screen.dart';
+import '../presentation/widgets/glass_card.dart';
 
 class ChecklistTemplatesScreen extends StatefulWidget {
   const ChecklistTemplatesScreen({super.key});
@@ -20,7 +20,6 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
   bool _isLoading = false;
   String? _error;
   List<Checklist> _templates = [];
-  String? _lastToken;
 
   @override
   void initState() {
@@ -31,11 +30,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final token = Provider.of<UserProvider>(context, listen: false).token;
-    if (token != null && token != _lastToken) {
-      _lastToken = token;
-      _loadTemplates();
-    }
+    // No token check needed
   }
 
   Future<void> _loadTemplates() async {
@@ -44,14 +39,59 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
       _error = null;
     });
     try {
-      final token = Provider.of<UserProvider>(context, listen: false).token;
-      if (token == null) return;
-      final list = await ChecklistService.getAll(token: token);
+      final list = await FirestoreChecklistService.getAll();
       setState(() => _templates = list);
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _confirmDelete(String id) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirm Delete'),
+        content: const Text('Are you sure you want to delete this template?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: AppColors.danger),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        await FirestoreChecklistService.delete(id: id);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Template deleted successfully'),
+              backgroundColor: AppColors.success,
+            ),
+          );
+          _loadTemplates();
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error deleting template: $e'),
+              backgroundColor: AppColors.danger,
+            ),
+          );
+        }
+      }
     }
   }
 
@@ -62,8 +102,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
     final border = isDark ? AppColors.borderDefaultDark : AppColors.borderLight;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.backgroundDarkTheme : AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundDarkTheme,
       appBar: AppBar(
         title: const Text('Checklist Templates'),
         actions: [
@@ -75,7 +114,7 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
                   builder: (_) => const CreateChecklistTemplateScreen(),
                 ),
               ).then((result) {
-                if (result == true) _loadTemplates();
+                if (result != null) _loadTemplates();
               });
             },
             icon: const Icon(Icons.add),
@@ -83,19 +122,43 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
         ],
       ),
       body: _buildBody(surface, border, isDark),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const CreateChecklistTemplateScreen(),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.4),
+              blurRadius: 16,
+              spreadRadius: 2,
+              offset: const Offset(0, 4),
             ),
-          ).then((result) {
-            if (result == true) _loadTemplates();
-          });
-        },
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+          ],
+        ),
+        child: FloatingActionButton.extended(
+          heroTag: 'add_checklist_fab',
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const CreateChecklistTemplateScreen(),
+              ),
+            ).then((result) {
+              if (result != null) _loadTemplates();
+            });
+          },
+          backgroundColor: AppColors.primary,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          icon: const Icon(Icons.add_rounded, color: Color(0xFF0D0D0D), size: 22),
+          label: const Text(
+            'Novo Template',
+            style: TextStyle(
+              color: Color(0xFF0D0D0D),
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -142,29 +205,16 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
             });
           },
           borderRadius: BorderRadius.circular(16),
-          child: Container(
+          child: GlassCard(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: border),
-              boxShadow: isDark
-                  ? []
-                  : [
-                      BoxShadow(
-                        color: AppColors.shadow.withOpacity(0.08),
-                        blurRadius: 12,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-            ),
+            borderRadius: 16,
             child: Row(
               children: [
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.14),
+                    color: AppColors.primary.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(Icons.fact_check, color: AppColors.primary),
@@ -185,16 +235,19 @@ class _ChecklistTemplatesScreenState extends State<ChecklistTemplatesScreen> {
                       Text(
                         '${item.itens.length} items · v${item.versao ?? 1}',
                         style: AppTypography.caption.copyWith(
-                          color:
-                              isDark ? AppColors.slate300 : AppColors.slate600,
+                          color: isDark
+                              ? AppColors.slate300
+                              : AppColors.slate600,
                         ),
                       ),
                     ],
                   ),
                 ),
-                OutlinedButton(
-                  onPressed: () {},
-                  child: const Text('Use'),
+                IconButton(
+                  onPressed: () => _confirmDelete(item.id),
+                  icon: const Icon(Icons.delete_outline),
+                  color: AppColors.danger,
+                  tooltip: 'Delete Template',
                 ),
               ],
             ),

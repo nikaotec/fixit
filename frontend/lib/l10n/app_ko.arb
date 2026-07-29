@@ -78,6 +78,7 @@
   "clients": "고객",
   "searchClients": "이름 또는 세금 ID로 검색",
   "all": "전체",
+  "favorites": "즐겨찾기",
   "active": "활성",
   "region": "지역",
   "overdue": "연체",
@@ -300,5 +301,222 @@
   "chooseEquipmentIdentification": "장비를 식별하는 방법을 선택하세요",
   "continueButton": "계속",
   "equipmentCodeValue": "장비 코드: {code}",
-  "qrCodeValue": "QR 코드: {code}"
+  "qrCodeValue": "QR 코드: {code}",
+  "loginFailed": "로그인 실패. 자격 증명을 확인하세요.",
+  "appTagline": "글로벌 팀을 위한\n전문 유지 보수 및 서비스 관리.",
+  "continueWithGoogle": "Google로 계속하기",
+  "emailHintLogin": "name@company.com",
+  "percentOfTotal": "전체의 {percent}",
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "noItemsFound": "항목을 찾을 수 없음",
+  "noEquipmentYet": "등록된 장비 없음",
+  "noEquipmentMessage": "+ 버튼을 눌러 첫 장비를 등록하세요.",
+  "searchingLocation": "위치 검색 중...",
+  "locationUnavailable": "위치를 사용할 수 없음",
+  "locationFetchError": "위치를 가져오는 중 오류",
+  "daysAgo": "{count}일",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count}시간",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count}분",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationCaptured": "위치 캡처됨",
+  "locationNotCaptured": "위치가 설정되지 않음",
+  "noClientSelected": "없음 (고객 없음)",
+  "basicInfoSection": "기본 정보",
+  "clientSection": "고객",
+  "locationSectionLabel": "위치",
+  "capturingLocation": "위치 캡처 중...",
+  "locationMethodGps": "현재 GPS",
+  "locationMethodAddress": "주소 입력",
+  "addressSearchHint": "예: 서울 강남구 테헤란로 1",
+  "searchingAddress": "주소 검색 중...",
+  "addressNotFound": "주소를 찾을 수 없음. 더 구체적으로 입력해 보세요.",
+  "selectAddress": "주소 선택",
+  "addressSearchError": "주소 검색 중 오류",
+  "assignToMe": "나에게 할당",
+  "deleteConfirmation": "항목을 삭제하시겠습니까?",
+  "deleteMessage": "이 항목을 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
+  "delete": "삭제",
+  "itemDeleted": "항목이 성공적으로 삭제되었습니다",
+  "filters": "필터",
+  "advanceChecklist": "다음 (체크리스트)",
+  "advanceReview": "다음 (개정)",
+  "back": "뒤로",
+  "advance": "앞으로",
+  "finish": "마침",
+  "saveAndGeneratePdf": "PDF 저장 및 생성",
+  "completeChecklist": "체크리스트 완료하기",
+  "scanQr": "QR 스캔",
+  "reviewAndComplete": "검토 및 완료",
+  "reviewExecution": "검토 실행",
+  "viewPdf": "PDF 보기",
+  "sharePdf": "PDF 공유",
+  "backToDashboard": "알림판으로 돌아가기",
+  "proximityValidation": "근접성 검증",
+  "useQrCode": "QR 코드 사용",
+  "sendJustification": "사유 보내기",
+  "localInventory": "로컬 인벤토리",
+  "partnerSearch": "파트너 검색",
+  "mercadoLivre": "메르카도리브르",
+  "amazon": "아마존",
+  "addPart": "부품 추가",
+  "errorLoadingTechnicians": "기술자 로드 중 오류 발생: {error}",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "성공적으로 전달되었습니다!",
+  "errorForwardingOs": "전달 오류: {error}",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "오류 전송: {error}",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "오류",
+  "noPartsAdded": "추가된 부품이 없습니다.",
+  "noServicesAdded": "추가된 서비스가 없습니다.",
+  "subtotalParts": "소계 부품",
+  "subtotalServices": "소계 서비스",
+  "sendToClient": "고객에게 보내기 (WhatsApp/이메일)",
+  "saveAndViewPrint": "인쇄 저장 및 미리 보기",
+  "hours": "시간",
+  "addPartTitle": "부품 추가",
+  "addWithMargin": "추가 (마진 +30%)",
+  "addService": "서비스 추가",
+  "addTitle": "추가",
+  "addAtLeastOneItemError": "견적에 하나 이상의 항목이나 서비스를 추가하십시오.",
+  "errorSavingQuotation": "예산 저장 중 오류 발생: ERROR_PLACEHOLD",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "서명이 필요합니다",
+  "addItem": "항목 추가",
+  "errorSaving": "저장 중 오류 발생: ERROR_PLACEHOL",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "내 경로",
+  "tryAgain": "다시 시도하시겠습니까?",
+  "routeStartedSuccess": "경로가 시작되었습니다!",
+  "startRoute": "경로 시작",
+  "osDetailsTitle": "OS 세부 정보",
+  "errorLoadingEquipment": "장비 로딩 오류: {error}",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "항목 삭제 오류: {error}",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "알림",
+  "markAllAsRead": "모두 읽은 상태로 표시",
+  "clearReadNotifications": "읽기 알림 지우기",
+  "allNotificationsMarkedRead": "모든 알림이 읽음으로 표시됨",
+  "readNotificationsRemoved": "읽기 알림 제거됨",
+  "dataExtractedAutomatically": "텍스트에서 자동으로 추출된 데이터 ✨",
+  "address": "어드레스",
+  "searchAddress": "주소 검색",
+  "search": "검색",
+  "trackingTitle": "후속 조치",
+  "linkCopied": "링크가 복사되었습니다!",
+  "shareTrackingTitle": "공유 추적",
+  "errorGeneratingLink": "링크 생성 중 오류 발생",
+  "whatsapp": "왓츠앱",
+  "sms": "SMS",
+  "errorLoadingClients": "Erro ao carregar clientes: {error}",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Técnicos",
+  "confirmDeleteTitle": "Confirmar exclusão",
+  "confirmDeleteMessage": "Tem certeza que deseja deletar este cliente?",
+  "clientDeletedSuccess": "Cliente deletado com sucesso",
+  "errorDeletingClient": "Erro ao deletar cliente: {error}",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "Perfil atualizado com sucesso!",
+  "errorUpdatingProfile": "Erro ao atualizar perfil: {error}",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

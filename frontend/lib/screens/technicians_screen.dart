@@ -1,14 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../providers/user_provider.dart';
-import '../services/technician_service.dart';
+import '../services/firestore_technician_service.dart';
 import '../models/technician.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/animated_list_item.dart';
+import '../presentation/widgets/status_badge.dart' as widget_status;
+import '../widgets/voice_suffix_icon.dart';
 import 'technician_profile_screen.dart';
 
 class TechniciansScreen extends StatefulWidget {
-  const TechniciansScreen({super.key});
+  final bool isSelectionMode;
+  final String? selectedTechnicianId;
+
+  const TechniciansScreen({
+    super.key,
+    this.isSelectionMode = false,
+    this.selectedTechnicianId,
+  });
 
   @override
   State<TechniciansScreen> createState() => _TechniciansScreenState();
@@ -24,48 +37,70 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
   List<Technician> _technicians = [];
   List<Technician> _searchResults = [];
   List<Technician> _cachedFavorites = [];
-  Set<String> _favoriteIds = {};
-  String? _lastToken;
   bool _isSearching = false;
+  Timer? _debounce;
+  UserProvider? _userProvider;
 
   @override
   void initState() {
     super.initState();
     _loadCachedFavorites();
     _loadTechnicians();
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _userProvider = Provider.of<UserProvider>(context, listen: false);
+      _userProvider?.addListener(_onFavoritesChanged);
+    });
   }
 
   @override
   void dispose() {
+    _userProvider?.removeListener(_onFavoritesChanged);
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final token = Provider.of<UserProvider>(context).token;
-    if (token != null && token != _lastToken) {
-      _lastToken = token;
+  void _onFavoritesChanged() {
+    if (mounted) {
       _loadTechnicians();
     }
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // No longer need token check
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background =
-        isDark ? AppColors.backgroundDarkTheme : AppColors.backgroundLight;
+    final background = isDark
+        ? AppColors.backgroundDarkTheme
+        : AppColors.backgroundLight;
     final surface = isDark ? AppColors.surfaceDarkTheme : Colors.white;
     final border = isDark ? AppColors.borderDefaultDark : AppColors.borderLight;
     final text = isDark ? Colors.white : AppColors.textPrimary;
     final subtitle = isDark ? AppColors.slate300 : AppColors.slate600;
 
-    final list = _filteredTechnicians();
+    final userProvider = Provider.of<UserProvider>(context);
+    final favoriteIds = userProvider.favoriteTechnicianUids.toSet();
+    final list = _filteredTechnicians(favoriteIds);
 
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(title: const Text('Técnicos')),
+      appBar: AppBar(
+        title: Text(widget.isSelectionMode ? 'Selecionar Técnico' : 'Técnicos'),
+        actions: widget.isSelectionMode
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ]
+            : null,
+      ),
       body: Column(
         children: [
           Padding(
@@ -92,15 +127,19 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.slate800 : AppColors.slate100,
+                    color: isDark ? const Color(0xFF141414) : AppColors.surfaceLight,
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                   ),
                   child: Text(
                     '${_technicians.length} técnicos',
                     style: AppTypography.captionSmall.copyWith(
-                      color: subtitle,
+                      color: AppColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -114,10 +153,24 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
               controller: _searchController,
               onChanged: (value) {
                 setState(() => _inputQuery = value);
-                if (value.trim().isEmpty && _query.isNotEmpty) {
-                  setState(() => _query = '');
-                  _loadTechnicians();
-                }
+                final raw = value.trim();
+
+                if (_debounce?.isActive ?? false) _debounce!.cancel();
+                _debounce = Timer(const Duration(milliseconds: 500), () {
+                  if (raw.isEmpty && _query.isNotEmpty) {
+                    setState(() {
+                      _query = '';
+                      _isSearching = false;
+                    });
+                    _loadTechnicians();
+                  } else if (raw.length >= 3 || raw.contains('@')) {
+                    setState(() {
+                      _query = raw;
+                      _isSearching = true;
+                    });
+                    _searchTechnicians(raw);
+                  }
+                });
               },
               onSubmitted: (_) => _applySearch(),
               decoration: InputDecoration(
@@ -126,6 +179,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
                 suffixIcon: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    VoiceSuffixIcon(controller: _searchController),
                     if (_inputQuery.trim().isNotEmpty)
                       IconButton(
                         onPressed: () {
@@ -167,6 +221,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
                 border: border,
                 text: text,
                 subtitle: subtitle,
+                favoriteIds: favoriteIds,
               ),
             ),
           ),
@@ -194,7 +249,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
           return ChoiceChip(
             label: Text(item.label),
             selected: selected,
-            selectedColor: AppColors.primary.withOpacity(0.15),
+            selectedColor: AppColors.primary.withValues(alpha: 0.15),
             labelStyle: TextStyle(
               color: selected
                   ? AppColors.primary
@@ -211,14 +266,14 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     );
   }
 
-  List<Technician> _filteredTechnicians() {
+  List<Technician> _filteredTechnicians(Set<String> favoriteIds) {
     final baseList = _filter == 'favorites'
-        ? _buildFavoritesList()
+        ? _buildFavoritesList(favoriteIds)
         : (_isSearching ? _searchResults : <Technician>[]);
 
     final filtered = baseList.where((tech) {
       if (_filter == 'favorites') {
-        if (!_favoriteIds.contains(tech.id)) return false;
+        if (!favoriteIds.contains(tech.id)) return false;
         return true;
       } else if (_filter != 'all' && tech.status.value != _filter) {
         return false;
@@ -229,24 +284,24 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
           (tech.email?.toLowerCase().contains(q) ?? false);
     }).toList();
     filtered.sort((a, b) {
-      final aFav = _favoriteIds.contains(a.id);
-      final bFav = _favoriteIds.contains(b.id);
+      final aFav = favoriteIds.contains(a.id);
+      final bFav = favoriteIds.contains(b.id);
       if (aFav != bFav) return aFav ? -1 : 1;
       return a.name.toLowerCase().compareTo(b.name.toLowerCase());
     });
     return filtered;
   }
 
-  List<Technician> _buildFavoritesList() {
+  List<Technician> _buildFavoritesList(Set<String> favoriteIds) {
     final byId = <String, Technician>{};
     for (final tech in _cachedFavorites) {
-      if (_favoriteIds.contains(tech.id)) byId[tech.id] = tech;
+      if (favoriteIds.contains(tech.id)) byId[tech.id] = tech;
     }
     for (final tech in _technicians) {
-      if (_favoriteIds.contains(tech.id)) byId[tech.id] = tech;
+      if (favoriteIds.contains(tech.id)) byId[tech.id] = tech;
     }
     for (final tech in _searchResults) {
-      if (_favoriteIds.contains(tech.id)) byId[tech.id] = tech;
+      if (favoriteIds.contains(tech.id)) byId[tech.id] = tech;
     }
     return byId.values.toList();
   }
@@ -277,9 +332,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
       _error = null;
     });
     try {
-      final token = Provider.of<UserProvider>(context, listen: false).token;
-      if (token == null) return;
-      final results = await TechnicianService.search(token: token, query: query);
+      final results = await FirestoreTechnicianService.search(query: query);
       if (!mounted) return;
       setState(() => _searchResults = results);
     } catch (e) {
@@ -298,6 +351,7 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     required Color border,
     required Color text,
     required Color subtitle,
+    required Set<String> favoriteIds,
   }) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -318,36 +372,77 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
         ),
       );
     }
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      itemCount: list.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (_, index) {
-        final tech = list[index];
-        final isExternal = !_technicians.any((t) => t.id == tech.id);
-        return _TechnicianCard(
-          tech: tech,
-          surface: surface,
-          border: border,
-          text: text,
-          subtitle: subtitle,
-          isDark: isDark,
-          isFavorite: _favoriteIds.contains(tech.id),
-          isExternal: isExternal,
-          onFavorite: () => _toggleFavorite(tech),
-          onCall: () => _showSnack('Em breve: chamada'),
-          onProfile: () => _openProfile(tech),
-          onAssign: () => _showSnack('Em breve: atribuir ordem'),
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final isTabletPortrait = width >= 600 && width < 900;
+        final isTabletLandscape = width >= 900;
+        final crossAxisCount = isTabletLandscape ? 3 : (isTabletPortrait ? 2 : 1);
+
+        Widget buildCard(Technician tech, int index) {
+          final isExternal = !_technicians.any((t) => t.id == tech.id);
+          final isSelected = widget.isSelectionMode && tech.id == widget.selectedTechnicianId;
+          return AnimatedListItem(
+            index: index,
+            child: _TechnicianCard(
+              tech: tech,
+              surface: surface,
+              border: isSelected ? AppColors.primary : border,
+              text: text,
+              subtitle: subtitle,
+              isDark: isDark,
+              isFavorite: favoriteIds.contains(tech.id),
+              isExternal: isExternal,
+              isSelected: isSelected,
+              isSelectionMode: widget.isSelectionMode,
+              onFavorite: () => _toggleFavorite(tech, favoriteIds),
+              onCall: () => _showSnack('Em breve: chamada'),
+              onProfile: () => _openProfile(tech),
+              onAssign: () {
+                if (widget.isSelectionMode) {
+                  Navigator.pop(context, tech.id);
+                } else {
+                  _showSnack('Técnico selecionado: ${tech.name}');
+                }
+              },
+              onSelect: widget.isSelectionMode
+                  ? () => Navigator.pop(context, tech.id)
+                  : null,
+            ),
+          );
+        }
+
+        if (crossAxisCount > 1) {
+          return GridView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: 225,
+            ),
+            itemCount: list.length,
+            itemBuilder: (_, index) => buildCard(list[index], index),
+          );
+        }
+
+        return ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          itemCount: list.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (_, index) => buildCard(list[index], index),
         );
       },
     );
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _openProfile(Technician tech) {
@@ -368,31 +463,31 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
       _error = null;
     });
     try {
-      final token = Provider.of<UserProvider>(context, listen: false).token;
-      final currentUserId =
-          Provider.of<UserProvider>(context, listen: false).id;
-      if (token == null) return;
+      final currentUserId = Provider.of<UserProvider>(
+        context,
+        listen: false,
+      ).id;
       final results = await Future.wait([
-        TechnicianService.getAll(token: token),
-        TechnicianService.getFavorites(token: token),
-        TechnicianService.getFavoriteDetails(token: token),
+        FirestoreTechnicianService.getAll(),
+        FirestoreTechnicianService.getFavorites(),
+        FirestoreTechnicianService.getFavoriteDetails(),
       ]);
       final list = (results[0] as List<Technician>)
           .where((tech) => tech.id != currentUserId)
           .toList();
       final favoriteDetails = results[2] as List<Technician>;
-      final favoriteIds = results[1] as Set<String>;
       setState(() {
         _technicians = list;
-        _favoriteIds = favoriteIds;
-        if (favoriteDetails.isNotEmpty || favoriteIds.isEmpty) {
+        if (favoriteDetails.isNotEmpty) {
           _cachedFavorites = favoriteDetails;
         }
       });
-      if (favoriteDetails.isNotEmpty || favoriteIds.isEmpty) {
-        await TechnicianService.saveCachedFavorites(favoriteDetails);
+      if (favoriteDetails.isNotEmpty) {
+        await FirestoreTechnicianService.saveCachedFavorites(favoriteDetails);
       }
-      await _refreshCachedFavorites();
+      await _refreshCachedFavorites(
+        context.read<UserProvider>().favoriteTechnicianUids.toSet(),
+      );
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -400,55 +495,23 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     }
   }
 
-  Future<void> _toggleFavorite(Technician tech) async {
-    final token = Provider.of<UserProvider>(context, listen: false).token;
-    if (token == null) return;
-    final isFavorite = _favoriteIds.contains(tech.id);
-    setState(() {
-      if (isFavorite) {
-        _favoriteIds.remove(tech.id);
-      } else {
-        _favoriteIds.add(tech.id);
-      }
-    });
-    await _updateCachedFavorites(
-      tech: tech,
-      isFavorite: !isFavorite,
+  Future<void> _toggleFavorite(Technician tech, Set<String> favoriteIds) async {
+    final isFavorite = favoriteIds.contains(tech.id);
+
+    // Optimistic UI update already handled by provider or local set
+    await context.read<UserProvider>().toggleFavoriteTechnician(tech.id);
+
+    await _updateCachedFavorites(tech: tech, isFavorite: !isFavorite);
+    await _refreshCachedFavorites(
+      context.read<UserProvider>().favoriteTechnicianUids.toSet(),
     );
-    try {
-      final updated = await TechnicianService.setFavorite(
-        token: token,
-        technicianId: tech.id,
-        isFavorite: !isFavorite,
-      );
-      if (!mounted) return;
-      setState(() => _favoriteIds = updated);
-      await _refreshCachedFavorites();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        if (isFavorite) {
-          _favoriteIds.add(tech.id);
-        } else {
-          _favoriteIds.remove(tech.id);
-        }
-      });
-      await _updateCachedFavorites(
-        tech: tech,
-        isFavorite: isFavorite,
-      );
-      _showSnack('Não foi possível salvar o favorito');
-    }
   }
 
   Future<void> _loadCachedFavorites() async {
-    final cached = await TechnicianService.loadCachedFavorites();
+    final cached = await FirestoreTechnicianService.loadCachedFavorites();
     if (!mounted) return;
     setState(() {
       _cachedFavorites = cached;
-      if (_favoriteIds.isEmpty && cached.isNotEmpty) {
-        _favoriteIds = cached.map((t) => t.id).toSet();
-      }
     });
   }
 
@@ -465,15 +528,15 @@ class _TechniciansScreenState extends State<TechniciansScreen> {
     }
     if (!mounted) return;
     setState(() => _cachedFavorites = updated);
-    await TechnicianService.saveCachedFavorites(updated);
+    await FirestoreTechnicianService.saveCachedFavorites(updated);
   }
 
-  Future<void> _refreshCachedFavorites() async {
-    if (_favoriteIds.isEmpty) return;
-    final updated = _buildFavoritesList();
+  Future<void> _refreshCachedFavorites(Set<String> favoriteIds) async {
+    if (favoriteIds.isEmpty) return;
+    final updated = _buildFavoritesList(favoriteIds);
     if (!mounted) return;
     setState(() => _cachedFavorites = updated);
-    await TechnicianService.saveCachedFavorites(updated);
+    await FirestoreTechnicianService.saveCachedFavorites(updated);
   }
 }
 
@@ -486,10 +549,13 @@ class _TechnicianCard extends StatelessWidget {
   final bool isDark;
   final bool isFavorite;
   final bool isExternal;
+  final bool isSelected;
+  final bool isSelectionMode;
   final VoidCallback? onFavorite;
   final VoidCallback? onCall;
   final VoidCallback? onProfile;
   final VoidCallback? onAssign;
+  final VoidCallback? onSelect;
 
   const _TechnicianCard({
     required this.tech,
@@ -500,10 +566,13 @@ class _TechnicianCard extends StatelessWidget {
     required this.isDark,
     required this.isFavorite,
     required this.isExternal,
+    this.isSelected = false,
+    this.isSelectionMode = false,
     this.onFavorite,
     this.onCall,
     this.onProfile,
     this.onAssign,
+    this.onSelect,
   });
 
   @override
@@ -513,169 +582,204 @@ class _TechnicianCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: onProfile,
-        child: Container(
+        onTap: isSelectionMode ? onSelect : onProfile,
+        child: GlassCard(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border),
-            boxShadow: isDark
-                ? []
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-          ),
+          borderRadius: 16,
           child: Column(
             children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: statusColor.withOpacity(0.15),
-                backgroundImage:
-                    tech.avatarUrl != null ? NetworkImage(tech.avatarUrl!) : null,
-                child: tech.avatarUrl == null
-                    ? Text(
-                        tech.name.isNotEmpty ? tech.name[0] : '?',
-                        style: AppTypography.subtitle2.copyWith(color: statusColor),
-                      )
-                    : null,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tech.name,
-                      style: AppTypography.bodyText.copyWith(
-                        color: text,
-                        fontWeight: FontWeight.w600,
-                      ),
+              Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.primary, width: 2),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tech.role,
-                      style: AppTypography.caption.copyWith(color: subtitle),
+                    child: CircleAvatar(
+                      radius: 22,
+                      backgroundColor: statusColor.withValues(alpha: 0.15),
+                      backgroundImage: tech.avatarUrl != null
+                          ? NetworkImage(tech.avatarUrl!)
+                          : null,
+                      child: tech.avatarUrl == null
+                          ? Text(
+                              tech.name.isNotEmpty ? tech.name[0] : '?',
+                              style: AppTypography.subtitle2.copyWith(
+                                color: statusColor,
+                              ),
+                            )
+                          : null,
                     ),
-                    if (tech.email != null && tech.email!.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        tech.email!,
-                        style: AppTypography.captionSmall.copyWith(color: subtitle),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tech.name,
+                          style: AppTypography.bodyText.copyWith(
+                            color: text,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          tech.role,
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        if (tech.email != null && tech.email!.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            tech.email!,
+                            style: AppTypography.captionSmall.copyWith(
+                              color: subtitle,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      _StatusBadge(status: tech.status),
+                      if (isExternal) ...[
+                        const SizedBox(height: 6),
+                        _TagBadge(label: 'Plataforma', isDark: isDark),
+                      ],
+                      const SizedBox(height: 8),
+                      IconButton(
+                        onPressed: onFavorite,
+                        icon: Icon(
+                          isFavorite ? Icons.star : Icons.star_border,
+                          size: 18,
+                          color: isFavorite ? AppColors.primary : null,
+                        ),
+                        tooltip: isFavorite
+                            ? 'Remover favorito'
+                            : 'Adicionar favorito',
                       ),
                     ],
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _StatusBadge(status: tech.status),
-                  if (isExternal) ...[
-                    const SizedBox(height: 6),
-                    _TagBadge(
-                      label: 'Plataforma',
-                      isDark: isDark,
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  IconButton(
-                    onPressed: onFavorite,
-                    icon: Icon(
-                      isFavorite ? Icons.star : Icons.star_border,
-                      size: 18,
-                      color: isFavorite ? AppColors.warning : null,
-                    ),
-                    tooltip:
-                        isFavorite ? 'Remover favorito' : 'Adicionar favorito',
                   ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              if (tech.rating > 0) ...[
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.slate800 : AppColors.slate100,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.star, size: 14, color: AppColors.warning),
-                      const SizedBox(width: 6),
-                      Text(
-                        tech.rating.toStringAsFixed(1),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (tech.rating > 0) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF141414) : AppColors.slate100,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.star, size: 14, color: AppColors.primary),
+                          const SizedBox(width: 6),
+                          Text(
+                            tech.rating.toStringAsFixed(1),
+                            style: AppTypography.captionSmall.copyWith(
+                              color: subtitle,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  if (tech.reviewCount > 0) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF141414) : AppColors.slate100,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        '${tech.reviewCount} avaliações',
                         style: AppTypography.captionSmall.copyWith(
                           color: subtitle,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              if (tech.reviewCount > 0) ...[
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.slate800 : AppColors.slate100,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
-                    '${tech.reviewCount} avaliações',
-                    style: AppTypography.captionSmall.copyWith(
-                      color: subtitle,
-                      fontWeight: FontWeight.w600,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF141414) : AppColors.slate100,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      '${tech.completed} tarefas',
+                      style: AppTypography.captionSmall.copyWith(
+                        color: subtitle,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.slate800 : AppColors.slate100,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  '${tech.completed} tarefas',
-                  style: AppTypography.captionSmall.copyWith(
-                    color: subtitle,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                  const Spacer(),
+                  if (isSelectionMode) ...[
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isSelected ? AppColors.success : AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      onPressed: onSelect,
+                      icon: Icon(
+                        isSelected ? Icons.check_circle : Icons.person_add_alt_1,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        isSelected ? 'Selecionado' : 'Selecionar',
+                        style: AppTypography.captionSmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ] else ...[
+                    IconButton(
+                      onPressed: onProfile,
+                      icon: const Icon(Icons.person_outline, size: 18, color: AppColors.primary),
+                      tooltip: 'Perfil',
+                    ),
+                    IconButton(
+                      onPressed: onCall,
+                      icon: const Icon(Icons.call_outlined, size: 18, color: AppColors.primary),
+                      tooltip: 'Ligar',
+                    ),
+                    IconButton(
+                      onPressed: onAssign,
+                      icon: const Icon(
+                        Icons.assignment_turned_in_outlined,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                      tooltip: 'Atribuir',
+                    ),
+                  ],
+                ],
               ),
-              const Spacer(),
-              IconButton(
-                onPressed: onProfile,
-                icon: const Icon(Icons.person_outline, size: 18),
-                tooltip: 'Perfil',
-              ),
-              IconButton(
-                onPressed: onCall,
-                icon: const Icon(Icons.call_outlined, size: 18),
-                tooltip: 'Ligar',
-              ),
-              IconButton(
-                onPressed: onAssign,
-                icon: const Icon(Icons.assignment_turned_in_outlined, size: 18),
-                tooltip: 'Atribuir',
-              ),
-            ],
-          ),
             ],
           ),
         ),
@@ -691,19 +795,22 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: status.color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        status.label,
-        style: AppTypography.captionSmall.copyWith(
-          color: status.color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+    widget_status.StatusType st;
+    switch (status) {
+      case TechnicianStatus.available:
+        st = widget_status.StatusType.completed;
+        break;
+      case TechnicianStatus.busy:
+        st = widget_status.StatusType.pending;
+        break;
+      case TechnicianStatus.offline:
+        st = widget_status.StatusType.cancelled;
+        break;
+    }
+    return widget_status.StatusBadge(
+      status: st,
+      label: status.label,
+      fontSize: 11,
     );
   }
 }

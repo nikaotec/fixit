@@ -5,11 +5,12 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../providers/user_provider.dart';
 import '../l10n/app_localizations.dart';
+import '../presentation/widgets/glass_card.dart';
+import 'premium_paywall_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  const ProfileScreen({super.key});
 
-  @override
   @override
   Widget build(BuildContext context) {
     final userProvider = Provider.of<UserProvider>(context);
@@ -18,9 +19,6 @@ class ProfileScreen extends StatelessWidget {
     final backgroundColor = isDark
         ? AppColors.backgroundDarkTheme
         : AppColors.backgroundLight;
-    final surfaceColor = isDark
-        ? AppColors.surfaceDarkTheme
-        : AppColors.surfaceLight;
     final borderColor = isDark
         ? AppColors.borderDefaultDark
         : AppColors.borderLight;
@@ -68,23 +66,11 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             // Profile Header
-            Container(
-              padding: const EdgeInsets.all(24),
-              margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: borderColor),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: GlassCard(
+                padding: const EdgeInsets.all(24),
+              borderRadius: 16,
               child: Column(
                 children: [
                   Container(
@@ -93,23 +79,45 @@ class ProfileScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.primary.withOpacity(0.1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         width: 4,
                       ),
-                      image: const DecorationImage(
-                        image: NetworkImage(
-                          "https://lh3.googleusercontent.com/aida-public/AB6AXuC6CfJqKrAQZ5XlMfsOyolciPsTtRyU-p9bOovhBHZFfXkLwRLFDan26dBG_XNce8JhzHqPGTCkXTseW5ZohsnyBMKegb0M0TXYNBQJeRWwTJl96y2j1nvW_vCa30BNaaMs85CpaKY1yQy_QhX1RhMcQ-8wsRt6A4Ktj0l17M5wqhxYUzzoJMZzTCUWATJ4w_J-wduGnu0-xC4TmStj6pvjfPkqhxtRn-kJhqgncCg_38F307lALusv3ZXAazr4U6-2TNJ2DzG94WM",
-                        ),
-                        fit: BoxFit.cover,
-                      ),
+                      image:
+                          userProvider.photoURL != null &&
+                              userProvider.photoURL!.isNotEmpty
+                          ? DecorationImage(
+                              image: NetworkImage(userProvider.photoURL!),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                      color:
+                          userProvider.photoURL == null ||
+                              userProvider.photoURL!.isEmpty
+                          ? AppColors.primary.withValues(alpha: 0.12)
+                          : null,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),
                       ],
                     ),
+                    child:
+                        userProvider.photoURL == null ||
+                            userProvider.photoURL!.isEmpty
+                        ? Center(
+                            child: Text(
+                              (userProvider.name ?? 'U')
+                                  .substring(0, 1)
+                                  .toUpperCase(),
+                              style: AppTypography.headline1.copyWith(
+                                color: AppColors.primary,
+                                fontSize: 48,
+                              ),
+                            ),
+                          )
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -121,14 +129,16 @@ class ProfileScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    'Manager + Technician',
-                    style: AppTypography.bodyText.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
+                  if (userProvider.role != null &&
+                      userProvider.role!.isNotEmpty)
+                    Text(
+                      userProvider.role!,
+                      style: AppTypography.bodyText.copyWith(
+                        color: AppColors.slate400,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
                   const SizedBox(height: 4),
                   Text(
                     userProvider.email ?? 'alex.rivera@servicedesk.com',
@@ -140,26 +150,16 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
+            ),
 
             // Account Settings Section
             _buildSectionHeader(l10n.accountSettings, textSecondaryColor),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: surfaceColor,
-                border: Border.all(color: borderColor),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
-              child: Column(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: GlassCard(
+                padding: EdgeInsets.zero,
+                borderRadius: 16,
+                child: Column(
                 children: [
                   _buildListTile(
                     icon: Icons.person_outline,
@@ -176,31 +176,35 @@ class ProfileScreen extends StatelessWidget {
                     textColor: textColor,
                     borderColor: borderColor,
                     context: context,
+                  ),
+                  _buildListTile(
+                    icon: Icons.workspace_premium_outlined,
+                    title: 'Plano de Assinatura',
+                    isDark: isDark,
+                    textColor: textColor,
+                    borderColor: borderColor,
+                    context: context,
                     isLast: true,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const PremiumPaywallScreen()),
+                      );
+                    },
                   ),
                 ],
+              ),
               ),
             ),
 
             // Preferences Section
             _buildSectionHeader(l10n.preferences, textSecondaryColor),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: surfaceColor,
-                border: Border.all(color: borderColor),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: isDark
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.shadow.withOpacity(0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
-              child: Column(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: GlassCard(
+                padding: EdgeInsets.zero,
+                borderRadius: 16,
+                child: Column(
                 children: [
                   _buildListTile(
                     icon: Icons.language,
@@ -242,11 +246,12 @@ class ProfileScreen extends StatelessWidget {
                       onChanged: (bool value) {
                         userProvider.toggleTheme(value);
                       },
-                      activeColor: Colors.white,
+                      activeThumbColor: Colors.white,
                       activeTrackColor: AppColors.primary,
                     ),
                   ),
                 ],
+              ),
               ),
             ),
 
@@ -257,28 +262,27 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton(
+                    child: TextButton(
                       onPressed: () {
                         userProvider.logout();
                         context.go('/');
                       },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: AppColors.danger.withOpacity(0.3),
-                        ),
+                      style: TextButton.styleFrom(
                         foregroundColor: AppColors.danger,
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        textStyle: AppTypography.button,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.logout, size: 20),
-                          SizedBox(width: 8),
-                          Text(l10n.logoutButton),
+                          Icon(Icons.logout, size: 20, color: AppColors.danger),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.logoutButton,
+                            style: TextStyle(
+                              color: AppColors.danger,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -292,7 +296,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '© 2024 Global Service Solutions',
+                    '© 2025 Fixit',
                     style: AppTypography.captionSmall.copyWith(
                       color: textSecondaryColor,
                     ),
@@ -346,8 +350,10 @@ class ProfileScreen extends StatelessWidget {
           decoration: BoxDecoration(
             border: isLast
                 ? null
-                : Border(
-                    bottom: BorderSide(color: borderColor.withOpacity(0.5)),
+                : const Border(
+                    bottom: BorderSide(
+                      color: Color(0x14FFFFFF),
+                    ),
                   ),
           ),
           child: Row(
@@ -356,7 +362,7 @@ class ProfileScreen extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, color: AppColors.primary, size: 20),
@@ -393,21 +399,39 @@ class ProfileScreen extends StatelessWidget {
         final userProvider = Provider.of<UserProvider>(context, listen: false);
         final l10n = AppLocalizations.of(context)!;
         final languages = _languageOptions(l10n);
-        return AlertDialog(
-          title: Text(l10n.languageLabel),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: languages.map((lang) {
-              return ListTile(
-                title: Text(lang['label']!),
-                leading: Text(lang['flag']!),
-                onTap: () {
-                  userProvider.setLocale(Locale(lang['code']!));
-                  Navigator.pop(context);
-                },
-                selected: userProvider.locale.languageCode == lang['code'],
-              );
-            }).toList(),
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: GlassCard(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.languageLabel,
+                  style: AppTypography.headline3.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ...languages.map((lang) {
+                  return ListTile(
+                    title: Text(lang['label']!, style: const TextStyle(color: Colors.white)),
+                    leading: Text(lang['flag']!),
+                    onTap: () {
+                      userProvider.setLocale(Locale(lang['code']!));
+                      Navigator.pop(context);
+                    },
+                    selected: userProvider.locale.languageCode == lang['code'],
+                    selectedTileColor: AppColors.primary.withValues(alpha: 0.1),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  );
+                }),
+              ],
+            ),
           ),
         );
       },
@@ -425,6 +449,9 @@ class ProfileScreen extends StatelessWidget {
       {'code': 'zh', 'label': '简体中文', 'flag': '🇨🇳'},
       {'code': 'ko', 'label': '한국어', 'flag': '🇰🇷'},
       {'code': 'ja', 'label': '日本語', 'flag': '🇯🇵'},
+      {'code': 'hi', 'label': 'हिन्दी', 'flag': '🇮🇳'},
+      {'code': 'th', 'label': 'ไทย', 'flag': '🇹🇭'},
+      {'code': 'fil', 'label': 'Filipino', 'flag': '🇵🇭'},
     ];
   }
 
@@ -442,10 +469,7 @@ class ProfileScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final current = _languageOptions(l10n).firstWhere(
       (lang) => lang['code'] == userProvider.locale.languageCode,
-      orElse: () => {
-        'label': '${l10n.englishLabel} (US)',
-        'flag': '🇺🇸',
-      },
+      orElse: () => {'label': '${l10n.englishLabel} (US)', 'flag': '🇺🇸'},
     );
 
     return Row(
@@ -456,7 +480,7 @@ class ProfileScreen extends StatelessWidget {
           height: 16,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: Colors.grey.withOpacity(0.3)),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
           ),
           child: Center(
             child: Text(

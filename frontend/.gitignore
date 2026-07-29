@@ -12,16 +12,27 @@
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# IntelliJ / VS Code
 *.iml
 *.ipr
 *.iws
 .idea/
+.vscode/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# Secrets & Credentials
+.env
+.env.*
+!.env.example
+android/key.properties
+android/app/keystore/
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+*.pem
+*.key
+*.keystore
+*.jks
+serviceAccountKey*.json
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -32,9 +43,6 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
-.env
-android/key.properties
-android/app/keystore/
 
 # Symbolication related
 app.*.symbols
@@ -42,7 +50,7 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android Studio build artifacts
 /android/app/debug
 /android/app/profile
 /android/app/release

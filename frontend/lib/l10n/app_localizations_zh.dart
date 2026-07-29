@@ -246,6 +246,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get all => '全部';
 
   @override
+  String get favorites => '收藏';
+
+  @override
   String get active => '活跃';
 
   @override
@@ -259,6 +262,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noClientsFound => '未找到客户';
+
+  @override
+  String get noTechniciansFound => 'No technicians found';
 
   @override
   String get noClientsMessage => '客户列表为空。先添加您的第一个个人或企业客户，以便管理其设备和服务工单。';
@@ -385,6 +391,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => '保存';
 
   @override
@@ -418,6 +429,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get statusPending => '待处理';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => '已取消';
@@ -648,6 +662,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get responsibleTechnician => '负责人技师';
 
   @override
+  String get searchTechnicians => 'Search technicians';
+
+  @override
+  String get assignToMe => '分配给我';
+
+  @override
   String get priorityLabel => '优先级';
 
   @override
@@ -787,4 +807,394 @@ class AppLocalizationsZh extends AppLocalizations {
   String qrCodeValue(Object code) {
     return '二维码：$code';
   }
+
+  @override
+  String get loginFailed => '登录失败，请检查您的凭据。';
+
+  @override
+  String get appTagline => '面向全球团队的\n专业维护和服务管理。';
+
+  @override
+  String get continueWithGoogle => '使用 Google 继续';
+
+  @override
+  String get emailHintLogin => 'name@company.com';
+
+  @override
+  String percentOfTotal(Object percent) {
+    return '占总数的 $percent';
+  }
+
+  @override
+  String get noItemsFound => '未找到任何项目';
+
+  @override
+  String get noEquipmentYet => '暂无已注册的设备';
+
+  @override
+  String get noEquipmentMessage => '点击 + 按钮注册您的第一台设备。';
+
+  @override
+  String get searchingLocation => '正在搜索位置...';
+
+  @override
+  String get locationUnavailable => '位置不可用';
+
+  @override
+  String get locationFetchError => '获取位置时出错';
+
+  @override
+  String daysAgo(int count) {
+    return '$count 天';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    return '$count 小时';
+  }
+
+  @override
+  String minutesAgo(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String get locationCaptured => '已获取位置';
+
+  @override
+  String get locationNotCaptured => '未设置位置';
+
+  @override
+  String get noClientSelected => '无（没有客户）';
+
+  @override
+  String get basicInfoSection => '基本信息';
+
+  @override
+  String get clientSection => '客户';
+
+  @override
+  String get locationSectionLabel => '位置';
+
+  @override
+  String get capturingLocation => '正在获取位置...';
+
+  @override
+  String get locationMethodGps => '当前 GPS';
+
+  @override
+  String get locationMethodAddress => '输入地址';
+
+  @override
+  String get addressSearchHint => '例如：北京市朝阳区建国路1号';
+
+  @override
+  String get searchingAddress => '正在搜索地址...';
+
+  @override
+  String get addressNotFound => '未找到地址，请尝试更具体地描述。';
+
+  @override
+  String get selectAddress => '选择地址';
+
+  @override
+  String get addressSearchError => '搜索地址时出错';
+
+  @override
+  String get deleteConfirmation => '删除项目？';
+
+  @override
+  String get deleteMessage => '确定要删除此项目吗？此操作无法撤销。';
+
+  @override
+  String get delete => '删除';
+
+  @override
+  String get itemDeleted => '项目已成功删除';
+
+  @override
+  String get filters => '過濾規則';
+
+  @override
+  String get advanceChecklist => '下一步（核对清单）';
+
+  @override
+  String get advanceReview => '下一步（修订）';
+
+  @override
+  String get back => '上一步';
+
+  @override
+  String get advance => '下一頁';
+
+  @override
+  String get finish => '完成';
+
+  @override
+  String get saveAndGeneratePdf => '保存并生成PDF';
+
+  @override
+  String get completeChecklist => '完成检查清单';
+
+  @override
+  String get scanQr => '扫描二维码';
+
+  @override
+  String get reviewAndComplete => '查看并完成';
+
+  @override
+  String get reviewExecution => '审阅执行';
+
+  @override
+  String get viewPdf => '查看PDF';
+
+  @override
+  String get sharePdf => '分享PDF';
+
+  @override
+  String get backToDashboard => '返回控制面板';
+
+  @override
+  String get proximityValidation => '接近度验证';
+
+  @override
+  String get useQrCode => '使用二维码';
+
+  @override
+  String get sendJustification => '发送理由';
+
+  @override
+  String get localInventory => '本地库存';
+
+  @override
+  String get partnerSearch => '搜索合作伙伴';
+
+  @override
+  String get mercadoLivre => 'Mercado Livre';
+
+  @override
+  String get amazon => 'Amazon';
+
+  @override
+  String get addPart => '添加零件';
+
+  @override
+  String errorLoadingTechnicians(String error) {
+    return '加载技术人员时出错： ERROR_PLACEH';
+  }
+
+  @override
+  String get osForwardedSuccess => '已成功通过！';
+
+  @override
+  String errorForwardingOs(String error) {
+    return '传递时出错： ERROR_PLACEHOL';
+  }
+
+  @override
+  String errorSending(String error) {
+    return '发送时出错： ERROR_PLACE';
+  }
+
+  @override
+  String get errorTitle => '错误';
+
+  @override
+  String get noPartsAdded => '未添加零件。';
+
+  @override
+  String get noServicesAdded => '未添加任何服务。';
+
+  @override
+  String get subtotalParts => '零件小计';
+
+  @override
+  String get subtotalServices => '服务小计';
+
+  @override
+  String get sendToClient => '发送给客户（ WhatsApp/电子邮件）';
+
+  @override
+  String get saveAndViewPrint => '保存并预览打印';
+
+  @override
+  String get hours => '小時';
+
+  @override
+  String get addPartTitle => '添加零件';
+
+  @override
+  String get addWithMargin => '添加（ +30%利润）';
+
+  @override
+  String get addService => '添加服务';
+
+  @override
+  String get addTitle => '新增';
+
+  @override
+  String get addAtLeastOneItemError => '向报价中添加至少一个项目或服务。';
+
+  @override
+  String errorSavingQuotation(String error) {
+    return '保存预算时出错： ERROR_PLACEH';
+  }
+
+  @override
+  String get signatureRequired => '签名为必填项';
+
+  @override
+  String get addItem => '编辑项目';
+
+  @override
+  String errorSaving(String error) {
+    return '保存时出错： ERROR_PLACE';
+  }
+
+  @override
+  String get myRoute => '我的路线';
+
+  @override
+  String get tryAgain => '再試一次？';
+
+  @override
+  String get routeStartedSuccess => '路线已开始！';
+
+  @override
+  String get startRoute => '开始路线';
+
+  @override
+  String get osDetailsTitle => '操作系统详细信息';
+
+  @override
+  String errorLoadingEquipment(String error) {
+    return '加载设备时出错： ERROR_PLACEH';
+  }
+
+  @override
+  String errorDeletingItem(String error) {
+    return '删除项目时出错： $error';
+  }
+
+  @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get markAllAsRead => '全部標示為已閱讀';
+
+  @override
+  String get clearReadNotifications => '清除已读通知';
+
+  @override
+  String get allNotificationsMarkedRead => '所有标记为已读的通知';
+
+  @override
+  String get readNotificationsRemoved => '已移除已读通知';
+
+  @override
+  String get dataExtractedAutomatically => '自动从文本中提取数据 ✨';
+
+  @override
+  String get address => '位址';
+
+  @override
+  String get searchAddress => '搜索地址';
+
+  @override
+  String get search => '搜尋';
+
+  @override
+  String get trackingTitle => '随访';
+
+  @override
+  String get linkCopied => '链接已复制！';
+
+  @override
+  String get shareTrackingTitle => '分享追踪';
+
+  @override
+  String get errorGeneratingLink => '生成链接时出错';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String get sms => '短信';
+
+  @override
+  String errorLoadingClients(String error) {
+    return '加载客户端时出错： ERROR_PLACEH';
+  }
+
+  @override
+  String get techniciansTitle => '技术人员';
+
+  @override
+  String get confirmDeleteTitle => '确认删除';
+
+  @override
+  String get confirmDeleteMessage => '您确定要删除此客户吗？';
+
+  @override
+  String get clientDeletedSuccess => '客户端已成功删除';
+
+  @override
+  String errorDeletingClient(String error) {
+    return '删除客户端时出错： $error';
+  }
+
+  @override
+  String get profileUpdatedSuccess => '个人资料已成功更新！';
+
+  @override
+  String errorUpdatingProfile(String error) {
+    return '更新配置文件时出错： ERROR_PLACEH';
+  }
+
+  @override
+  String get myProfessionalProfile => 'Meu Perfil Profissional';
+
+  @override
+  String get errorLoadingProfile => 'Não foi possível carregar o perfil.';
+
+  @override
+  String get expertScoreTitle => 'Score de Especialista';
+
+  @override
+  String get officialAchievements => 'Conquistas Oficiais';
+
+  @override
+  String get addBioPlaceholder =>
+      'Adicione uma breve descrição sobre sua experiência...';
+
+  @override
+  String get noSpecialtiesAdded => 'Nenhuma especialidade adicionada.';
+
+  @override
+  String get noCertificatesAdded => 'Nenhum certificado adicionado.';
+
+  @override
+  String get upgradeProForLogo =>
+      'Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.';
+
+  @override
+  String get checkPlans => 'CONFERIR PLANOS';
+
+  @override
+  String get changeLogo => 'Trocar Logo';
+
+  @override
+  String get addLogo => 'Adicionar Logo';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get adminModules => 'Módulos Administrativos';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get settings => 'Configurações do App';
 }

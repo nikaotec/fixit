@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import '../providers/user_provider.dart';
-import '../services/checklist_service.dart';
+import '../services/firestore_checklist_service.dart';
 import '../models/order.dart';
+import '../widgets/neumorphic_container.dart';
+import '../widgets/neumorphic_input.dart';
+import '../widgets/neumorphic_button.dart';
+import '../widgets/voice_suffix_icon.dart';
 
 class CreateChecklistTemplateScreen extends StatefulWidget {
   final Checklist? checklist;
@@ -46,31 +49,20 @@ class _CreateChecklistTemplateScreenState
     }
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.backgroundDarkTheme : AppColors.backgroundLight,
+      backgroundColor: isDark
+          ? AppColors.backgroundDarkTheme
+          : AppColors.backgroundLight,
       appBar: AppBar(
-        title: Text(widget.checklist == null ? 'New Checklist' : 'Edit Checklist'),
+        title: Text(
+          widget.checklist == null ? 'New Checklist' : 'Edit Checklist',
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        child: Container(
+        child: NeumorphicContainer(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-            ),
-            boxShadow: isDark
-                ? []
-                : [
-                    BoxShadow(
-                      color: AppColors.shadow.withOpacity(0.08),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-          ),
+          color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
+          borderRadius: 20,
           child: Form(
             key: _formKey,
             child: Column(
@@ -95,20 +87,18 @@ class _CreateChecklistTemplateScreenState
                 const SizedBox(height: 20),
                 _buildSectionTitle('Checklist Details', isDark),
                 const SizedBox(height: 12),
-                TextFormField(
+                NeumorphicInput(
                   controller: _titleController,
-                  decoration: const InputDecoration(
-                    labelText: 'Template name',
-                  ),
+                  hintText: 'Template name',
                   validator: (val) =>
                       val == null || val.isEmpty ? 'Required' : null,
+                  suffixIcon: VoiceSuffixIcon(controller: _titleController),
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                NeumorphicInput(
                   controller: _categoryController,
-                  decoration: const InputDecoration(
-                    labelText: 'Category',
-                  ),
+                  hintText: 'Category',
+                  suffixIcon: VoiceSuffixIcon(controller: _categoryController),
                 ),
                 const SizedBox(height: 20),
                 _buildSectionTitle('Checklist Items', isDark),
@@ -121,11 +111,12 @@ class _CreateChecklistTemplateScreenState
                   label: const Text('Add item'),
                 ),
                 const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: _isSaving ? null : _saveTemplate,
-                  child: Text(_isSaving
-                      ? 'Saving...'
-                      : 'Save Checklist Template'),
+                NeumorphicButton(
+                  onPressed: _isSaving ? () {} : _saveTemplate,
+                  isPrimary: true,
+                  child: Text(
+                    _isSaving ? 'Saving...' : 'Save Checklist Template',
+                  ),
                 ),
               ],
             ),
@@ -150,30 +141,136 @@ class _CreateChecklistTemplateScreenState
     for (var i = 0; i < _itemControllers.length; i++) {
       fields.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextFormField(
-                  controller: _itemControllers[i],
-                  decoration: InputDecoration(
-                    labelText: 'Item ${i + 1}',
-                  ),
+          padding: const EdgeInsets.only(bottom: 16),
+          child: NeumorphicContainer(
+            padding: const EdgeInsets.all(16),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.slate800
+                : AppColors.slate50,
+            borderRadius: 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Item ${i + 1}',
+                        style: AppTypography.subtitle2.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => _removeItem(i),
+                      icon: const Icon(Icons.delete_outline, size: 20),
+                      tooltip: 'Excluir item',
+                      color: AppColors.danger,
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints(),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: () => _removeItem(i),
-                icon: const Icon(Icons.delete_outline),
-                tooltip: 'Excluir item',
-                color: AppColors.danger,
-              ),
-            ],
+                const SizedBox(height: 8),
+                NeumorphicInput(
+                  controller: _itemControllers[i],
+                  hintText: 'Describe the task...',
+                  maxLines: 2,
+                  suffixIcon: VoiceSuffixIcon(controller: _itemControllers[i]),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildToggle(
+                        label: 'Require Photo',
+                        value: _itemRequiredPhoto[i],
+                        icon: Icons.camera_alt_outlined,
+                        activeColor: AppColors.primary,
+                        onChanged: (val) {
+                          setState(() {
+                            _itemRequiredPhoto[i] = val;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildToggle(
+                        label: 'Critical Item',
+                        value: _itemCritical[i],
+                        icon: Icons.warning_amber_rounded,
+                        activeColor: AppColors.danger,
+                        onChanged: (val) {
+                          setState(() {
+                            _itemCritical[i] = val;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
     return fields;
+  }
+
+  Widget _buildToggle({
+    required String label,
+    required bool value,
+    required IconData icon,
+    required Color activeColor,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      onTap: () => onChanged(!value),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+        decoration: BoxDecoration(
+          color: value
+              ? activeColor.withValues(alpha: 0.1)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: value
+                ? activeColor
+                : (isDark ? AppColors.slate700 : AppColors.slate300),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: value
+                  ? activeColor
+                  : (isDark ? AppColors.slate400 : AppColors.slate500),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                style: AppTypography.captionSmall.copyWith(
+                  color: value
+                      ? activeColor
+                      : (isDark ? AppColors.slate300 : AppColors.slate600),
+                  fontWeight: FontWeight.w600,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _addItem() {
@@ -232,10 +329,6 @@ class _CreateChecklistTemplateScreenState
   Future<void> _submitTemplate() async {
     setState(() => _isSaving = true);
     try {
-      final token = Provider.of<UserProvider>(context, listen: false).token;
-      if (token == null) {
-        throw Exception('Usuário não autenticado');
-      }
       final items = _itemControllers
           .map((c) => c.text.trim())
           .where((text) => text.isNotEmpty)
@@ -254,16 +347,16 @@ class _CreateChecklistTemplateScreenState
           'critico': _itemCritical.length > i ? _itemCritical[i] : false,
         });
       }
+
+      Checklist saved;
       if (widget.checklist == null) {
-        await ChecklistService.create(
-          token: token,
+        saved = await FirestoreChecklistService.create(
           nome: _titleController.text.trim(),
           descricao: _categoryController.text.trim(),
           itens: payload,
         );
       } else {
-        await ChecklistService.update(
-          token: token,
+        saved = await FirestoreChecklistService.update(
           id: widget.checklist!.id,
           nome: _titleController.text.trim(),
           descricao: _categoryController.text.trim(),
@@ -273,13 +366,15 @@ class _CreateChecklistTemplateScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(widget.checklist == null
-              ? 'Checklist template saved'
-              : 'Checklist template updated'),
+          content: Text(
+            widget.checklist == null
+                ? 'Checklist template saved'
+                : 'Checklist template updated',
+          ),
           backgroundColor: AppColors.success,
         ),
       );
-      Navigator.pop(context, true);
+      Navigator.pop(context, saved);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

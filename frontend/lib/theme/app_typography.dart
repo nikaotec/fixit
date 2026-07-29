@@ -17,19 +17,19 @@ class AppTypography {
   // Headline 1 - Large, bold headlines
   static const TextStyle headline1 = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 30,
+    fontSize: 32,
     fontWeight: bold,
     height: 1.2,
-    letterSpacing: -0.015,
+    letterSpacing: -0.02,
   );
 
   // Headline 2 - Section headers
   static const TextStyle headline2 = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: bold,
     height: 1.27,
-    letterSpacing: -0.015,
+    letterSpacing: -0.01,
   );
 
   // Headline 3 - Subsection headers
@@ -38,6 +38,7 @@ class AppTypography {
     fontSize: 20,
     fontWeight: semiBold,
     height: 1.3,
+    letterSpacing: 0,
   );
 
   // Subtitle 1 - Prominent subtitles
@@ -61,6 +62,14 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: regular,
+    height: 1.6,
+  );
+
+  // Body Text Bold
+  static const TextStyle bodyTextBold = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: bold,
     height: 1.5,
   );
 

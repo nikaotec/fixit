@@ -78,6 +78,7 @@
   "clients": "Clientes",
   "searchClients": "Buscar por nombre o ID fiscal",
   "all": "Todos",
+  "favorites": "Favoritos",
   "active": "Activos",
   "region": "Región",
   "overdue": "Vencido",
@@ -300,5 +301,222 @@
   "chooseEquipmentIdentification": "Elige cómo identificar el equipo",
   "continueButton": "Continuar",
   "equipmentCodeValue": "Código del equipo: {code}",
-  "qrCodeValue": "Código QR: {code}"
+  "qrCodeValue": "Código QR: {code}",
+  "loginFailed": "Error al iniciar sesión. Verifica tus credenciales.",
+  "appTagline": "Gestión profesional de mantenimiento\ny servicios para equipos globales.",
+  "continueWithGoogle": "Continuar con Google",
+  "emailHintLogin": "nombre@empresa.com",
+  "percentOfTotal": "{percent} del total",
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "noItemsFound": "No se encontraron elementos",
+  "noEquipmentYet": "Aún no hay equipos registrados",
+  "noEquipmentMessage": "Toca el botón + para registrar tu primer equipo.",
+  "searchingLocation": "Buscando ubicación...",
+  "locationUnavailable": "Ubicación no disponible",
+  "locationFetchError": "Error al obtener la ubicación",
+  "daysAgo": "{count} días",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count} h",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count} min",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationCaptured": "Ubicación capturada",
+  "locationNotCaptured": "Sin ubicación definida",
+  "noClientSelected": "Ninguno (sin cliente)",
+  "basicInfoSection": "INFORMACIÓN BÁSICA",
+  "clientSection": "CLIENTE",
+  "locationSectionLabel": "UBICACIÓN",
+  "capturingLocation": "Capturando ubicación...",
+  "locationMethodGps": "GPS actual",
+  "locationMethodAddress": "Escribir dirección",
+  "addressSearchHint": "ej. Av. Insurgentes 1000, Ciudad de México",
+  "searchingAddress": "Buscando dirección...",
+  "addressNotFound": "Dirección no encontrada. Intenta ser más específico.",
+  "selectAddress": "Selecciona la dirección",
+  "addressSearchError": "Error al buscar la dirección",
+  "assignToMe": "Asignarme",
+  "deleteConfirmation": "¿Eliminar elemento?",
+  "deleteMessage": "¿Seguro que deseas eliminar este elemento? Esta acción no se puede deshacer.",
+  "delete": "Eliminar",
+  "itemDeleted": "Elemento eliminado correctamente",
+  "filters": "Filtros",
+  "advanceChecklist": "Siguiente (lista de verificación)",
+  "advanceReview": "Siguiente (Revisión)",
+  "back": "Voltar",
+  "advance": "Avanzar",
+  "finish": "Finalizar",
+  "saveAndGeneratePdf": "Guardar y generar PDF",
+  "completeChecklist": "Terminar lista de verificación",
+  "scanQr": "Escanear QR",
+  "reviewAndComplete": "Revisar y completar",
+  "reviewExecution": "Review Execution",
+  "viewPdf": "Ver PDF",
+  "sharePdf": "Compartir PDF",
+  "backToDashboard": "Volver al dashboard",
+  "proximityValidation": "Validación de proximidad",
+  "useQrCode": "Usar código QR",
+  "sendJustification": "Enviar justificación",
+  "localInventory": "Inventario local",
+  "partnerSearch": "Buscar socios",
+  "mercadoLivre": "Mercado Livre",
+  "amazon": "Amazon.com",
+  "addPart": "Añadir pieza",
+  "errorLoadingTechnicians": "Error al cargar técnicos: error_PLACEHOLDER",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "¡transmitido con éxito!",
+  "errorForwardingOs": "Error al transmitir: error_PLACEHOLDER",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "Error al enviar: error_PLACEHOLDER",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "Error",
+  "noPartsAdded": "No se han añadido piezas.",
+  "noServicesAdded": "No se han añadido servicios.",
+  "subtotalParts": "Subtotal Piezas",
+  "subtotalServices": "Subtotal Servicios",
+  "sendToClient": "Enviar al cliente (WhatsApp / correo electrónico)",
+  "saveAndViewPrint": "Guardar y previsualizar impresión",
+  "hours": "horas",
+  "addPartTitle": "Añadir parte",
+  "addWithMargin": "Añadir (+30% de margen)",
+  "addService": "Agregar servicio",
+  "addTitle": "Agregar",
+  "addAtLeastOneItemError": "Añade al menos un artículo o servicio al presupuesto.",
+  "errorSavingQuotation": "Error al guardar el presupuesto: error_PLACEHOLDER",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "Se requiere firma",
+  "addItem": "Añadir item",
+  "errorSaving": "Error al guardar: error_PLACEHOLDER",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "Mi ruta",
+  "tryAgain": "Tentar novamente",
+  "routeStartedSuccess": "¡Ruta iniciada!",
+  "startRoute": "Iniciar ruta",
+  "osDetailsTitle": "Detalles del sistema operativo",
+  "errorLoadingEquipment": "Error al cargar el equipo: error_PLACEHOLDER",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "Error al eliminar el elemento: error_PLACEHOLDER",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notificações",
+  "markAllAsRead": "Marcar todo como leído",
+  "clearReadNotifications": "Borrar notificaciones de lectura",
+  "allNotificationsMarkedRead": "Todas las notificaciones marcadas como leídas",
+  "readNotificationsRemoved": "Notificaciones de lectura eliminadas",
+  "dataExtractedAutomatically": "Datos extraídos del texto automáticamente ✨",
+  "address": "Dirección",
+  "searchAddress": "Buscar dirección",
+  "search": "Buscar",
+  "trackingTitle": "Acompañamiento",
+  "linkCopied": "Enlace copiado",
+  "shareTrackingTitle": "Compartir seguimiento",
+  "errorGeneratingLink": "Error al generar el enlace",
+  "whatsapp": "Whatsapp",
+  "sms": "SMS",
+  "errorLoadingClients": "Error al cargar clientes: error_PLACEHOLDER",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Técnicos",
+  "confirmDeleteTitle": "Confirmar borrado",
+  "confirmDeleteMessage": "¿Está seguro de que desea eliminar este cliente?",
+  "clientDeletedSuccess": "Cliente eliminado correctamente",
+  "errorDeletingClient": "Error al eliminar el cliente: error_PLACEHOLDER",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "¡Perfil actualizado con éxito!",
+  "errorUpdatingProfile": "Error al actualizar el perfil: error_PLACEHOLDER",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

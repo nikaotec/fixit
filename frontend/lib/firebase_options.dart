@@ -55,7 +55,6 @@ class DefaultFirebaseOptions {
     storageBucket: 'fixit-67ca0.firebasestorage.app',
     measurementId: 'G-XX31MH4WDJ',
   );
-
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAY6lhRIVvk2qeX1JZJMKni5YiPecM56ss',
     appId: '1:39134475239:android:8e77de78d67ff20f9e0342',

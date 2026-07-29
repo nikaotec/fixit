@@ -78,6 +78,7 @@
   "clients": "顧客",
   "searchClients": "名前または税IDで検索",
   "all": "すべて",
+  "favorites": "お気に入り",
   "active": "有効",
   "region": "地域",
   "overdue": "期限超過",
@@ -300,5 +301,222 @@
   "chooseEquipmentIdentification": "設備の識別方法を選択してください",
   "continueButton": "続行",
   "equipmentCodeValue": "設備コード: {code}",
-  "qrCodeValue": "QRコード: {code}"
+  "qrCodeValue": "QRコード: {code}",
+  "loginFailed": "ログインに失敗しました。認証情報を確認してください。",
+  "appTagline": "グローバルチームのための\nプロフェッショナルな保守・サービス管理。",
+  "continueWithGoogle": "Google で続ける",
+  "emailHintLogin": "name@company.com",
+  "percentOfTotal": "合計の {percent}",
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "noItemsFound": "アイテムが見つかりません",
+  "noEquipmentYet": "登録された設備はありません",
+  "noEquipmentMessage": "+ ボタンをタップして最初の設備を登録してください。",
+  "searchingLocation": "場所を検索中...",
+  "locationUnavailable": "場所を利用できません",
+  "locationFetchError": "場所の取得中にエラーが発生しました",
+  "daysAgo": "{count} 日",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count} 時間",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count} 分",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationCaptured": "場所を取得しました",
+  "locationNotCaptured": "場所が設定されていません",
+  "noClientSelected": "なし（顧客なし）",
+  "basicInfoSection": "基本情報",
+  "clientSection": "顧客",
+  "locationSectionLabel": "場所",
+  "capturingLocation": "場所を取得中...",
+  "locationMethodGps": "現在の GPS",
+  "locationMethodAddress": "住所を入力",
+  "addressSearchHint": "例：東京都渋谷区1-1",
+  "searchingAddress": "住所を検索中...",
+  "addressNotFound": "住所が見つかりません。より具体的に入力してください。",
+  "selectAddress": "住所を選択",
+  "addressSearchError": "住所の検索中にエラーが発生しました",
+  "assignToMe": "自分に割り当て",
+  "deleteConfirmation": "アイテムを削除しますか？",
+  "deleteMessage": "このアイテムを削除してもよろしいですか？この操作は元に戻せません。",
+  "delete": "削除",
+  "itemDeleted": "アイテムを正常に削除しました",
+  "filters": "フィルタ",
+  "advanceChecklist": "次へ（チェックリスト）",
+  "advanceReview": "次へ（改訂）",
+  "back": "戻る(B)",
+  "advance": "進む",
+  "finish": "終了(Q)",
+  "saveAndGeneratePdf": "PDFを保存して生成",
+  "completeChecklist": "チェックリストを完成させる",
+  "scanQr": "QRをスキャン",
+  "reviewAndComplete": "確認して完了",
+  "reviewExecution": "実行を確認する",
+  "viewPdf": "PDFを表示",
+  "sharePdf": "PDFを共有",
+  "backToDashboard": "ダッシュボードに戻る",
+  "proximityValidation": "近接検証",
+  "useQrCode": "QRコードを使用する",
+  "sendJustification": "正当化の送信",
+  "localInventory": "ローカルインベントリ",
+  "partnerSearch": "パートナーを検索",
+  "mercadoLivre": "メルカド・リヴル",
+  "amazon": "Amazon",
+  "addPart": "パーツを追加",
+  "errorLoadingTechnicians": "技術者の読み込み中にエラーが発生しました： ERROR_PLACEHOLD",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "正常に渡されました！",
+  "errorForwardingOs": "次のパスでエラーが発生しました: {error}",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "送信エラー: {error}",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "エラー",
+  "noPartsAdded": "パーツが追加されていません。",
+  "noServicesAdded": "サービスは追加されていません。",
+  "subtotalParts": "部品小計",
+  "subtotalServices": "小計サービス",
+  "sendToClient": "顧客に送信（ WhatsApp/メール）",
+  "saveAndViewPrint": "印刷を保存してプレビュー",
+  "hours": "時間",
+  "addPartTitle": "部品を追加",
+  "addWithMargin": "追加（マージン+30 ％ ）",
+  "addService": "サービスを追加",
+  "addTitle": "学習",
+  "addAtLeastOneItemError": "見積もりに少なくとも1つのアイテムまたはサービスを追加します。",
+  "errorSavingQuotation": "予算の保存中にエラーが発生しました： ERROR_PLACE",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "署名が必要です",
+  "addItem": "アイテムを編集",
+  "errorSaving": "保存中のエラー: {error}",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "マイルート",
+  "tryAgain": "再試行しますか？",
+  "routeStartedSuccess": "ルートが開始されました！",
+  "startRoute": "ルートを開始",
+  "osDetailsTitle": "OSの詳細",
+  "errorLoadingEquipment": "機器の読み込み中にエラーが発生しました： ERROR_PLACEHOL",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "アイテムの削除中にエラーが発生しました： {error}",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "通知",
+  "markAllAsRead": "すべて既読にする",
+  "clearReadNotifications": "既読通知をクリア",
+  "allNotificationsMarkedRead": "すべての通知が既読としてマークされました",
+  "readNotificationsRemoved": "既読通知を削除しました",
+  "dataExtractedAutomatically": "テキストから自動的に抽出されたデータ ✨",
+  "address": "アドレス",
+  "searchAddress": "住所を検索",
+  "search": "Trova",
+  "trackingTitle": "伴奏",
+  "linkCopied": "リンクをコピーしました！",
+  "shareTrackingTitle": "トラッキングを共有",
+  "errorGeneratingLink": "リンクの生成中にエラーが発生しました",
+  "whatsapp": "WhatsApp",
+  "sms": "SMS",
+  "errorLoadingClients": "クライアントの読み込み中にエラーが発生しました: ERROR_PLACEHOL",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "テクニシャン",
+  "confirmDeleteTitle": "削除の確認",
+  "confirmDeleteMessage": "このクライアントを削除してもよろしいですか？",
+  "clientDeletedSuccess": "クライアントが正常に削除されました",
+  "errorDeletingClient": "クライアントの削除中にエラーが発生しました： {error}",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "プロフィールが正常に更新されました！",
+  "errorUpdatingProfile": "プロフィールの更新中にエラーが発生しました: ERROR_PLACEH",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
 }

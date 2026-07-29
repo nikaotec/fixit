@@ -1,30 +1,40 @@
-import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:provider/provider.dart';
-import 'package:signature/signature.dart';
+
 import '../models/execution_models.dart';
 import '../models/local_photo.dart';
+import '../models/inventory_item.dart';
+import '../models/quotation_model.dart';
+import '../widgets/signature_pad_widget.dart';
 import '../l10n/app_localizations.dart';
-import '../providers/user_provider.dart';
-import '../services/execution_service.dart';
+
+import '../services/analytics_service.dart';
+import '../services/affiliate_search_service.dart';
+import '../services/firestore_inventory_service.dart';
+import 'quotation_editor_screen.dart';
+import '../services/firestore_execution_service.dart';
 import '../services/speech_service.dart';
 import '../services/voice_preferences.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 
 class ExecutionReviewScreen extends StatefulWidget {
-  final int executionId;
+  final String orderId;
+  final String executionId;
   final List<ExecutionChecklistItem> items;
-  final Map<int, bool> itemStatus;
-  final Map<int, TextEditingController> observations;
-  final Map<int, List<LocalPhoto>> pendingEvidence;
+  final Map<String, bool> itemStatus;
+  final Map<String, TextEditingController> observations;
+  final Map<String, List<LocalPhoto>> pendingEvidence;
   final String orderType;
   final TextEditingController? serviceDescriptionController;
 
   const ExecutionReviewScreen({
     super.key,
+    required this.orderId,
     required this.executionId,
     required this.items,
     required this.itemStatus,
@@ -48,20 +58,32 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   String _observationLocale = 'pt_BR';
   String _observationPartial = '';
   bool _loadedLocale = false;
-  final _signatureController = SignatureController(
-    penStrokeWidth: 4,
-    penColor: Colors.black,
-    exportBackgroundColor: Colors.white,
-  );
+  Uint8List? _signatureBytes;
   final List<LocalPhoto> _executionPhotos = [];
   bool _isSaving = false;
+  final List<InventoryItem> _usedParts = [];
 
   @override
   void initState() {
     super.initState();
-    _ownsFinalObservationController = widget.serviceDescriptionController == null;
+    _ownsFinalObservationController =
+        widget.serviceDescriptionController == null;
     _finalObservationController =
         widget.serviceDescriptionController ?? TextEditingController();
+
+    _speechService.onStatusCallback = (status) {
+      if (status == 'notListening' || status == 'done') {
+        if (mounted) setState(() {});
+      }
+    };
+
+    _speechService.onErrorCallback = (error) {
+      if (mounted) {
+        setState(() {});
+        _showSnack('Erro no reconhecimento de voz: $error');
+      }
+    };
+
     _loadVoiceLocale();
     _checkSpeechAvailability();
   }
@@ -89,7 +111,6 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     if (_ownsFinalObservationController) {
       _finalObservationController.dispose();
     }
-    _signatureController.dispose();
     super.dispose();
   }
 
@@ -107,10 +128,13 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     }
     _observationBaseText = _finalObservationController.text.trim();
     if (mounted) setState(() => _listeningObservation = true);
+    AnalyticsService.logVoiceDictationUsed(context: 'final_observation');
     await _speechService.start(
       localeId: _observationLocale,
       onResult: (words, isFinal) {
-        final prefix = _observationBaseText.isEmpty ? '' : '$_observationBaseText ';
+        final prefix = _observationBaseText.isEmpty
+            ? ''
+            : '$_observationBaseText ';
         _finalObservationController.text = '$prefix$words';
         _finalObservationController.selection = TextSelection.fromPosition(
           TextPosition(offset: _finalObservationController.text.length),
@@ -124,7 +148,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             _observationPartial = '';
           });
         }
-    },
+      },
     );
   }
 
@@ -193,9 +217,11 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.backgroundDarkTheme : AppColors.backgroundLight,
-      appBar: AppBar(title: const Text('Revisar execução')),
+      backgroundColor: const Color(0xFF0D0D0D),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.reviewExecution),
+        backgroundColor: const Color(0xFF0D0D0D),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(
@@ -209,19 +235,23 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             const SizedBox(height: 16),
             _buildExecutionPhotos(isDark),
             const SizedBox(height: 16),
+            if (_isMaintenance()) ...[
+              _buildUsedPartsSection(isDark),
+              const SizedBox(height: 16),
+            ],
             _buildSignatureSection(isDark),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _isSaving ? null : _finalizeExecution,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.check_circle_outline),
-              label: Text(_isSaving ? 'Salvando...' : 'Confirmar e finalizar'),
-            ),
+            const SizedBox(height: 32),
+            _isSaving
+                ? const Center(
+                    child: CircularProgressIndicator(color: Color(0xFFFF6D00)),
+                  )
+                : ActionButton(
+                    onPressed: _finalizeExecution,
+                    label: 'Confirmar e finalizar',
+                    leadingIcon: Icons.check_circle_outline,
+                    isExpanded: true,
+                    backgroundColor: const Color(0xFFFF6D00),
+                  ),
           ],
         ),
       ),
@@ -229,24 +259,9 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildSummaryCard(bool isDark) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: AppColors.shadow.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -269,46 +284,60 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
     final observation = widget.observations[item.id]?.text ?? '';
     final evidenceCount = widget.pendingEvidence[item.id]?.length ?? 0;
     final subtitle = isDark ? AppColors.slate300 : AppColors.slate600;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.slate800 : AppColors.slate50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isDark ? AppColors.slate700 : AppColors.slate200,
+    return InkWell(
+      onTap: () {
+        Navigator.pop(context, item.id);
+      },
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        child: GlassCard(
+          padding: const EdgeInsets.all(12),
+          borderRadius: 10,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.descricao,
+                      style: AppTypography.bodyText.copyWith(
+                        color: isDark ? Colors.white : AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.arrow_forward_ios,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                done ? 'Marcado como feito' : 'Não marcado',
+                style: AppTypography.caption.copyWith(
+                  color: done ? AppColors.success : AppColors.danger,
+                ),
+              ),
+              if (observation.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Obs: $observation',
+                  style: AppTypography.caption.copyWith(color: subtitle),
+                ),
+              ],
+              const SizedBox(height: 6),
+              Text(
+                'Evidências: $evidenceCount',
+                style: AppTypography.caption.copyWith(color: subtitle),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            item.descricao,
-            style: AppTypography.bodyText.copyWith(
-              color: isDark ? Colors.white : AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            done ? 'Marcado como feito' : 'Não marcado',
-            style: AppTypography.caption.copyWith(
-              color: done ? AppColors.success : AppColors.danger,
-            ),
-          ),
-          if (observation.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Obs: $observation',
-              style: AppTypography.caption.copyWith(color: subtitle),
-            ),
-          ],
-          const SizedBox(height: 6),
-          Text(
-            'Evidências: $evidenceCount',
-            style: AppTypography.caption.copyWith(color: subtitle),
-          ),
-        ],
       ),
     );
   }
@@ -316,33 +345,53 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   Widget _buildFinalObservation(bool isDark) {
     final isMaintenance = _isMaintenance();
     final l10n = AppLocalizations.of(context);
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            isMaintenance ? 'Observação final' : 'Descrição do serviço executado',
+            isMaintenance
+                ? 'Observação final'
+                : 'Descrição do serviço executado',
             style: AppTypography.headline3.copyWith(
               color: isDark ? Colors.white : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
+          TextFormField(
             controller: _finalObservationController,
             maxLines: 3,
+            style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               hintText: isMaintenance
                   ? 'Descreva o que foi feito...'
                   : 'Detalhe o serviço realizado...',
+              labelText: isMaintenance
+                  ? 'Descreva o que foi feito...'
+                  : 'Detalhe o serviço realizado...',
+              labelStyle: const TextStyle(color: Colors.grey),
+              hintStyle: const TextStyle(color: Colors.grey),
+              filled: true,
+              fillColor: const Color(0xFF1A1A1A),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -352,10 +401,10 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               OutlinedButton.icon(
-                onPressed: _speechAvailable ? _toggleObservationDictation : null,
-                icon: Icon(
-                  _listeningObservation ? Icons.mic : Icons.mic_none,
-                ),
+                onPressed: _speechAvailable
+                    ? _toggleObservationDictation
+                    : null,
+                icon: Icon(_listeningObservation ? Icons.mic : Icons.mic_none),
                 label: Text(
                   _listeningObservation
                       ? (l10n?.listening ?? 'Ouvindo...')
@@ -379,10 +428,7 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
               ),
               _buildLocaleSelector(l10n),
               if (_listeningObservation)
-                _buildListeningBadge(
-                  isDark,
-                  l10n?.listening ?? 'Ouvindo...',
-                ),
+                _buildListeningBadge(isDark, l10n?.listening ?? 'Ouvindo...'),
             ],
           ),
           if (!_speechAvailable) ...[
@@ -411,15 +457,9 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildExecutionPhotos(bool isDark) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -512,15 +552,9 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Widget _buildSignatureSection(bool isDark) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDefaultDark : AppColors.borderLight,
-        ),
-      ),
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -532,26 +566,12 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Container(
-            height: 160,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.slate200),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Signature(
-              controller: _signatureController,
-              backgroundColor: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => _signatureController.clear(),
-              icon: const Icon(Icons.clear),
-              label: const Text('Limpar'),
-            ),
+          SignaturePadWidget(
+            onSaved: (bytes) {
+              setState(() {
+                _signatureBytes = bytes;
+              });
+            },
           ),
         ],
       ),
@@ -560,19 +580,38 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
 
   Future<void> _pickExecutionPhoto() async {
     final picker = ImagePicker();
-    final photo = await picker.pickImage(source: ImageSource.camera, imageQuality: 85);
+    final photo = await picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 100,
+    );
     if (photo == null) return;
     final bytes = await photo.readAsBytes();
+
+    // Client-side compression
+    final compressedBytes = await FlutterImageCompress.compressWithList(
+      bytes,
+      minWidth: 1280,
+      minHeight: 1280,
+      quality: 75,
+    );
+
     setState(() {
       _executionPhotos.add(
-        LocalPhoto(bytes: bytes, name: photo.name, mimeType: 'image/jpeg'),
+        LocalPhoto(
+          bytes: compressedBytes,
+          name: photo.name,
+          mimeType: 'image/jpeg',
+        ),
       );
     });
   }
 
   Future<void> _pickExecutionVideo() async {
     final picker = ImagePicker();
-    final video = await picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(seconds: 20));
+    final video = await picker.pickVideo(
+      source: ImageSource.camera,
+      maxDuration: const Duration(seconds: 20),
+    );
     if (video == null) return;
     final bytes = await video.readAsBytes();
     setState(() {
@@ -583,8 +622,8 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   Future<void> _finalizeExecution() async {
-    if (_signatureController.isEmpty) {
-      _showSnack('Assinatura obrigatória');
+    if (_signatureBytes == null) {
+      _showSnack('Assinatura obrigatória. Toque em Confirmar.');
       return;
     }
 
@@ -605,21 +644,15 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
       }
     }
 
-    final token = Provider.of<UserProvider>(context, listen: false).token;
-    if (token == null) {
-      _showSnack('Usuário não autenticado');
-      return;
-    }
-
     setState(() => _isSaving = true);
     try {
       if (_isMaintenance()) {
-        final execItemIds = <int, int>{};
+        final execItemIds = <String, String>{};
         for (final item in widget.items) {
           final status = widget.itemStatus[item.id] ?? false;
           final observation = widget.observations[item.id]?.text;
-          final response = await ExecutionService.recordItem(
-            token: token,
+          final response = await FirestoreExecutionService.recordItem(
+            orderId: widget.orderId,
             executionId: widget.executionId,
             checklistItemId: item.id,
             status: status,
@@ -632,20 +665,22 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
           final execItemId = execItemIds[entry.key];
           if (execItemId == null) continue;
           for (final photo in entry.value) {
-            await ExecutionService.uploadEvidence(
-              token: token,
+            await FirestoreExecutionService.uploadEvidence(
+              orderId: widget.orderId,
+              executionId: widget.executionId,
               checklistExecutionItemId: execItemId,
               fileBytes: Uint8List.fromList(photo.bytes),
               fileName: photo.name,
               mimeType: photo.mimeType,
+              existingUrl: photo.storageUrl,
             );
           }
         }
       }
 
       for (final photo in _executionPhotos) {
-        await ExecutionService.uploadExecutionPhoto(
-          token: token,
+        await FirestoreExecutionService.uploadExecutionPhoto(
+          orderId: widget.orderId,
           executionId: widget.executionId,
           fileBytes: Uint8List.fromList(photo.bytes),
           fileName: photo.name,
@@ -653,23 +688,27 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
         );
       }
 
-      final signatureBytes = await _signatureController.toPngBytes();
-      if (signatureBytes == null) {
-        _showSnack('Falha ao gerar assinatura');
-        return;
-      }
-      final base64Signature = base64Encode(signatureBytes);
-      await ExecutionService.finalizeExecution(
-        token: token,
+      await FirestoreExecutionService.finalizeExecution(
+        orderId: widget.orderId,
         executionId: widget.executionId,
-        signatureBase64: base64Signature,
+        signatureBytes: _signatureBytes,
         finalObservation: _finalObservationController.text.trim(),
+        usedParts: _usedParts,
+      );
+
+      AnalyticsService.logExecutionFinalized(
+        withSignature: _signatureBytes != null && _signatureBytes!.isNotEmpty,
       );
 
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
-      _showSnack('Erro ao finalizar: $e');
+      debugPrint('Finalization error: $e');
+      final msg = e
+          .toString()
+          .replaceAll('Exception: ', '')
+          .replaceAll('Instance of ', '');
+      _showSnack('Erro ao finalizar: $msg');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -696,6 +735,356 @@ class _ExecutionReviewScreenState extends State<ExecutionReviewScreen> {
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Widget _buildUsedPartsSection(bool isDark) {
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      borderRadius: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Peças Utilizadas',
+            style: AppTypography.headline3.copyWith(
+              color: isDark ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_usedParts.isNotEmpty) ...[
+            ..._usedParts.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final part = entry.value;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.slate800 : AppColors.slate200,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            part.name,
+                            style: AppTypography.bodyText.copyWith(
+                              color: isDark
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            'Quantidade: 1 | Valor: R\$ ${part.price?.toStringAsFixed(2) ?? "0.00"}',
+                            style: AppTypography.captionSmall.copyWith(
+                              color: isDark
+                                  ? AppColors.slate400
+                                  : AppColors.slate600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: AppColors.danger),
+                      onPressed: () {
+                        setState(() {
+                          _usedParts.removeAt(idx);
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 12),
+          ],
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _showLocalPartSelectionModal,
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: Text(AppLocalizations.of(context)!.localInventory),
+              ),
+              OutlinedButton.icon(
+                onPressed: _showAffiliatePartSelectionModal,
+                icon: const Icon(Icons.travel_explore),
+                label: Text(AppLocalizations.of(context)!.partnerSearch),
+              ),
+            ],
+          ),
+          if (_usedParts.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => QuotationEditorScreen(
+                      orderId: widget.orderId,
+                      initialDescription:
+                          'Orçamento de Peças para a OS ${widget.orderId}',
+                      initialItems: _usedParts
+                          .map(
+                            (p) => QuotationItem(
+                              id: DateTime.now().millisecondsSinceEpoch
+                                  .toString(),
+                              name: p.name,
+                              quantity: 1,
+                              price: p.price ?? 0.0,
+                              storeLink: p.affiliateUrl,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(
+                Icons.request_quote_rounded,
+                color: Colors.white,
+              ),
+              label: const Text(
+                'Gerar Orçamento Oficial',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.warning,
+                minimumSize: const Size.fromHeight(56),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showLocalPartSelectionModal() async {
+    final queryController = TextEditingController();
+    List<InventoryItem> searchResults = [];
+    bool isSearching = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            void performSearch() async {
+              setModalState(() => isSearching = true);
+              final results = await FirestoreInventoryService.searchInventory(
+                queryController.text,
+              );
+              setModalState(() {
+                searchResults = results;
+                isSearching = false;
+              });
+            }
+
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.8,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.surfaceDarkTheme
+                    : AppColors.surfaceLight,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Text(
+                    'Estoque Local',
+                    style: AppTypography.headline3.copyWith(
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: queryController,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      labelText: 'Buscar peça',
+                      hintText: 'Nome ou código',
+                      labelStyle: const TextStyle(color: Colors.grey),
+                      hintStyle: const TextStyle(color: Colors.grey),
+                      filled: true,
+                      fillColor: const Color(0xFF1A1A1A),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+                      ),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.search, color: Colors.grey),
+                        onPressed: performSearch,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (isSearching)
+                    const Center(child: CircularProgressIndicator())
+                  else
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: searchResults.length,
+                        itemBuilder: (context, index) {
+                          final item = searchResults[index];
+                          return ListTile(
+                            title: Text(
+                              item.name,
+                              style: TextStyle(
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'R\$ ${item.price?.toStringAsFixed(2) ?? "0.00"}',
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(
+                                Icons.add_circle,
+                                color: AppColors.primary,
+                              ),
+                              onPressed: () {
+                                setState(() => _usedParts.add(item));
+                                Navigator.pop(context);
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _showAffiliatePartSelectionModal() async {
+    final queryController = TextEditingController();
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return Container(
+          height: MediaQuery.of(context).size.height * 0.5,
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surfaceDarkTheme : AppColors.surfaceLight,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Text(
+                'Buscar Partes em Parceiros',
+                style: AppTypography.headline3.copyWith(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: queryController,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: 'Qual peça você precisa?',
+                  hintText: 'Ex: Filtro de óleo',
+                  labelStyle: const TextStyle(color: Colors.grey),
+                  hintStyle: const TextStyle(color: Colors.grey),
+                  filled: true,
+                  fillColor: const Color(0xFF1A1A1A),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                alignment: WrapAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      AffiliateSearchService.searchMercadoLivre(
+                        'fixit',
+                        queryController.text,
+                      );
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.store),
+                    label: Text(AppLocalizations.of(context)!.mercadoLivre),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      AffiliateSearchService.searchAmazon(
+                        'fixit',
+                        queryController.text,
+                      );
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.shopping_cart),
+                    label: Text(AppLocalizations.of(context)!.amazon),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

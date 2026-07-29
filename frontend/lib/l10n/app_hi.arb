@@ -1,0 +1,547 @@
+{
+  "appTitle": "FixIt MVP",
+  "loginTitle": "लॉगिन",
+  "emailLabel": "ईमेल",
+  "passwordLabel": "पासवर्ड",
+  "loginButton": "लॉगिन",
+  "dashboardTitle": "डैशबोर्ड",
+  "ordersTab": "ऑर्डर",
+  "inventoryTab": "इन्वेंटरी",
+  "notificationsTab": "अलर्ट",
+  "profileTab": "प्रोफ़ाइल",
+  "settingsTab": "सेटिंग",
+  "equipmentLabel": "उपकरण",
+  "scanQrCode": "QR कोड स्कैन करें",
+  "checklistTitle": "चेकलिस्ट",
+  "signatureLabel": "हस्ताक्षर",
+  "submitButton": "सबमिट",
+  "languageLabel": "भाषा",
+  "logoutButton": "लॉगआउट",
+  "statusOpen": "खुला",
+  "statusInProgress": "प्रगति में",
+  "statusFinished": "पूर्ण",
+  "profileTitle": "प्रोफ़ाइल",
+  "accountSettings": "खाता सेटिंग",
+  "personalInformation": "व्यक्तिगत जानकारी",
+  "securityPassword": "सुरक्षा और पासवर्ड",
+  "preferences": "प्राथमिकताएं",
+  "notifications": "सूचनाएं",
+  "darkMode": "डार्क मोड",
+  "maintenancePro": "Maintenance Pro",
+  "allSystemsNormal": "सभी सिस्टम सामान्य हैं",
+  "quickActions": "त्वरित कार्य",
+  "newOrder": "नया ऑर्डर",
+  "assets": "संपत्तियां",
+  "reports": "रिपोर्ट",
+  "recentOrders": "हाल के ऑर्डर",
+  "viewAll": "सभी देखें",
+  "home": "होम",
+  "searchPlaceholder": "ऑर्डर, संपत्तियां खोजें...",
+  "statusOverdue": "अतिदेय",
+  "createEquipment": "उपकरण बनाएं",
+  "createChecklist": "चेकलिस्ट बनाएं",
+  "mainDashboard": "मुख्य डैशबोर्ड",
+  "createNewClient": "नया ग्राहक बनाएं",
+  "cancel": "रद्द करें",
+  "individual": "व्यक्तिगत",
+  "corporate": "कॉर्पोरेट",
+  "basicInformation": "बुनियादी जानकारी",
+  "fullName": "पूरा नाम / कंपनी का नाम",
+  "fullNameHint": "उदा. रमेश कुमार या Acme Corp",
+  "taxId": "टैक्स ID (CPF / CNPJ)",
+  "taxIdHint": "000.000.000-00",
+  "emailAddress": "ईमेल पता",
+  "emailHint": "client@email.com",
+  "phoneNumber": "फ़ोन नंबर",
+  "phoneHint": "+91 98765 43210",
+  "locationDetails": "स्थान विवरण",
+  "zipCode": "पिन कोड (CEP)",
+  "zipCodeHint": "000000",
+  "lookup": "खोजें",
+  "street": "सड़क",
+  "streetHint": "मुख्य सड़क",
+  "number": "नंबर",
+  "numberHint": "123",
+  "neighborhood": "मोहल्ला",
+  "neighborhoodHint": "शहर केंद्र",
+  "city": "शहर",
+  "cityHint": "मुंबई",
+  "primaryContact": "प्राथमिक संपर्क",
+  "optional": "वैकल्पिक",
+  "contactName": "संपर्क का नाम",
+  "contactNameHint": "बात करने वाला व्यक्ति",
+  "position": "पद / भूमिका",
+  "positionHint": "उदा. प्रबंधक, मालिक",
+  "internalNotes": "आंतरिक नोट",
+  "internalNotesHint": "इस ग्राहक के बारे में विशिष्ट निर्देश या इतिहास जोड़ें...",
+  "saveClient": "ग्राहक सहेजें",
+  "clients": "ग्राहक",
+  "searchClients": "नाम या टैक्स ID से खोजें",
+  "all": "सभी",
+  "favorites": "पसंदीदा",
+  "active": "सक्रिय",
+  "region": "क्षेत्र",
+  "overdue": "अतिदेय",
+  "addClient": "ग्राहक जोड़ें",
+  "noClientsFound": "कोई ग्राहक नहीं मिला",
+  "noClientsMessage": "आपकी ग्राहक सूची खाली है। उपकरण और सेवा ऑर्डर प्रबंधित करने के लिए पहला व्यक्तिगत या कॉर्पोरेट ग्राहक जोड़ें।",
+  "addFirstClient": "पहला ग्राहक जोड़ें",
+  "addEquipment": "उपकरण जोड़ें",
+  "editEquipment": "उपकरण संपादित करें",
+  "equipmentDetails": "उपकरण विवरण",
+  "equipmentDetailsSubtitle": "Fixit डेटाबेस में नई संपत्ति पंजीकृत करें।",
+  "equipmentName": "उपकरण का नाम",
+  "equipmentNameHint": "उदा. औद्योगिक HVAC इकाई 01",
+  "serialCode": "सीरियल कोड",
+  "serialCodeHint": "उदा. SN-99234-XYZ",
+  "clientLocation": "ग्राहक / स्थान",
+  "selectClient": "ग्राहक चुनें",
+  "geoCoordinates": "भौगोलिक निर्देशांक",
+  "latitude": "अक्षांश",
+  "longitude": "देशांतर",
+  "useCurrentLocation": "मेरा वर्तमान स्थान उपयोग करें",
+  "uniqueQrLabel": "अनोखा QR लेबल",
+  "generateQr": "बनाएं",
+  "instantTechAccess": "तकनीशियन की तत्काल पहुंच के लिए बनाएं",
+  "saveEquipment": "उपकरण सहेजें",
+  "equipmentNameRequired": "कृपया उपकरण का नाम दर्ज करें",
+  "qrCodeTitle": "QR कोड",
+  "qrCodeSubtitle": "उपकरण लेबल: {name}",
+  "@qrCodeSubtitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "shareQrCode": "QR कोड शेयर करें",
+  "printQrCode": "QR कोड प्रिंट करें",
+  "errorSharingQrCode": "QR कोड शेयर करने में असमर्थ।",
+  "errorPrintingQrCode": "QR कोड प्रिंट करने में असमर्थ।",
+  "ok": "ठीक है",
+  "equipmentNameLabel": "उपकरण: {name}",
+  "@equipmentNameLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "locationServicesDisabled": "स्थान सेवाएं अक्षम हैं।",
+  "locationPermissionsDenied": "स्थान अनुमतियां अस्वीकृत हैं।",
+  "locationPermissionsDeniedForever": "स्थान अनुमतियां स्थायी रूप से अस्वीकृत हैं, हम अनुमतियां नहीं मांग सकते।",
+  "errorGettingLocation": "स्थान प्राप्त करने में त्रुटि: {error}",
+  "@errorGettingLocation": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "errorSavingEquipment": "उपकरण सहेजने में त्रुटि: {error}",
+  "@errorSavingEquipment": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "deleteEquipmentTitle": "उपकरण हटाएं?",
+  "deleteEquipmentBody": "क्या आप वाकई इस उपकरण को हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।",
+  "deleteAction": "हटाएं",
+  "errorDeletingEquipment": "हटाने में त्रुटि: {error}",
+  "@errorDeletingEquipment": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "save": "सहेजें",
+  "equipmentInventory": "उपकरण इन्वेंटरी",
+  "searchEquipmentPlaceholder": "नाम या सीरियल से खोजें...",
+  "byClient": "ग्राहक द्वारा",
+  "category": "श्रेणी",
+  "status": "स्थिति",
+  "itemsFound": "{count} आइटम मिले",
+  "@itemsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersTitle": "ऑर्डर",
+  "serviceOrdersTitle": "सेवा ऑर्डर",
+  "searchOrdersPlaceholder": "ऑर्डर खोजें",
+  "statusPending": "लंबित",
+  "statusCancelled": "रद्द",
+  "locationNotSpecified": "स्थान निर्दिष्ट नहीं",
+  "noSchedule": "कोई शेड्यूल नहीं",
+  "orderDetailsTitle": "ऑर्डर विवरण",
+  "startMaintenance": "रखरखाव शुरू करें",
+  "clientAndLocation": "ग्राहक और स्थान",
+  "assignedChecklist": "असाइन की गई चेकलिस्ट",
+  "checklistNotAssigned": "चेकलिस्ट असाइन नहीं",
+  "assignedTechnician": "असाइन किया गया तकनीशियन",
+  "unassigned": "असाइन नहीं",
+  "reassign": "पुनः असाइन करें",
+  "createdBy": "{name} द्वारा बनाया गया",
+  "@createdBy": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "roleCreator": "निर्माता",
+  "roleResponsible": "जिम्मेदार",
+  "roleCreatorResponsible": "निर्माता और जिम्मेदार",
+  "checklistTemplates": "चेकलिस्ट टेम्पलेट",
+  "techniciansLabel": "तकनीशियन",
+  "forgotPassword": "पासवर्ड भूल गए?",
+  "passwordMin6": "पासवर्ड कम से कम 6 अक्षर का होना चाहिए",
+  "noAccountQuestion": "खाता नहीं है?",
+  "createAccount": "खाता बनाएं",
+  "englishLabel": "अंग्रेज़ी",
+  "portugueseLabel": "पुर्तगाली",
+  "forgotPasswordTitle": "पासवर्ड भूल गए",
+  "forgotPasswordBody": "पासवर्ड रीसेट अभी आपके व्यवस्थापक द्वारा प्रबंधित किया जाता है। अपनी साख रीसेट करने के लिए अपने प्रबंधक से संपर्क करें।",
+  "registerTitle": "अपना खाता बनाएं",
+  "emailRequired": "कृपया अपना ईमेल दर्ज करें",
+  "emailInvalid": "कृपया एक वैध ईमेल दर्ज करें",
+  "passwordLabelText": "पासवर्ड",
+  "passwordHint": "एक पासवर्ड बनाएं",
+  "passwordRequired": "कृपया एक पासवर्ड दर्ज करें",
+  "passwordMin8": "पासवर्ड कम से कम 8 अक्षर का होना चाहिए",
+  "confirmPasswordLabel": "पासवर्ड की पुष्टि करें",
+  "confirmPasswordHint": "अपना पासवर्ड दोहराएं",
+  "confirmPasswordRequired": "कृपया अपने पासवर्ड की पुष्टि करें",
+  "passwordsDoNotMatch": "पासवर्ड मेल नहीं खाते",
+  "initialLanguage": "प्रारंभिक भाषा",
+  "alreadyHaveAccount": "पहले से खाता है?",
+  "logIn": "लॉग इन करें",
+  "termsPrefix": "खाता बनाकर, आप हमारी सहमति देते हैं: ",
+  "termsOfService": "सेवा की शर्तें",
+  "andConjunction": " और ",
+  "privacyPolicy": "गोपनीयता नीति",
+  "orderDetailsHeading": "ऑर्डर विवरण",
+  "orderTypeLabel": "ऑर्डर प्रकार",
+  "orderTypeMaintenance": "रखरखाव",
+  "orderTypeRepair": "मरम्मत",
+  "orderTypeOther": "अन्य",
+  "problemDescriptionLabel": "समस्या विवरण",
+  "problemDescriptionHint": "ठीक की जाने वाली समस्या का वर्णन करें",
+  "problemDescriptionRequired": "कृपया समस्या का वर्णन करें",
+  "problemDescriptionEmpty": "कोई समस्या विवरण प्रदान नहीं किया गया",
+  "brandLabel": "ब्रांड",
+  "modelLabel": "मॉडल",
+  "brandRequired": "कृपया ब्रांड दर्ज करें",
+  "modelRequired": "कृपया मॉडल दर्ज करें",
+  "voiceInput": "वॉयस इनपुट",
+  "listening": "सुन रहा है...",
+  "transcribing": "लिप्यंतरण",
+  "portugueseBrazil": "पुर्तगाली (BR)",
+  "englishUS": "अंग्रेज़ी (US)",
+  "voiceNotAvailable": "वॉयस इनपुट उपलब्ध नहीं",
+  "stopListening": "रोकें",
+  "selectEquipmentChecklist": "उपकरण और चेकलिस्ट चुनें",
+  "orderCreatedSuccess": "ऑर्डर सफलतापूर्वक बनाया गया",
+  "userNotAuthenticated": "उपयोगकर्ता प्रमाणित नहीं",
+  "errorLoadingData": "डेटा लोड करने में त्रुटि: {error}",
+  "@errorLoadingData": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "errorCreatingOrder": "ऑर्डर बनाने में त्रुटि: {error}",
+  "@errorCreatingOrder": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "serverRejectedTechnician": "सर्वर ने चुने गए तकनीशियन को स्वीकार नहीं किया",
+  "scheduledDate": "निर्धारित तिथि",
+  "selectDate": "तिथि चुनें",
+  "saving": "सहेज रहा है...",
+  "createOrder": "ऑर्डर बनाएं",
+  "responsibleTechnician": "जिम्मेदार तकनीशियन",
+  "assignToMe": "मुझे असाइन करें",
+  "priorityLabel": "प्राथमिकता",
+  "priorityHigh": "उच्च",
+  "priorityMedium": "मध्यम",
+  "priorityLow": "निम्न",
+  "doNotAssignNow": "अभी असाइन न करें",
+  "meLabel": "मैं",
+  "meWithName": "मैं ({name})",
+  "@meWithName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "meUnavailable": "मैं (अनुपलब्ध)",
+  "recentOrdersError": "हाल के ऑर्डर लोड करने में त्रुटि",
+  "noRecentOrders": "कोई हाल के ऑर्डर नहीं",
+  "createServiceOrderTitle": "सेवा ऑर्डर बनाएं",
+  "ordersLoadError": "ऑर्डर लोड करने में त्रुटि",
+  "noOrdersFound": "कोई ऑर्डर नहीं मिला",
+  "maintenanceExecutionTitle": "रखरखाव निष्पादन",
+  "maintenanceExecutionStartTitle": "रखरखाव शुरू करें",
+  "maintenanceExecutionEntrySubtitle": "उपकरण कोड दर्ज करें या QR कोड स्कैन करें।",
+  "equipmentCodeLabel": "उपकरण कोड",
+  "equipmentCodeHint": "उदा. GER-001 या SO-123",
+  "lookupOrderButton": "ऑर्डर खोजें",
+  "orDivider": "या",
+  "scanQrCodeButton": "QR कोड स्कैन करें",
+  "alignQrInstruction": "QR कोड को फ्रेम के अंदर संरेखित करें",
+  "typeCodeButton": "कोड टाइप करें",
+  "orderFoundTitle": "ऑर्डर मिला",
+  "orderNotFoundTitle": "ऑर्डर नहीं मिला",
+  "tryAnotherCode": "दूसरा कोड आज़माएं।",
+  "tryAgainButton": "फिर से कोशिश करें",
+  "equipmentCodeRequiredError": "उपकरण कोड दर्ज करें",
+  "userNotAuthenticatedError": "उपयोगकर्ता प्रमाणित नहीं",
+  "orderNotFoundError": "ऑर्डर नहीं मिल सका",
+  "qrNotRecognizedError": "QR कोड पहचाना नहीं गया",
+  "orderCodeDetectedError": "ऑर्डर कोड मिला। उपकरण कोड का उपयोग करें या QR कोड स्कैन करें।",
+  "orderNumberLabel": "ऑर्डर #{id}",
+  "clientLabel": "ग्राहक: {name}",
+  "scheduledForLabel": "निर्धारित: {date}",
+  "goToChecklistButton": "चेकलिस्ट पर जाएं",
+  "searchAnotherEquipmentButton": "दूसरा उपकरण खोजें",
+  "statusUnavailable": "स्थिति अनुपलब्ध",
+  "scheduledNotDefined": "सेट नहीं",
+  "@orderNumberLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "@clientLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "@scheduledForLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "chooseEquipmentIdentification": "उपकरण की पहचान कैसे करें चुनें",
+  "continueButton": "जारी रखें",
+  "equipmentCodeValue": "उपकरण कोड: {code}",
+  "@equipmentCodeValue": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "qrCodeValue": "QR कोड: {code}",
+  "@qrCodeValue": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "loginFailed": "लॉगिन विफल। अपनी जानकारी जांचें।",
+  "appTagline": "वैश्विक टीमों के लिए\nपेशेवर रखरखाव और सेवा प्रबंधन।",
+  "continueWithGoogle": "Google से जारी रखें",
+  "emailHintLogin": "name@company.com",
+  "percentOfTotal": "कुल का {percent}",
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "noItemsFound": "कोई आइटम नहीं मिला",
+  "noEquipmentYet": "अभी तक कोई उपकरण पंजीकृत नहीं",
+  "noEquipmentMessage": "अपना पहला उपकरण पंजीकृत करने के लिए + बटन टैप करें।",
+  "searchingLocation": "स्थान खोज रहा है...",
+  "locationUnavailable": "स्थान अनुपलब्ध",
+  "locationFetchError": "स्थान प्राप्त करने में त्रुटि",
+  "daysAgo": "{count} दिन",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count} घंटे",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count} मिनट",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationCaptured": "स्थान कैप्चर हुआ",
+  "locationNotCaptured": "कोई स्थान सेट नहीं",
+  "noClientSelected": "कोई नहीं (ग्राहक नहीं)",
+  "basicInfoSection": "बुनियादी जानकारी",
+  "clientSection": "ग्राहक",
+  "locationSectionLabel": "स्थान",
+  "capturingLocation": "स्थान कैप्चर हो रहा है...",
+  "locationMethodGps": "वर्तमान GPS",
+  "locationMethodAddress": "पता टाइप करें",
+  "addressSearchHint": "उदा. नई दिल्ली, कनॉट प्लेस",
+  "searchingAddress": "पता खोज रहा है...",
+  "addressNotFound": "पता नहीं मिला। अधिक विशिष्ट बनाने का प्रयास करें।",
+  "selectAddress": "पता चुनें",
+  "addressSearchError": "पता खोजने में त्रुटि",
+  "deleteConfirmation": "आइटम हटाएं?",
+  "deleteMessage": "क्या आप वाकई इस आइटम को हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।",
+  "delete": "हटाएं",
+  "itemDeleted": "आइटम सफलतापूर्वक हटाया गया",
+  "filters": "असफल",
+  "advanceChecklist": "अगला (चेकलिस्ट)",
+  "advanceReview": "अगला (संशोधन)",
+  "back": "Voltar",
+  "advance": "Avançar",
+  "finish": "Finalizar",
+  "saveAndGeneratePdf": "Salvar e gerar PDF",
+  "completeChecklist": "Concluir checklist",
+  "scanQr": "Scan QR",
+  "reviewAndComplete": "Revisar e concluir",
+  "reviewExecution": "Revisar execução",
+  "viewPdf": "Visualizar PDF",
+  "sharePdf": "Compartilhar PDF",
+  "backToDashboard": "Voltar ao dashboard",
+  "proximityValidation": "Validação de Proximidade",
+  "useQrCode": "Usar QR Code",
+  "sendJustification": "Enviar Justificativa",
+  "localInventory": "Estoque Local",
+  "partnerSearch": "Busca Parceiros",
+  "mercadoLivre": "Mercado Livre",
+  "amazon": "Amazon",
+  "addPart": "Adicionar peça",
+  "errorLoadingTechnicians": "Erro ao carregar técnicos: {error}",
+  "@errorLoadingTechnicians": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "osForwardedSuccess": "OS repassada com sucesso!",
+  "errorForwardingOs": "Erro ao repassar: {error}",
+  "@errorForwardingOs": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSending": "Erro ao enviar: {error}",
+  "@errorSending": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTitle": "Erro",
+  "noPartsAdded": "Nenhuma peça adicionada.",
+  "noServicesAdded": "Nenhum serviço adicionado.",
+  "subtotalParts": "Subtotal Peças",
+  "subtotalServices": "Subtotal Serviços",
+  "sendToClient": "Enviar para Cliente (WhatsApp / E-mail)",
+  "saveAndViewPrint": "Salvar e Visualizar Impressão",
+  "hours": "horas",
+  "addPartTitle": "Adicionar Peça",
+  "addWithMargin": "Adicionar (+30% Margem)",
+  "addService": "Adicionar Serviço",
+  "addTitle": "Adicionar",
+  "addAtLeastOneItemError": "Adicione pelo menos um item ou serviço ao orçamento.",
+  "errorSavingQuotation": "Erro ao salvar orçamento: {error}",
+  "@errorSavingQuotation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureRequired": "Assinatura é obrigatória",
+  "addItem": "Adicionar item",
+  "errorSaving": "Erro ao salvar: {error}",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myRoute": "Minha Rota",
+  "tryAgain": "Tentar novamente",
+  "routeStartedSuccess": "Rota iniciada!",
+  "startRoute": "Iniciar Rota",
+  "osDetailsTitle": "Detalhes da OS",
+  "errorLoadingEquipment": "Erro ao carregar equipamento: {error}",
+  "@errorLoadingEquipment": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeletingItem": "Erro ao deletar item: {error}",
+  "@errorDeletingItem": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notificações",
+  "markAllAsRead": "Marcar todas como lidas",
+  "clearReadNotifications": "Limpar notificações lidas",
+  "allNotificationsMarkedRead": "Todas as notificações marcadas como lidas",
+  "readNotificationsRemoved": "Notificações lidas removidas",
+  "dataExtractedAutomatically": "Dados extraídos do texto automaticamente ✨",
+  "address": "Endereço",
+  "searchAddress": "Buscar Endereço",
+  "search": "Buscar",
+  "trackingTitle": "Acompanhamento",
+  "linkCopied": "Link copiado!",
+  "shareTrackingTitle": "Compartilhar Tracking",
+  "errorGeneratingLink": "Erro ao gerar link",
+  "whatsapp": "WhatsApp",
+  "sms": "SMS",
+  "errorLoadingClients": "Erro ao carregar clientes: {error}",
+  "@errorLoadingClients": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "techniciansTitle": "Técnicos",
+  "confirmDeleteTitle": "Confirmar exclusão",
+  "confirmDeleteMessage": "Tem certeza que deseja deletar este cliente?",
+  "clientDeletedSuccess": "Cliente deletado com sucesso",
+  "errorDeletingClient": "Erro ao deletar cliente: {error}",
+  "@errorDeletingClient": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUpdatedSuccess": "Perfil atualizado com sucesso!",
+  "errorUpdatingProfile": "Erro ao atualizar perfil: {error}",
+  "@errorUpdatingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "myProfessionalProfile": "Meu Perfil Profissional",
+  "errorLoadingProfile": "Não foi possível carregar o perfil.",
+  "expertScoreTitle": "Score de Especialista",
+  "officialAchievements": "Conquistas Oficiais",
+  "addBioPlaceholder": "Adicione uma breve descrição sobre sua experiência...",
+  "noSpecialtiesAdded": "Nenhuma especialidade adicionada.",
+  "noCertificatesAdded": "Nenhum certificado adicionado.",
+  "upgradeProForLogo": "Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.",
+  "checkPlans": "CONFERIR PLANOS",
+  "changeLogo": "Trocar Logo",
+  "addLogo": "Adicionar Logo",
+  "language": "Idioma",
+  "adminModules": "Módulos Administrativos",
+  "menu": "Menu",
+  "settings": "Configurações do App"
+}

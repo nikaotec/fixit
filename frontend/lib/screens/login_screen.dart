@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'package:go_router/go_router.dart';
 import 'registration_screen.dart';
@@ -16,18 +15,35 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'tech@fixit.com');
-  final _passwordController = TextEditingController(text: 'tech123');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _isLoading = false;
   bool _isGoogleLoading = false;
   bool _obscurePassword = true;
+
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeIn),
+    );
+    _fadeController.forward();
+  }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _fadeController.dispose();
     super.dispose();
   }
 
@@ -51,10 +67,11 @@ class _LoginScreenState extends State<LoginScreen> {
       debugPrint('✅ Login successful');
       context.go('/');
     } else {
-      const errorMessage = 'Login Failed';
+      final l10n = AppLocalizations.of(context)!;
+      final errorMessage = l10n.loginFailed;
       debugPrint('❌ Login error: $errorMessage');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(errorMessage),
           behavior: SnackBarBehavior.floating,
         ),
@@ -100,148 +117,137 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final size = MediaQuery.of(context).size;
     final isSmallScreen = size.width < 600;
+    const bgColor = Color(0xFF0D0D0D); // True black
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: bgColor,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
-                    children: [
-                      // Header with language button
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: IconButton(
-                            onPressed: () {
-                              _showLanguageSelector(context);
-                            },
-                            icon: const Icon(Icons.language),
-                            color: isDark
-                                ? AppColors.primaryDarkTheme
-                                : AppColors.primary,
-                            tooltip: l10n.languageLabel,
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
+                        // Header with language button
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: IconButton(
+                              onPressed: () {
+                                _showLanguageSelector(context);
+                              },
+                              icon: const Icon(Icons.language),
+                              color: const Color(0xFFFF6D00),
+                              tooltip: l10n.languageLabel,
+                            ),
                           ),
                         ),
-                      ),
 
-                      // Main content
-                      Expanded(
-                        child: Center(
-                          child: Container(
-                            constraints: const BoxConstraints(maxWidth: 480),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isSmallScreen ? 24 : 32,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isDark ? AppColors.surfaceDarkTheme : Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.borderDefaultDark
-                                    : AppColors.borderLight,
+                        // Main content
+                        Expanded(
+                          child: Center(
+                            child: Container(
+                              width: 480,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isSmallScreen ? 24 : 32,
+                                vertical: 32,
                               ),
-                              boxShadow: isDark
-                                  ? []
-                                  : [
-                                      BoxShadow(
-                                        color: AppColors.shadow.withOpacity(0.08),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 8),
-                                      ),
-                                    ],
-                            ),
-                            child: Form(
-                              key: _formKey,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  // Logo and branding
-                                  _buildBranding(isDark),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF141414),
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Form(
+                                key: _formKey,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    // Logo and branding
+                                    _buildBranding(),
 
-                                  SizedBox(height: isSmallScreen ? 40 : 48),
+                                    SizedBox(height: isSmallScreen ? 40 : 48),
 
-                                  // Email field
-                                  _buildEmailField(l10n, isDark),
+                                    // Email field
+                                    _buildEmailField(l10n),
 
-                                  const SizedBox(height: 16),
+                                    const SizedBox(height: 16),
 
-                                  // Password field
-                                  _buildPasswordField(l10n, isDark),
+                                    // Password field
+                                    _buildPasswordField(l10n),
 
-                                  const SizedBox(height: 24),
+                                    const SizedBox(height: 24),
 
-                                  // Login button
-                                  _buildLoginButton(l10n),
+                                    // Login button
+                                    _buildLoginButton(l10n),
 
-                                  const SizedBox(height: 24),
+                                    const SizedBox(height: 24),
 
-                                  // Divider with "OR"
-                                  _buildDivider(isDark),
+                                    // Divider with "OR"
+                                    _buildDivider(),
 
-                                  const SizedBox(height: 24),
+                                    const SizedBox(height: 24),
 
-                                  // Google Sign-In button
-                                  _buildGoogleButton(isDark),
+                                    // Google Sign-In button
+                                    _buildGoogleButton(),
 
-                                  SizedBox(height: isSmallScreen ? 32 : 40),
+                                    SizedBox(height: isSmallScreen ? 32 : 40),
 
-                                  // Sign up link
-                                  _buildSignUpLink(isDark, l10n),
-                                ],
+                                    // Sign up link
+                                    _buildSignUpLink(l10n),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
 
-                      // Bottom indicator (iOS style)
-                      const SizedBox(height: 16),
-                      _buildBottomIndicator(isDark),
-                      const SizedBox(height: 16),
-                    ],
+                        // Bottom indicator (iOS style)
+                        const SizedBox(height: 16),
+                        _buildBottomIndicator(),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildBranding(bool isDark) {
+  Widget _buildBranding() {
     return Column(
       children: [
         // Logo container
         Container(
-          width: 64,
-          height: 64,
+          width: 72,
+          height: 72,
           decoration: BoxDecoration(
-            color: isDark ? AppColors.primaryDarkTheme : AppColors.primary,
-            borderRadius: BorderRadius.circular(12),
+            color: const Color(0xFF0D0D0D),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFFF6D00).withValues(alpha: 0.5)),
             boxShadow: [
               BoxShadow(
-                color: (isDark ? AppColors.primaryDarkTheme : AppColors.primary)
-                    .withValues(alpha: 0.2),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
+                color: const Color(0xFFFF6D00).withValues(alpha: 0.3),
+                blurRadius: 15,
+                spreadRadius: 2,
               ),
             ],
           ),
-          child: const Icon(Icons.build, size: 40, color: Colors.white),
+          child: const Icon(Icons.build, size: 40, color: Color(0xFFFF6D00)),
         ),
 
         const SizedBox(height: 16),
@@ -251,7 +257,7 @@ class _LoginScreenState extends State<LoginScreen> {
           'Fixit',
           style: AppTypography.headline1.copyWith(
             fontSize: 32,
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: Colors.white,
           ),
         ),
 
@@ -259,11 +265,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
         // Tagline
         Text(
-          'Professional maintenance and service\nmanagement for global teams.',
+          AppLocalizations.of(context)!.appTagline,
           style: AppTypography.bodyText.copyWith(
-            color: isDark
-                ? AppColors.textSecondaryDark
-                : AppColors.textSecondary,
+            color: Colors.grey[400],
           ),
           textAlign: TextAlign.center,
         ),
@@ -271,34 +275,56 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildEmailField(AppLocalizations l10n, bool isDark) {
+  InputDecoration _getInputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: Colors.grey),
+      filled: true,
+      fillColor: const Color(0xFF141414), // Dark charcoal background
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF2A2A2A)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF2A2A2A)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFFF6D00)), // Orange focus border
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Colors.red),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Colors.red),
+      ),
+    );
+  }
+
+  Widget _buildEmailField(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l10n.emailLabel,
-          style: AppTypography.label.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
-          ),
+          style: AppTypography.label.copyWith(color: Colors.white),
         ),
         const SizedBox(height: 8),
         TextFormField(
           controller: _emailController,
+          style: const TextStyle(color: Colors.white),
           keyboardType: TextInputType.emailAddress,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: 'name@company.com',
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
-          ),
+          decoration: _getInputDecoration(l10n.emailHintLogin),
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Please enter your email';
+              return l10n.emailRequired;
             }
             if (!value.contains('@')) {
-              return 'Please enter a valid email';
+              return l10n.emailInvalid;
             }
             return null;
           },
@@ -307,7 +333,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildPasswordField(AppLocalizations l10n, bool isDark) {
+  Widget _buildPasswordField(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -316,11 +342,7 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             Text(
               l10n.passwordLabel,
-              style: AppTypography.label.copyWith(
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : AppColors.textPrimary,
-              ),
+              style: AppTypography.label.copyWith(color: Colors.white),
             ),
             TextButton(
               onPressed: () {
@@ -334,9 +356,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Text(
                 l10n.forgotPassword,
                 style: AppTypography.captionSmall.copyWith(
-                  color: isDark
-                      ? AppColors.primaryDarkTheme
-                      : AppColors.primary,
+                  color: Colors.grey, // Gray text for forgot password
                   fontWeight: AppTypography.semiBold,
                 ),
               ),
@@ -347,20 +367,12 @@ class _LoginScreenState extends State<LoginScreen> {
         TextFormField(
           controller: _passwordController,
           obscureText: _obscurePassword,
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            hintText: '••••••••',
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
+          style: const TextStyle(color: Colors.white),
+          decoration: _getInputDecoration('••••••••').copyWith(
             suffixIcon: IconButton(
               icon: Icon(
                 _obscurePassword ? Icons.visibility : Icons.visibility_off,
-                color: isDark
-                    ? AppColors.textSecondaryDark
-                    : AppColors.textSecondary,
+                color: Colors.grey,
               ),
               onPressed: () {
                 setState(() {
@@ -371,7 +383,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Please enter your password';
+              return l10n.passwordRequired;
             }
             if (value.length < 6) {
               return l10n.passwordMin6;
@@ -387,10 +399,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return SizedBox(
       height: 56,
       child: ElevatedButton(
-        onPressed: _isLoading ? null : _submit,
+        onPressed: _isLoading ? () {} : _submit,
         style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFFFF6D00), // Solid orange
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(28), // Pill shape
           ),
         ),
         child: _isLoading
@@ -399,7 +412,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 24,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                 ),
               )
             : Text(
@@ -407,40 +420,37 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: AppTypography.button.copyWith(
                   fontSize: 18,
                   letterSpacing: 0.5,
+                  color: Colors.black, // Dark text
+                  fontWeight: FontWeight.bold,
                 ),
               ),
       ),
     );
   }
 
-  Widget _buildDivider(bool isDark) {
+  Widget _buildDivider() {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
-        Expanded(
+        const Expanded(
           child: Divider(
-            color: isDark
-                ? AppColors.borderDefaultDark
-                : AppColors.borderDefault,
+            color: Color(0xFF2A2A2A),
             thickness: 1,
           ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            'OR',
+            l10n.orDivider.toUpperCase(),
             style: AppTypography.caption.copyWith(
-              color: isDark
-                  ? AppColors.textSecondaryDark
-                  : AppColors.textSecondary,
+              color: Colors.grey,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
-        Expanded(
+        const Expanded(
           child: Divider(
-            color: isDark
-                ? AppColors.borderDefaultDark
-                : AppColors.borderDefault,
+            color: Color(0xFF2A2A2A),
             thickness: 1,
           ),
         ),
@@ -448,49 +458,44 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildGoogleButton(bool isDark) {
+  Widget _buildGoogleButton() {
     return SizedBox(
       height: 56,
-      child: OutlinedButton(
-        onPressed: _isGoogleLoading || _isLoading ? null : _handleGoogleSignIn,
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(
-            color: isDark
-                ? AppColors.borderDefaultDark
-                : AppColors.borderDefault,
-            width: 1.5,
-          ),
-          shape: RoundedRectangleBorder(
+      child: InkWell(
+        onTap: _isGoogleLoading || _isLoading ? () {} : _handleGoogleSignIn,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF141414), // Glass card style background
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)), // White borders
           ),
-        ),
-        child: _isGoogleLoading
-            ? SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    isDark ? AppColors.primaryDarkTheme : AppColors.primary,
-                  ),
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildGoogleLogo(),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Continue with Google',
-                    style: AppTypography.button.copyWith(
-                      fontSize: 16,
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+          child: _isGoogleLoading
+              ? const Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF6D00)),
                     ),
                   ),
-                ],
-              ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildGoogleLogo(),
+                    const SizedBox(width: 12),
+                    Text(
+                      AppLocalizations.of(context)!.continueWithGoogle,
+                      style: AppTypography.button.copyWith(
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -517,16 +522,14 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildSignUpLink(bool isDark, AppLocalizations l10n) {
+  Widget _buildSignUpLink(AppLocalizations l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           l10n.noAccountQuestion,
           style: AppTypography.bodyText.copyWith(
-            color: isDark
-                ? AppColors.textSecondaryDark
-                : AppColors.textSecondary,
+            color: Colors.grey,
           ),
         ),
         TextButton(
@@ -545,7 +548,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Text(
             l10n.createAccount,
             style: AppTypography.bodyText.copyWith(
-              color: isDark ? AppColors.primaryDarkTheme : AppColors.primary,
+              color: const Color(0xFFFF6D00), // Orange text
               fontWeight: AppTypography.bold,
             ),
           ),
@@ -554,12 +557,12 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildBottomIndicator(bool isDark) {
+  Widget _buildBottomIndicator() {
     return Container(
       width: 128,
       height: 6,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.borderDefaultDark : AppColors.slate300,
+        color: const Color(0xFF2A2A2A),
         borderRadius: BorderRadius.circular(999),
       ),
     );
@@ -578,26 +581,32 @@ class _LoginScreenState extends State<LoginScreen> {
       {'code': 'zh', 'label': '🇨🇳 简体中文'},
       {'code': 'ko', 'label': '🇰🇷 한국어'},
       {'code': 'ja', 'label': '🇯🇵 日本語'},
+      {'code': 'hi', 'label': '🇮🇳 हिन्दी'},
+      {'code': 'th', 'label': '🇹🇭 ไทย'},
+      {'code': 'fil', 'label': '🇵🇭 Filipino'},
     ];
     showModalBottomSheet(
       context: context,
+      backgroundColor: const Color(0xFF141414),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: languages.map((lang) {
-              return ListTile(
-                leading: const Icon(Icons.language),
-                title: Text(lang['label']!),
-                onTap: () {
-                  userProvider.setLocale(Locale(lang['code']!));
-                  Navigator.pop(context);
-                },
-              );
-            }).toList(),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: languages.map((lang) {
+                return ListTile(
+                  leading: const Icon(Icons.language, color: Colors.white),
+                  title: Text(lang['label']!, style: const TextStyle(color: Colors.white)),
+                  onTap: () {
+                    userProvider.setLocale(Locale(lang['code']!));
+                    Navigator.pop(context);
+                  },
+                );
+              }).toList(),
+            ),
           ),
         );
       },
@@ -609,12 +618,13 @@ class _LoginScreenState extends State<LoginScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.forgotPasswordTitle),
-        content: Text(l10n.forgotPasswordBody),
+        backgroundColor: const Color(0xFF141414),
+        title: Text(l10n.forgotPasswordTitle, style: const TextStyle(color: Colors.white)),
+        content: Text(l10n.forgotPasswordBody, style: const TextStyle(color: Colors.grey)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(l10n.ok),
+            child: Text(l10n.ok, style: const TextStyle(color: Color(0xFFFF6D00))),
           ),
         ],
       ),

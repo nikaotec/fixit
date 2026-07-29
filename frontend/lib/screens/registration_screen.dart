@@ -5,6 +5,8 @@ import '../providers/user_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../l10n/app_localizations.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/action_button.dart';
 
 /// Fixit User Registration Screen
 /// Responsive registration screen that adapts to all screen sizes
@@ -101,13 +103,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final isSmallScreen = size.width < 600;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.backgroundDarkTheme
-          : AppColors.backgroundLight,
+      backgroundColor: const Color(0xFF0D0D0D),
       appBar: AppBar(
-        backgroundColor: isDark
-            ? AppColors.backgroundDarkTheme
-            : AppColors.backgroundLight,
+        backgroundColor: const Color(0xFF0D0D0D),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios),
@@ -144,34 +142,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
                         // Form
                         Expanded(
-                          child: Container(
+                          child: GlassCard(
                             padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.surfaceDarkTheme
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.borderDefaultDark
-                                    : AppColors.borderLight,
-                              ),
-                              boxShadow: isDark
-                                  ? []
-                                  : [
-                                      BoxShadow(
-                                        color:
-                                            AppColors.shadow.withOpacity(0.08),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 8),
-                                      ),
-                                    ],
-                            ),
+                            borderRadius: 20,
                             child: Form(
                               key: _formKey,
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.stretch,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   // Full Name
                                   _buildTextField(
@@ -359,27 +336,32 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     TextInputAction? textInputAction,
     String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.label.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
-          ),
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction ?? TextInputAction.next,
+      validator: validator,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: Colors.grey),
+        hintText: hint,
+        hintStyle: const TextStyle(color: Colors.grey),
+        filled: true,
+        fillColor: const Color(0xFF1A1A1A),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
         ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction ?? TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: hint,
-            contentPadding: const EdgeInsets.all(15),
-          ),
-          validator: validator,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
         ),
-      ],
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+        ),
+      ),
     );
   }
 
@@ -394,6 +376,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       {'code': 'zh', 'name': '🇨🇳 简体中文'},
       {'code': 'ko', 'name': '🇰🇷 한국어'},
       {'code': 'ja', 'name': '🇯🇵 日本語'},
+      {'code': 'hi', 'name': '🇮🇳 हिन्दी'},
+      {'code': 'th', 'name': '🇹🇭 ไทย'},
+      {'code': 'fil', 'name': '🇵🇭 Filipino'},
     ];
 
     return Column(
@@ -408,14 +393,29 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           initialValue: _selectedLanguage,
+          dropdownColor: const Color(0xFF1A1A1A),
+          style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.all(15),
-            suffixIcon: Icon(
-              Icons.expand_more,
-              color: isDark
-                  ? AppColors.textSecondaryDark
-                  : AppColors.textSecondary,
+            filled: true,
+            fillColor: const Color(0xFF1A1A1A),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
             ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+            ),
+            suffixIcon: const Icon(Icons.expand_more, color: Colors.grey),
           ),
           items: languages.map((lang) {
             return DropdownMenuItem<String>(
@@ -446,68 +446,56 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     void Function(String)? onFieldSubmitted,
     String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.label.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
-          ),
+    return TextFormField(
+      controller: controller,
+      obscureText: obscureText,
+      textInputAction: textInputAction ?? TextInputAction.next,
+      onFieldSubmitted: onFieldSubmitted,
+      validator: validator,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: Colors.grey),
+        hintText: hint,
+        hintStyle: const TextStyle(color: Colors.grey),
+        filled: true,
+        fillColor: const Color(0xFF1A1A1A),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
         ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          obscureText: obscureText,
-          textInputAction: textInputAction ?? TextInputAction.next,
-          onFieldSubmitted: onFieldSubmitted,
-          decoration: InputDecoration(
-            hintText: hint,
-            contentPadding: const EdgeInsets.all(15),
-            suffixIcon: IconButton(
-              icon: Icon(
-                obscureText ? Icons.visibility : Icons.visibility_off,
-                color: isDark
-                    ? AppColors.textSecondaryDark
-                    : AppColors.textSecondary,
-              ),
-              onPressed: onToggleVisibility,
-            ),
-          ),
-          validator: validator,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
         ),
-      ],
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFFF6D00)),
+        ),
+        suffixIcon: IconButton(
+          icon: Icon(
+            obscureText ? Icons.visibility : Icons.visibility_off,
+            color: Colors.grey,
+          ),
+          onPressed: onToggleVisibility,
+        ),
+      ),
     );
   }
 
   Widget _buildSubmitButton(AppLocalizations l10n) {
-    return SizedBox(
-      height: 56,
-      child: ElevatedButton(
-        onPressed: _isLoading ? null : _submit,
-        style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: _isLoading
-            ? const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : Text(
-                l10n.createAccount,
-                style: AppTypography.button.copyWith(
-                  fontSize: 18,
-                  letterSpacing: 0.5,
-                ),
-              ),
-      ),
-    );
+    return _isLoading
+        ? const Center(
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF6D00)),
+            ),
+          )
+        : ActionButton(
+            label: l10n.createAccount,
+            onPressed: _submit,
+            isExpanded: true,
+            backgroundColor: const Color(0xFFFF6D00),
+          );
   }
 
   Widget _buildLoginLink(bool isDark, AppLocalizations l10n) {

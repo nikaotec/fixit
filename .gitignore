@@ -1,34 +1,18 @@
-# Environment & Credentials
+# Secrets & Credentials
 .env
-*.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+serviceAccountKey*.json
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
 
-# Opencode & Local Skills
-.opencode/
-
-# Flutter / Dart / Pub
-.dart_tool/
-.pub-cache/
-.pub/
-.flutter-plugins
-.flutter-plugins-dependencies
-**/build/
-**/coverage/
-
-# Android
-**/.gradle/
-**/local.properties
-**/GeneratedPluginRegistrant.java
-
-# iOS / macOS Ephemeral & Generated
-**/Flutter/Generated.xcconfig
-**/Flutter/ephemeral/
-**/Flutter/flutter_export_environment.sh
-**/Runner/GeneratedPluginRegistrant.h
-**/Runner/GeneratedPluginRegistrant.m
-**/Flutter/ephemeral/Flutter-Generated.xcconfig
-
-# IDE & OS Files
+# OS & Editor
 .DS_Store
 .idea/
-*.iml
+.vscode/
 *.log

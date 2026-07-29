@@ -1,19 +1,23 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
-import 'dart:convert';
-import 'package:web_socket_channel/io.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_typography.dart';
+
 import '../l10n/app_localizations.dart';
 import '../models/order.dart';
+import '../presentation/widgets/animated_list_item.dart';
+import '../presentation/widgets/glass_card.dart';
+import '../presentation/widgets/status_badge.dart';
+import '../presentation/widgets/voice_command_handler.dart';
 import '../providers/user_provider.dart';
-import '../services/order_service.dart';
-import '../services/api_service.dart';
-import '../services/order_event_utils.dart';
-import 'order_details_screen.dart';
+import '../services/firestore_order_service.dart';
+import '../services/global_voice_service.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
+import '../widgets/adaptive_scaffold.dart';
 import 'create_service_order_screen.dart';
+import 'order_details_screen.dart';
 
 class ServiceOrdersScreen extends StatefulWidget {
   const ServiceOrdersScreen({super.key, this.isActive = false});
@@ -30,17 +34,52 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
   bool _isLoading = false;
   String? _error;
   List<Order> _orders = [];
-  String? _lastToken;
-  WebSocketChannel? _ordersChannel;
   StreamSubscription? _ordersSub;
-  Timer? _pollTimer;
-  static const Duration _pollInterval = Duration(seconds: 30);
+  StreamSubscription? _voiceSub;
+  Order? _selectedOrder;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _loadOrders();
-    _updatePolling();
+    _subscribeOrders();
+    _voiceSub = GlobalVoiceService().intentStream.listen((intent) {
+      if (!mounted || !widget.isActive) return;
+      if (intent is OpenOrderIntent) {
+        final currentFiltered = _filteredOrders();
+        Order? orderToOpen;
+        final index0 = intent.orderIndex - 1;
+
+        if (index0 >= 0 && index0 < currentFiltered.length) {
+          orderToOpen = currentFiltered[index0];
+        } else if (index0 >= 0 && index0 < _orders.length) {
+          orderToOpen = _orders[index0];
+        } else {
+          final targetStr = intent.orderIndex.toString();
+          for (final o in _orders) {
+            if (o.id == targetStr ||
+                o.id.endsWith(targetStr) ||
+                o.id.contains(targetStr)) {
+              orderToOpen = o;
+              break;
+            }
+          }
+        }
+
+        if (orderToOpen != null) {
+          if (AdaptiveScaffold.isTablet(context)) {
+            setState(() => _selectedOrder = orderToOpen);
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => OrderDetailsScreen(order: orderToOpen!),
+              ),
+            ).then((_) => _loadOrders());
+          }
+        }
+      }
+    });
   }
 
   void refreshOrders() {
@@ -48,155 +87,45 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final token = Provider.of<UserProvider>(context).token;
-    if (token != null && token != _lastToken) {
-      _lastToken = token;
-      _connectRealtime(token);
-      _loadOrders();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant ServiceOrdersScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.isActive != widget.isActive) {
-      _updatePolling();
-      if (widget.isActive) {
-        _loadOrders(showLoading: false);
-      }
-    }
-  }
-
-  @override
   void dispose() {
-    _stopPolling();
     _ordersSub?.cancel();
-    _ordersChannel?.sink.close();
+    _voiceSub?.cancel();
+    _scrollController.dispose();
     super.dispose();
   }
 
-  void _updatePolling() {
-    if (widget.isActive) {
-      _startPolling();
-    } else {
-      _stopPolling();
-    }
-  }
-
-  void _startPolling() {
-    _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(_pollInterval, (_) {
-      if (!mounted || _isLoading) return;
-      _loadOrders(showLoading: false);
+  void _subscribeOrders() {
+    setState(() {
+      _isLoading = true;
+      _error = null;
     });
-  }
-
-  void _stopPolling() {
-    _pollTimer?.cancel();
-    _pollTimer = null;
-  }
-
-  void _connectRealtime(String token) {
     _ordersSub?.cancel();
-    _ordersChannel?.sink.close();
-    final url = '${ApiService.wsBaseUrl}/ws/orders?token=$token';
-    _ordersChannel = IOWebSocketChannel.connect(Uri.parse(url));
-    _ordersSub = _ordersChannel!.stream.listen((event) {
-      try {
-        final data = jsonDecode(event);
-        if (data is Map && OrderEventUtils.isOrderEvent(data)) {
-          _handleOrderEvent(data);
-        }
-      } catch (_) {
-        // ignore malformed events
-      }
-    });
+    _ordersSub = FirestoreOrderService.streamAll().listen(
+      (orders) {
+        if (!mounted) return;
+        setState(() {
+          _orders = orders;
+          _isLoading = false;
+          _error = null;
+        });
+      },
+      onError: (e) {
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+          _error = e.toString();
+        });
+      },
+    );
   }
 
-  Future<void> _handleOrderEvent(Map data) async {
-    final orderId = OrderEventUtils.extractOrderId(data);
-    if (orderId == null) return;
-    if (OrderEventUtils.isDeleteEvent(data)) {
-      if (!mounted) return;
-      setState(() {
-        _orders.removeWhere((order) => order.id == orderId);
-      });
-      return;
-    }
-    final payload = OrderEventUtils.extractOrderPayload(data);
-    if (payload != null) {
-      final updated = Order.fromJson(payload);
-      _applyRealtimeOrder(updated);
-      return;
-    }
+  Future<void> _loadOrders() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
-      final token = Provider.of<UserProvider>(context, listen: false).token;
-      if (token == null) return;
-      final updated = await OrderService.getById(token: token, id: orderId);
-      _applyRealtimeOrder(updated);
-    } catch (e) {
-      _handleOrderFetchError(orderId, e);
-    }
-  }
-
-  void _applyRealtimeOrder(Order updated) {
-    final currentUserId =
-        int.tryParse(Provider.of<UserProvider>(context, listen: false).id ?? '');
-    if (_isOrderRelevant(updated, currentUserId)) {
-      _upsertOrder(updated);
-      return;
-    }
-    if (!mounted) return;
-    setState(() {
-      _orders.removeWhere((order) => order.id == updated.id);
-    });
-  }
-
-  void _handleOrderFetchError(int orderId, Object error) {
-    final raw = error.toString();
-    if (!raw.contains('401') &&
-        !raw.contains('403') &&
-        !raw.contains('404')) {
-      return;
-    }
-    if (!mounted) return;
-    setState(() {
-      _orders.removeWhere((order) => order.id == orderId);
-    });
-  }
-
-  bool _isOrderRelevant(Order order, int? currentUserId) {
-    if (currentUserId == null) return true;
-    final isCreator = order.criador?.id == currentUserId;
-    final isResponsible = order.responsavel?.id == currentUserId;
-    return isCreator || isResponsible;
-  }
-
-  void _upsertOrder(Order updated) {
-    if (!mounted) return;
-    setState(() {
-      final index = _orders.indexWhere((order) => order.id == updated.id);
-      if (index >= 0) {
-        _orders[index] = updated;
-      } else {
-        _orders.insert(0, updated);
-      }
-    });
-  }
-
-  Future<void> _loadOrders({bool showLoading = true}) async {
-    if (showLoading) {
-      setState(() {
-        _isLoading = true;
-        _error = null;
-      });
-    }
-    try {
-      final token = Provider.of<UserProvider>(context, listen: false).token;
-      if (token == null) return;
-      final list = await OrderService.getAll(token: token);
+      final list = await FirestoreOrderService.getAll();
       if (!mounted) return;
       setState(() {
         _orders = list;
@@ -206,66 +135,128 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
       if (!mounted) return;
       setState(() => _error = e.toString());
     } finally {
-      if (showLoading && mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-    final currentUserId =
-        int.tryParse(Provider.of<UserProvider>(context).id ?? '');
-    final background =
-        isDark ? AppColors.backgroundDarkTheme : AppColors.backgroundLight;
+    final currentUserId = Provider.of<UserProvider>(context).id;
     final orders = _filteredOrders();
+    final isTablet = AdaptiveScaffold.isTablet(context);
 
-    return Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(title: Text(l10n.ordersTitle)),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.serviceOrdersTitle,
-                  style: AppTypography.headline3.copyWith(
-                    color: isDark ? Colors.white : AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-            _buildSearchBar(isDark, l10n),
-            _buildFilters(isDark, l10n),
-            Expanded(child: _buildBody(orders, isDark, l10n, currentUserId)),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
+    final masterContent = VoiceCommandHandler(
+      isActive: widget.isActive,
+      scrollController: _scrollController,
+      commands: {
+        l10n.newOrder.toLowerCase(): () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const CreateServiceOrderScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const CreateServiceOrderScreen()),
           ).then((result) {
             if (result == true) _loadOrders();
           });
         },
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        l10n.filters.toLowerCase(): () {},
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black, // True black background
+        appBar: AppBar(
+          title: Text(
+            l10n.ordersTitle,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.black,
+          iconTheme: const IconThemeData(color: Colors.white),
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.serviceOrdersTitle,
+                    style: AppTypography.headline3.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              _buildSearchBar(l10n),
+              _buildFilters(l10n),
+              Expanded(child: _buildBody(orders, l10n, currentUserId)),
+            ],
+          ),
+        ),
+        floatingActionButton: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.4),
+                blurRadius: 18,
+                spreadRadius: 2,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: FloatingActionButton.extended(
+            heroTag: 'service_orders_add_fab',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const CreateServiceOrderScreen(),
+                ),
+              ).then((result) {
+                if (result == true) _loadOrders();
+              });
+            },
+            backgroundColor: AppColors.primary,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+            icon: const Icon(
+              Icons.add_rounded,
+              color: Color(0xFF0D0D0D),
+              size: 22,
+            ),
+            label: Text(
+              l10n.newOrder,
+              style: const TextStyle(
+                color: Color(0xFF0D0D0D),
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
+        ),
       ),
+    );
+
+    if (!isTablet) return masterContent;
+
+    return AdaptiveScaffold(
+      masterPane: masterContent,
+      detailPane: _selectedOrder != null
+          ? OrderDetailsScreen(order: _selectedOrder!)
+          : null,
     );
   }
 
   List<Order> _filteredOrders() {
+    final currentUserId = Provider.of<UserProvider>(context, listen: false).id;
     return _orders.where((order) {
-      if (_selectedFilter != 'all') {
-        final status = _statusKey(order.status);
+      if (_selectedFilter == 'minhas') {
+        if (order.responsavel?.id != currentUserId) return false;
+      } else if (_selectedFilter != 'all') {
+        final status = _statusKey(order);
         if (status != _selectedFilter) return false;
       }
       if (_searchQuery.isEmpty) return true;
@@ -279,20 +270,19 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
 
   Widget _buildBody(
     List<Order> orders,
-    bool isDark,
     AppLocalizations l10n,
-    int? currentUserId,
+    String? currentUserId,
   ) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
     if (_error != null) {
       return Center(
         child: Text(
           l10n.ordersLoadError,
-          style: AppTypography.bodyText.copyWith(
-            color: isDark ? AppColors.slate300 : AppColors.slate600,
-          ),
+          style: AppTypography.bodyText.copyWith(color: AppColors.slate300),
         ),
       );
     }
@@ -300,33 +290,62 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
       return Center(
         child: Text(
           l10n.noOrdersFound,
-          style: AppTypography.bodyText.copyWith(
-            color: isDark ? AppColors.slate300 : AppColors.slate600,
-          ),
+          style: AppTypography.bodyText.copyWith(color: AppColors.slate300),
         ),
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      itemCount: orders.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final order = orders[index];
-        return _OrderCard(
-          order: order,
-          statusColor: _statusColor(order.status, isDark),
-          roleLabel: _roleLabelForOrder(order, currentUserId, l10n),
-          statusLabel: _statusLabel(order.status, l10n),
-          locationNotSpecified: l10n.locationNotSpecified,
-          noScheduleLabel: l10n.noSchedule,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => OrderDetailsScreen(order: order),
-              ),
-            );
-          },
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final isTablet = width >= 600;
+        final crossAxisCount = isTablet ? 2 : 1;
+
+        Widget buildCard(Order order, int index) {
+          return AnimatedListItem(
+            index: index,
+            child: _OrderCard(
+              index: index + 1,
+              order: order,
+              roleLabel: _roleLabelForOrder(order, currentUserId, l10n),
+              locationNotSpecified: l10n.locationNotSpecified,
+              noScheduleLabel: l10n.noSchedule,
+              onTap: () {
+                if (AdaptiveScaffold.isTablet(context)) {
+                  setState(() => _selectedOrder = order);
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => OrderDetailsScreen(order: order),
+                    ),
+                  ).then((_) => _loadOrders());
+                }
+              },
+            ),
+          );
+        }
+
+        if (crossAxisCount > 1) {
+          return GridView.builder(
+            controller: _scrollController,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: 220,
+            ),
+            itemCount: orders.length,
+            itemBuilder: (context, index) => buildCard(orders[index], index),
+          );
+        }
+
+        return ListView.separated(
+          controller: _scrollController,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+          itemCount: orders.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          itemBuilder: (context, index) => buildCard(orders[index], index),
         );
       },
     );
@@ -334,272 +353,375 @@ class ServiceOrdersScreenState extends State<ServiceOrdersScreen> {
 
   String? _roleLabelForOrder(
     Order order,
-    int? currentUserId,
+    String? currentUserId,
     AppLocalizations l10n,
   ) {
+    final creatorName = _resolveCreatorName(order, currentUserId);
+    final isCreator = currentUserId != null && order.criador?.id == currentUserId;
+    final isResponsible = currentUserId != null && order.responsavel?.id == currentUserId;
+
+    if (creatorName != null && creatorName.isNotEmpty) {
+      if (isCreator && isResponsible) {
+        return 'Criador: $creatorName (Resp.)';
+      }
+      return 'Criador: $creatorName';
+    }
+
     if (currentUserId == null) return null;
-    final isCreator = order.criador?.id == currentUserId;
-    final isResponsible = order.responsavel?.id == currentUserId;
     if (isCreator && isResponsible) return l10n.roleCreatorResponsible;
     if (isCreator) return l10n.roleCreator;
     if (isResponsible) return l10n.roleResponsible;
     return null;
   }
 
-  Widget _buildSearchBar(bool isDark, AppLocalizations l10n) {
+  String? _resolveCreatorName(Order order, String? currentUserId) {
+    if (order.criador?.name != null && order.criador!.name.trim().isNotEmpty) {
+      return order.criador!.name.trim();
+    }
+    if (currentUserId != null && order.criador?.id == currentUserId) {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user?.displayName?.isNotEmpty == true) return user!.displayName!.trim();
+      if (user?.email?.isNotEmpty == true) return user!.email!.split('@').first;
+    }
+    return null;
+  }
+
+  Widget _buildSearchBar(AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: TextField(
         onChanged: (value) => setState(() => _searchQuery = value),
+        style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search),
           hintText: l10n.searchOrdersPlaceholder,
+          hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+          prefixIcon: const Icon(Icons.search, color: Colors.white54),
           filled: true,
-          fillColor: isDark ? AppColors.slate800 : AppColors.slate50,
+          fillColor: const Color(0xFF1E1E1E), // Dark charcoal input
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF333333), width: 1),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF333333), width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildFilters(bool isDark, AppLocalizations l10n) {
+  Widget _buildFilters(AppLocalizations l10n) {
     final chips = [
       _FilterItem(label: l10n.all, value: 'all'),
+      _FilterItem(label: l10n.myOrders, value: 'minhas'),
       _FilterItem(label: l10n.statusPending, value: 'pending'),
       _FilterItem(label: l10n.statusInProgress, value: 'in_progress'),
       _FilterItem(label: l10n.statusOverdue, value: 'overdue'),
       _FilterItem(label: l10n.statusFinished, value: 'completed'),
     ];
     return SizedBox(
-      height: 44,
+      height: 40,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
         itemBuilder: (context, index) {
           final item = chips[index];
           final isActive = item.value == _selectedFilter;
-          final statusColor = _filterColor(item.value, isDark);
-          return ChoiceChip(
-            label: Text(item.label),
-            selected: isActive,
-            selectedColor: statusColor.withOpacity(0.15),
-            labelStyle: TextStyle(
-              color: isActive
-                  ? statusColor
-                  : statusColor.withOpacity(isDark ? 0.7 : 0.9),
-              fontWeight: FontWeight.w600,
+          return GestureDetector(
+            onTap: () => setState(() => _selectedFilter = item.value),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isActive
+                    ? AppColors.primary.withValues(alpha: 0.2)
+                    : const Color(0x0DFFFFFF),
+                borderRadius: BorderRadius.circular(20), // pill-shape
+                border: Border.all(
+                  color: isActive ? AppColors.primary : const Color(0x1AFFFFFF),
+                  width: 1,
+                ),
+              ),
+              child: Text(
+                item.label,
+                style: TextStyle(
+                  color: isActive ? AppColors.primary : Colors.white70,
+                  fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
             ),
-            onSelected: (_) =>
-                setState(() => _selectedFilter = item.value),
-            backgroundColor: isDark ? AppColors.slate800 : AppColors.slate100,
           );
         },
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemCount: chips.length,
       ),
     );
   }
 
-  Color _filterColor(String value, bool isDark) {
-    switch (value) {
-      case 'completed':
-        return isDark
-            ? AppColors.statusCompletedTextDark
-            : AppColors.statusCompletedText;
-      case 'overdue':
-        return isDark
-            ? AppColors.statusFailedTextDark
-            : AppColors.statusFailedText;
-      case 'in_progress':
-        return isDark
-            ? AppColors.statusInProgressTextDark
-            : AppColors.statusInProgressText;
-      case 'pending':
-        return isDark
-            ? AppColors.statusPendingTextDark
-            : AppColors.statusPendingText;
-      default:
-        return isDark ? Colors.white : AppColors.textPrimary;
-    }
-  }
-
-  String _statusKey(String raw) {
+  String _statusKey(Order order) {
+    final raw = order.status.toUpperCase();
+    final acc = order.acceptanceStatus?.toUpperCase();
     switch (raw) {
+      case 'EM_EXECUCAO':
+      case 'EM_EXECUÇÃO':
+      case 'EM EXECUÇÃO':
+      case 'EM EXECUCAO':
       case 'EM_ANDAMENTO':
+      case 'EM ANDAMENTO':
         return 'in_progress';
       case 'FINALIZADA':
+      case 'CONCLUIDA':
+      case 'CONCLUÍDA':
         return 'completed';
       case 'ATRASADA':
         return 'overdue';
       case 'CANCELADA':
         return 'cancelled';
+      case 'ATRIBUIDA':
+        return acc == 'ACEITO' ? 'in_progress' : 'pending';
       default:
         return 'pending';
     }
   }
-
-  String _statusLabel(String raw, AppLocalizations l10n) {
-    switch (_statusKey(raw)) {
-      case 'in_progress':
-        return l10n.statusInProgress;
-      case 'completed':
-        return l10n.statusFinished;
-      case 'overdue':
-        return l10n.statusOverdue;
-      case 'cancelled':
-        return l10n.statusCancelled;
-      default:
-        return l10n.statusPending;
-    }
-  }
-
-  Color _statusColor(String raw, bool isDark) {
-    switch (raw) {
-      case 'FINALIZADA':
-        return isDark
-            ? AppColors.statusCompletedTextDark
-            : AppColors.statusCompletedText;
-      case 'ATRASADA':
-      case 'CANCELADA':
-        return isDark
-            ? AppColors.statusFailedTextDark
-            : AppColors.statusFailedText;
-      case 'EM_ANDAMENTO':
-        return isDark
-            ? AppColors.statusInProgressTextDark
-            : AppColors.statusInProgressText;
-      default:
-        return isDark
-            ? AppColors.statusPendingTextDark
-            : AppColors.statusPendingText;
-    }
-  }
-
 }
 
 class _FilterItem {
   final String label;
   final String value;
-
   _FilterItem({required this.label, required this.value});
 }
 
 class _OrderCard extends StatelessWidget {
+  final int index;
   final Order order;
   final VoidCallback onTap;
-  final Color statusColor;
   final String? roleLabel;
-  final String statusLabel;
   final String locationNotSpecified;
   final String noScheduleLabel;
 
   const _OrderCard({
+    required this.index,
     required this.order,
     required this.onTap,
-    required this.statusColor,
     this.roleLabel,
-    required this.statusLabel,
     required this.locationNotSpecified,
     required this.noScheduleLabel,
   });
 
+  StatusType _parseStatus(Order order) {
+    final status = order.status.toUpperCase();
+    final acc = order.acceptanceStatus?.toUpperCase();
+    if (status.contains('ANDAMENTO') || status.contains('EXECU') || status.contains('PROGRESS')) {
+      return StatusType.inProgress;
+    }
+    if (status.contains('CONCLU') || status.contains('FINALIZ') || status.contains('COMPLET') || status.contains('FINISH')) {
+      return StatusType.completed;
+    }
+    if (status.contains('ATRAS') || status.contains('FALHA') || status.contains('FAIL')) {
+      return StatusType.failed;
+    }
+    if (status.contains('CANCEL') || status.contains('RECUS')) return StatusType.cancelled;
+    if (status == 'ATRIBUIDA' || acc == 'ACEITO') return StatusType.assigned;
+    return StatusType.pending;
+  }
+
+  String _statusLabel(Order order, BuildContext context) {
+    final status = order.status.toUpperCase();
+    final acc = order.acceptanceStatus?.toUpperCase();
+    final l10n = AppLocalizations.of(context)!;
+    if (status.contains('EXECU') || status.contains('ANDAMENTO') || status.contains('PROGRESS')) {
+      return l10n.statusInProgress;
+    }
+    if (status.contains('CONCLU') || status.contains('FINALIZ') || status.contains('COMPLET') || status.contains('FINISH')) {
+      return l10n.statusFinished;
+    }
+    if (status.contains('ATRAS') || status.contains('FALHA') || status.contains('FAIL')) {
+      return l10n.statusOverdue;
+    }
+    if (status.contains('CANCEL') || status.contains('RECUS')) {
+      return l10n.statusCancelled;
+    }
+    if (acc == 'ACEITO' || (status == 'ATRIBUIDA' && acc != 'PENDENTE')) {
+      return 'ATRIBUÍDA (ACEITA)';
+    }
+    if (status == 'PENDENTE_ACEITACAO' || acc == 'PENDENTE') {
+      return 'PENDENTE ACEITE';
+    }
+    return l10n.statusPending;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final status = statusLabel;
     final location = _buildLocation(order);
-    final dueIn = _formatDue(order.dataPrevista);
-    return InkWell(
+    final dueIn = _formatDue(order.dataPrevista, context);
+
+    return GlassCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.surfaceDarkTheme : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: statusColor.withOpacity(isDark ? 0.35 : 0.25),
-          ),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: statusColor.withOpacity(0.25),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
+      padding: const EdgeInsets.all(16),
+      borderRadius: 16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.5),
+                    width: 1.5,
                   ),
-                ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+                ),
+                child: Text(
+                  '#$index',
+                  style: AppTypography.subtitle2.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      order.equipamento.nome,
+                      style: AppTypography.subtitle1.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'OS #${order.id.length > 5 ? order.id.substring(order.id.length - 5).toUpperCase() : order.id.toUpperCase()}',
+                      style: AppTypography.caption.copyWith(
+                        color: Colors.white70,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              StatusBadge(
+                status: _parseStatus(order),
+                label: _statusLabel(order, context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (order.cliente != null) ...[
             Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.build, color: AppColors.primary),
+                const Icon(
+                  Icons.person_outline,
+                  size: 16,
+                  color: Colors.white54,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    order.equipamento.nome,
-                    style: AppTypography.bodyText.copyWith(
-                      color: isDark ? Colors.white : AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
+                    order.cliente!.nome,
+                    style: AppTypography.caption.copyWith(
+                      color: Colors.white70,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+          Row(
+            children: [
+              const Icon(
+                Icons.location_on_outlined,
+                size: 16,
+                color: Colors.white54,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  location,
+                  style: AppTypography.caption.copyWith(color: Colors.white70),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    if (roleLabel != null) _buildPill(roleLabel!),
+                    _buildPill(order.priority),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.access_time,
+                    size: 14,
+                    color: Colors.white54,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    dueIn,
+                    style: AppTypography.captionSmall.copyWith(
+                      color: Colors.white70,
                     ),
                   ),
-                ),
-                _StatusChip(status: status),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              location,
-              style: AppTypography.caption.copyWith(
-                color: isDark ? AppColors.slate300 : AppColors.slate600,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                if (roleLabel != null) ...[
-                  _roleChip(roleLabel!, isDark),
-                  const SizedBox(width: 8),
                 ],
-                _chip(order.priority, isDark),
-                const SizedBox(width: 8),
-                _chip('ID #${order.id}', isDark),
-                const Spacer(),
-                Text(
-                  dueIn,
-                  style: AppTypography.captionSmall.copyWith(
-                    color: isDark ? AppColors.slate300 : AppColors.slate600,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _roleChip(String label, bool isDark) {
+  Widget _buildPill(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      constraints: const BoxConstraints(maxWidth: 160),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.slate800 : AppColors.slate100,
+        color: const Color(0xFF2C2C2E),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        label,
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: AppTypography.captionSmall.copyWith(
-          color: isDark ? AppColors.slate200 : AppColors.slate700,
+          color: Colors.white70,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -618,77 +740,19 @@ class _OrderCard extends StatelessWidget {
       if (client.numero != null) client.numero,
       if (client.bairro != null) client.bairro,
       if (client.cidade != null) client.cidade,
-    ].where((e) => e != null && e!.isNotEmpty).map((e) => e!).toList();
+    ].where((e) => e != null && e.isNotEmpty).map((e) => e!).toList();
     if (parts.isEmpty) return locationNotSpecified;
     return parts.join(' • ');
   }
 
-  String _formatDue(DateTime? due) {
+  String _formatDue(DateTime? due, BuildContext context) {
     if (due == null) return noScheduleLabel;
     final now = DateTime.now();
     final diff = due.difference(now);
-    if (diff.inMinutes < 0) return statusLabel;
-    if (diff.inHours < 1) return '${diff.inMinutes} min';
-    if (diff.inDays < 1) return '${diff.inHours} h';
-    return '${diff.inDays} dias';
-  }
-
-  Widget _chip(String label, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.slate800 : AppColors.slate100,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: AppTypography.captionSmall.copyWith(
-          color: isDark ? AppColors.slate200 : AppColors.slate600,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-}
-
-class _StatusChip extends StatelessWidget {
-  final String status;
-
-  const _StatusChip({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    Color bg;
-    Color text;
-    final normalized = status.toLowerCase();
-    if (normalized.contains('atras')) {
-        bg = AppColors.statusFailedBg;
-        text = AppColors.statusFailedText;
-    } else if (normalized.contains('andamento')) {
-        bg = AppColors.statusInProgressBg;
-        text = AppColors.statusInProgressText;
-    } else if (normalized.contains('conclu') ||
-        normalized.contains('finaliz')) {
-        bg = AppColors.statusCompletedBg;
-        text = AppColors.statusCompletedText;
-    } else {
-        bg = AppColors.statusPendingBg;
-        text = AppColors.statusPendingText;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        status,
-        style: AppTypography.captionSmall.copyWith(
-          color: text,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
+    final l10n = AppLocalizations.of(context)!;
+    if (diff.inMinutes < 0) return l10n.statusOverdue;
+    if (diff.inHours < 1) return l10n.minutesAgo(diff.inMinutes);
+    if (diff.inDays < 1) return l10n.hoursAgo(diff.inHours);
+    return l10n.daysAgo(diff.inDays);
   }
 }

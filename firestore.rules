@@ -1,0 +1,162 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Funções auxiliares ───────────────────────────────────────────────────
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userRole() {
+      return getUserData().role;
+    }
+
+    function userCompanyId() {
+      return getUserData().companyId;
+    }
+
+    function isAdmin() {
+      return isAuth() && userRole() == 'ADMIN';
+    }
+
+    function belongsToCompany(companyId) {
+      return isAuth() && userCompanyId() == companyId;
+    }
+
+    // ─── Usuários ─────────────────────────────────────────────────────────────
+
+    match /users/{uid} {
+      allow read: if isAuth(); // Permitir busca global de técnicos
+      allow write: if isAuth() && request.auth.uid == uid;
+
+      // ── Notificações do usuário (fallback) ──────────────────────────────
+      match /notifications/{notificationId} {
+        allow read: if isAuth() && request.auth.uid == uid;
+        allow create: if isAuth();
+        allow update: if isAuth() && request.auth.uid == uid
+                      && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
+        allow delete: if isAuth() && request.auth.uid == uid;
+      }
+
+      // ── Histórico de XP ──────────────────────────────────────────────────
+      match /xpHistory/{historyId} {
+        allow read: if isAuth();
+        allow create: if isAuth();
+        allow update, delete: if false;
+      }
+
+      // ── Reviews ──────────────────────────────────────────────────────────
+      match /reviews/{reviewId} {
+        allow read: if isAuth();
+        allow create: if isAuth();
+        allow update, delete: if false;
+      }
+
+      // ── Ordens Atribuídas (Cross-Company) ────────────────────────────────
+      match /assignedOrders/{orderId} {
+        allow read, write: if isAuth();
+      }
+    }
+
+    // ─── Empresas ─────────────────────────────────────────────────────────────
+
+    match /companies/{companyId} {
+      allow create: if isAuth() && request.resource.data.ownerId == request.auth.uid;
+      allow read: if belongsToCompany(companyId) || (isAuth() && resource.data.ownerId == request.auth.uid);
+      allow update: if belongsToCompany(companyId) && isAdmin();
+      allow delete: if false;
+
+      // ── Ordens de Serviço ────────────────────────────────────────────────
+      match /serviceOrders/{orderId} {
+        allow read: if belongsToCompany(companyId) || (isAuth() && resource.data.responsavelId == request.auth.uid);
+        allow create: if belongsToCompany(companyId);
+        allow update: if belongsToCompany(companyId) || (isAuth() && resource.data.responsavelId == request.auth.uid);
+        allow delete: if false;
+
+        // ── Audit Log (events) ────────────────────────────────────────────
+        match /events/{eventId} {
+          allow read: if belongsToCompany(companyId) || (isAuth() && get(/databases/$(database)/documents/companies/$(companyId)/serviceOrders/$(orderId)).data.responsavelId == request.auth.uid);
+          allow create: if belongsToCompany(companyId) || (isAuth() && get(/databases/$(database)/documents/companies/$(companyId)/serviceOrders/$(orderId)).data.responsavelId == request.auth.uid);
+          allow update, delete: if false;
+        }
+
+        // ── Execuções ────────────────────────────────────────────
+        match /executions/{executionId} {
+          allow read: if belongsToCompany(companyId);
+          allow create: if belongsToCompany(companyId);
+          allow update: if belongsToCompany(companyId) && (isAdmin() || resource.data.technicianId == request.auth.uid);
+          allow delete: if false;
+
+          match /items/{itemId} {
+            allow read, write: if belongsToCompany(companyId);
+          }
+          match /evidences/{evidenceId} {
+            allow read, write: if belongsToCompany(companyId);
+          }
+        }
+      }
+
+      // ── Notificações da empresa ────────────────────────────────────────────
+      match /notifications/{notificationId} {
+        // Leitura: apenas das próprias notificações (userId == auth.uid)
+        allow read: if belongsToCompany(companyId) && resource.data.userId == request.auth.uid;
+        // Criação: qualquer membro autenticado da empresa pode enviar
+        allow create: if belongsToCompany(companyId);
+        // Atualização: apenas o dono da notificação (marcar como lida)
+        allow update: if belongsToCompany(companyId) && resource.data.userId == request.auth.uid
+                      && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
+        // Deleção: apenas o dono da notificação
+        allow delete: if belongsToCompany(companyId) && resource.data.userId == request.auth.uid;
+      }
+
+      // ── Equipamentos ─────────────────────────────────────────────────────
+      match /equipamentos/{id} {
+        allow read, write: if belongsToCompany(companyId);
+      }
+
+      match /equipment/{id} {
+        allow read, write: if belongsToCompany(companyId);
+      }
+
+      // ── Templates de Checklist (usado pelo FirestoreChecklistService) ──
+      match /checklists/{id} {
+        allow read, write: if belongsToCompany(companyId);
+      }
+
+      // ── Clientes ──────────────────────────────────────────────────────────
+      match /clients/{id} {
+        allow read, write: if belongsToCompany(companyId);
+      }
+
+      // ── Cotações ──────────────────────────────────────────────────────────
+      match /quotations/{quotationId} {
+        allow read, write: if belongsToCompany(companyId);
+      }
+
+      // ── Resumos de IA ─────────────────────────────────────────────────────
+      match /aiSummaries/{summaryId} {
+        allow read, write: if belongsToCompany(companyId);
+      }
+    }
+
+    // ─── Notificações (coleção raiz - fallback) ───────────────────────────────
+    match /notifications/{notificationId} {
+      allow read: if isAuth() && resource.data.userId == request.auth.uid;
+      allow update: if isAuth() && resource.data.userId == request.auth.uid 
+                    && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
+      allow delete: if isAuth() && resource.data.userId == request.auth.uid;
+      allow create: if isAuth();
+    }
+
+    // ─── Fallback: nega qualquer outra coleção ────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

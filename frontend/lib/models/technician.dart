@@ -11,6 +11,11 @@ class Technician {
   final int completed;
   final int reviewCount;
   final String? avatarUrl;
+  bool isFavorite;
+  final int xp;
+  final int level;
+  final List<String> badges;
+  final int onTimeExecutions;
 
   Technician({
     required this.id,
@@ -22,20 +27,46 @@ class Technician {
     required this.completed,
     required this.reviewCount,
     this.avatarUrl,
+    this.isFavorite = false,
+    this.xp = 0,
+    this.level = 1,
+    this.badges = const [],
+    this.onTimeExecutions = 0,
   });
 
-  factory Technician.fromJson(Map<String, dynamic> json) {
+  factory Technician.fromMap(Map<String, dynamic> map, String docId) {
     return Technician(
-      id: json['id']?.toString() ?? '',
-      name: json['name'] ?? json['nome'] ?? 'Técnico',
-      role: _parseRole(json['role'] ?? json['cargo']),
-      email: json['email'],
-      status: _parseStatus(json['status'] ?? json['situacao']),
-      rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
-      completed: (json['completed'] as num?)?.toInt() ?? 0,
-      reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
-      avatarUrl: json['avatarUrl'] ?? json['avatar'],
+      id: docId.isNotEmpty ? docId : (map['id']?.toString() ?? ''),
+      name: map['name'] ?? map['nome'] ?? 'Técnico',
+      role: _parseRole(map['role'] ?? map['cargo']),
+      email: map['email'],
+      status: _parseStatus(map['status'] ?? map['situacao']),
+      rating: (map['rating'] as num?)?.toDouble() ?? 0.0,
+      completed: (map['completed'] as num?)?.toInt() ?? 0,
+      reviewCount: (map['reviewCount'] as num?)?.toInt() ?? 0,
+      avatarUrl: map['avatarUrl'] ?? map['avatar'],
+      xp: (map['xp'] as num?)?.toInt() ?? 0,
+      level: (map['level'] as num?)?.toInt() ?? 1,
+      badges: List<String>.from(map['badges'] ?? []),
+      onTimeExecutions: (map['onTimeExecutions'] as num?)?.toInt() ?? 0,
     );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'role': role,
+      if (email != null) 'email': email,
+      'status': status.value,
+      'rating': rating,
+      'completed': completed,
+      'reviewCount': reviewCount,
+      if (avatarUrl != null) 'avatarUrl': avatarUrl,
+      'xp': xp,
+      'level': level,
+      'badges': badges,
+      'onTimeExecutions': onTimeExecutions,
+    };
   }
 
   static String _parseRole(dynamic value) {

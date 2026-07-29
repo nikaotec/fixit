@@ -246,6 +246,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get all => '전체';
 
   @override
+  String get favorites => '즐겨찾기';
+
+  @override
   String get active => '활성';
 
   @override
@@ -259,6 +262,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noClientsFound => '고객을 찾을 수 없음';
+
+  @override
+  String get noTechniciansFound => 'No technicians found';
 
   @override
   String get noClientsMessage =>
@@ -387,6 +393,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String distanceExceededError(int distance) {
+    return 'You are $distance meters away from the equipment. The maximum allowed is 50 meters.';
+  }
+
+  @override
   String get save => '저장';
 
   @override
@@ -420,6 +431,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get statusPending => '대기';
+
+  @override
+  String get myOrders => 'My Orders';
 
   @override
   String get statusCancelled => '취소됨';
@@ -651,6 +665,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get responsibleTechnician => '담당 기술자';
 
   @override
+  String get searchTechnicians => 'Search technicians';
+
+  @override
+  String get assignToMe => '나에게 할당';
+
+  @override
   String get priorityLabel => '우선순위';
 
   @override
@@ -791,4 +811,395 @@ class AppLocalizationsKo extends AppLocalizations {
   String qrCodeValue(Object code) {
     return 'QR 코드: $code';
   }
+
+  @override
+  String get loginFailed => '로그인 실패. 자격 증명을 확인하세요.';
+
+  @override
+  String get appTagline => '글로벌 팀을 위한\n전문 유지 보수 및 서비스 관리.';
+
+  @override
+  String get continueWithGoogle => 'Google로 계속하기';
+
+  @override
+  String get emailHintLogin => 'name@company.com';
+
+  @override
+  String percentOfTotal(Object percent) {
+    return '전체의 $percent';
+  }
+
+  @override
+  String get noItemsFound => '항목을 찾을 수 없음';
+
+  @override
+  String get noEquipmentYet => '등록된 장비 없음';
+
+  @override
+  String get noEquipmentMessage => '+ 버튼을 눌러 첫 장비를 등록하세요.';
+
+  @override
+  String get searchingLocation => '위치 검색 중...';
+
+  @override
+  String get locationUnavailable => '위치를 사용할 수 없음';
+
+  @override
+  String get locationFetchError => '위치를 가져오는 중 오류';
+
+  @override
+  String daysAgo(int count) {
+    return '$count일';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    return '$count시간';
+  }
+
+  @override
+  String minutesAgo(int count) {
+    return '$count분';
+  }
+
+  @override
+  String get locationCaptured => '위치 캡처됨';
+
+  @override
+  String get locationNotCaptured => '위치가 설정되지 않음';
+
+  @override
+  String get noClientSelected => '없음 (고객 없음)';
+
+  @override
+  String get basicInfoSection => '기본 정보';
+
+  @override
+  String get clientSection => '고객';
+
+  @override
+  String get locationSectionLabel => '위치';
+
+  @override
+  String get capturingLocation => '위치 캡처 중...';
+
+  @override
+  String get locationMethodGps => '현재 GPS';
+
+  @override
+  String get locationMethodAddress => '주소 입력';
+
+  @override
+  String get addressSearchHint => '예: 서울 강남구 테헤란로 1';
+
+  @override
+  String get searchingAddress => '주소 검색 중...';
+
+  @override
+  String get addressNotFound => '주소를 찾을 수 없음. 더 구체적으로 입력해 보세요.';
+
+  @override
+  String get selectAddress => '주소 선택';
+
+  @override
+  String get addressSearchError => '주소 검색 중 오류';
+
+  @override
+  String get deleteConfirmation => '항목을 삭제하시겠습니까?';
+
+  @override
+  String get deleteMessage => '이 항목을 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.';
+
+  @override
+  String get delete => '삭제';
+
+  @override
+  String get itemDeleted => '항목이 성공적으로 삭제되었습니다';
+
+  @override
+  String get filters => '필터';
+
+  @override
+  String get advanceChecklist => '다음 (체크리스트)';
+
+  @override
+  String get advanceReview => '다음 (개정)';
+
+  @override
+  String get back => '뒤로';
+
+  @override
+  String get advance => '앞으로';
+
+  @override
+  String get finish => '마침';
+
+  @override
+  String get saveAndGeneratePdf => 'PDF 저장 및 생성';
+
+  @override
+  String get completeChecklist => '체크리스트 완료하기';
+
+  @override
+  String get scanQr => 'QR 스캔';
+
+  @override
+  String get reviewAndComplete => '검토 및 완료';
+
+  @override
+  String get reviewExecution => '검토 실행';
+
+  @override
+  String get viewPdf => 'PDF 보기';
+
+  @override
+  String get sharePdf => 'PDF 공유';
+
+  @override
+  String get backToDashboard => '알림판으로 돌아가기';
+
+  @override
+  String get proximityValidation => '근접성 검증';
+
+  @override
+  String get useQrCode => 'QR 코드 사용';
+
+  @override
+  String get sendJustification => '사유 보내기';
+
+  @override
+  String get localInventory => '로컬 인벤토리';
+
+  @override
+  String get partnerSearch => '파트너 검색';
+
+  @override
+  String get mercadoLivre => '메르카도리브르';
+
+  @override
+  String get amazon => '아마존';
+
+  @override
+  String get addPart => '부품 추가';
+
+  @override
+  String errorLoadingTechnicians(String error) {
+    return '기술자 로드 중 오류 발생: $error';
+  }
+
+  @override
+  String get osForwardedSuccess => '성공적으로 전달되었습니다!';
+
+  @override
+  String errorForwardingOs(String error) {
+    return '전달 오류: $error';
+  }
+
+  @override
+  String errorSending(String error) {
+    return '오류 전송: $error';
+  }
+
+  @override
+  String get errorTitle => '오류';
+
+  @override
+  String get noPartsAdded => '추가된 부품이 없습니다.';
+
+  @override
+  String get noServicesAdded => '추가된 서비스가 없습니다.';
+
+  @override
+  String get subtotalParts => '소계 부품';
+
+  @override
+  String get subtotalServices => '소계 서비스';
+
+  @override
+  String get sendToClient => '고객에게 보내기 (WhatsApp/이메일)';
+
+  @override
+  String get saveAndViewPrint => '인쇄 저장 및 미리 보기';
+
+  @override
+  String get hours => '시간';
+
+  @override
+  String get addPartTitle => '부품 추가';
+
+  @override
+  String get addWithMargin => '추가 (마진 +30%)';
+
+  @override
+  String get addService => '서비스 추가';
+
+  @override
+  String get addTitle => '추가';
+
+  @override
+  String get addAtLeastOneItemError => '견적에 하나 이상의 항목이나 서비스를 추가하십시오.';
+
+  @override
+  String errorSavingQuotation(String error) {
+    return '예산 저장 중 오류 발생: ERROR_PLACEHOLD';
+  }
+
+  @override
+  String get signatureRequired => '서명이 필요합니다';
+
+  @override
+  String get addItem => '항목 추가';
+
+  @override
+  String errorSaving(String error) {
+    return '저장 중 오류 발생: ERROR_PLACEHOL';
+  }
+
+  @override
+  String get myRoute => '내 경로';
+
+  @override
+  String get tryAgain => '다시 시도하시겠습니까?';
+
+  @override
+  String get routeStartedSuccess => '경로가 시작되었습니다!';
+
+  @override
+  String get startRoute => '경로 시작';
+
+  @override
+  String get osDetailsTitle => 'OS 세부 정보';
+
+  @override
+  String errorLoadingEquipment(String error) {
+    return '장비 로딩 오류: $error';
+  }
+
+  @override
+  String errorDeletingItem(String error) {
+    return '항목 삭제 오류: $error';
+  }
+
+  @override
+  String get notificationsTitle => '알림';
+
+  @override
+  String get markAllAsRead => '모두 읽은 상태로 표시';
+
+  @override
+  String get clearReadNotifications => '읽기 알림 지우기';
+
+  @override
+  String get allNotificationsMarkedRead => '모든 알림이 읽음으로 표시됨';
+
+  @override
+  String get readNotificationsRemoved => '읽기 알림 제거됨';
+
+  @override
+  String get dataExtractedAutomatically => '텍스트에서 자동으로 추출된 데이터 ✨';
+
+  @override
+  String get address => '어드레스';
+
+  @override
+  String get searchAddress => '주소 검색';
+
+  @override
+  String get search => '검색';
+
+  @override
+  String get trackingTitle => '후속 조치';
+
+  @override
+  String get linkCopied => '링크가 복사되었습니다!';
+
+  @override
+  String get shareTrackingTitle => '공유 추적';
+
+  @override
+  String get errorGeneratingLink => '링크 생성 중 오류 발생';
+
+  @override
+  String get whatsapp => '왓츠앱';
+
+  @override
+  String get sms => 'SMS';
+
+  @override
+  String errorLoadingClients(String error) {
+    return 'Erro ao carregar clientes: $error';
+  }
+
+  @override
+  String get techniciansTitle => 'Técnicos';
+
+  @override
+  String get confirmDeleteTitle => 'Confirmar exclusão';
+
+  @override
+  String get confirmDeleteMessage =>
+      'Tem certeza que deseja deletar este cliente?';
+
+  @override
+  String get clientDeletedSuccess => 'Cliente deletado com sucesso';
+
+  @override
+  String errorDeletingClient(String error) {
+    return 'Erro ao deletar cliente: $error';
+  }
+
+  @override
+  String get profileUpdatedSuccess => 'Perfil atualizado com sucesso!';
+
+  @override
+  String errorUpdatingProfile(String error) {
+    return 'Erro ao atualizar perfil: $error';
+  }
+
+  @override
+  String get myProfessionalProfile => 'Meu Perfil Profissional';
+
+  @override
+  String get errorLoadingProfile => 'Não foi possível carregar o perfil.';
+
+  @override
+  String get expertScoreTitle => 'Score de Especialista';
+
+  @override
+  String get officialAchievements => 'Conquistas Oficiais';
+
+  @override
+  String get addBioPlaceholder =>
+      'Adicione uma breve descrição sobre sua experiência...';
+
+  @override
+  String get noSpecialtiesAdded => 'Nenhuma especialidade adicionada.';
+
+  @override
+  String get noCertificatesAdded => 'Nenhum certificado adicionado.';
+
+  @override
+  String get upgradeProForLogo =>
+      'Faça upgrade para o Plano PRO para personalizar os PDFs das Ordens de Serviço com o seu Logo.';
+
+  @override
+  String get checkPlans => 'CONFERIR PLANOS';
+
+  @override
+  String get changeLogo => 'Trocar Logo';
+
+  @override
+  String get addLogo => 'Adicionar Logo';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get adminModules => 'Módulos Administrativos';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get settings => 'Configurações do App';
 }
