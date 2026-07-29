@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fixit/domain/value_objects/order_status.dart';
+import '../../lib/domain/value_objects/order_status.dart';
 
 void main() {
   group('OrderStatus', () {

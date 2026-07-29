@@ -32,7 +32,6 @@ export 'tracking_link_service.dart';
 // PDF & Reports
 export 'pdf_generator_service.dart';
 export 'quotation_pdf_service.dart';
-export 'quotation_service.dart';
 
 // Utilities
 export 'affiliate_search_service.dart';
