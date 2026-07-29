@@ -1,0 +1,34 @@
+# Environment & Credentials
+.env
+*.env
+
+# Opencode & Local Skills
+.opencode/
+
+# Flutter / Dart / Pub
+.dart_tool/
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/build/
+**/coverage/
+
+# Android
+**/.gradle/
+**/local.properties
+**/GeneratedPluginRegistrant.java
+
+# iOS / macOS Ephemeral & Generated
+**/Flutter/Generated.xcconfig
+**/Flutter/ephemeral/
+**/Flutter/flutter_export_environment.sh
+**/Runner/GeneratedPluginRegistrant.h
+**/Runner/GeneratedPluginRegistrant.m
+**/Flutter/ephemeral/Flutter-Generated.xcconfig
+
+# IDE & OS Files
+.DS_Store
+.idea/
+*.iml
+*.log
