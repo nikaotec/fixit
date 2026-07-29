@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../l10n/app_localizations.dart';
+import '../services/firestore_notification_service.dart';
 
 class ResponsiveSidebar extends StatelessWidget {
   final int selectedIndex;
@@ -102,6 +103,7 @@ class ResponsiveSidebar extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: isCompact ? 8 : 12),
               children: [
                 _buildSidebarItem(
+                  index: 0,
                   icon: Icons.assignment_outlined,
                   label: l10n.ordersTab,
                   isSelected: selectedIndex == 0,
@@ -112,6 +114,7 @@ class ResponsiveSidebar extends StatelessWidget {
                   onTap: () => onDestinationSelected(0),
                 ),
                 _buildSidebarItem(
+                  index: 1,
                   icon: Icons.grid_view,
                   label: l10n.menu,
                   isSelected: selectedIndex == 1,
@@ -122,6 +125,7 @@ class ResponsiveSidebar extends StatelessWidget {
                   onTap: () => onDestinationSelected(1),
                 ),
                 _buildSidebarItem(
+                  index: 2,
                   icon: Icons.notifications_none,
                   label: l10n.notificationsTab,
                   isSelected: selectedIndex == 2,
@@ -132,6 +136,7 @@ class ResponsiveSidebar extends StatelessWidget {
                   onTap: () => onDestinationSelected(2),
                 ),
                 _buildSidebarItem(
+                  index: 3,
                   icon: Icons.person_outline,
                   label: l10n.profileTab,
                   isSelected: selectedIndex == 3,
@@ -162,6 +167,7 @@ class ResponsiveSidebar extends StatelessWidget {
   }
 
   Widget _buildSidebarItem({
+    required int index,
     required IconData icon,
     required String label,
     required bool isSelected,
@@ -174,6 +180,46 @@ class ResponsiveSidebar extends StatelessWidget {
     final color = isSelected ? activeColor : inactiveColor;
     final bgColor = isSelected ? activeBgColor : Colors.transparent;
     final fontWeight = isSelected ? FontWeight.w600 : FontWeight.w500;
+
+    Widget buildIcon() {
+      if (index == 2) {
+        return StreamBuilder<int>(
+          stream: FirestoreNotificationService.streamUnreadCount(),
+          builder: (context, snapshot) {
+            final unreadCount = snapshot.data ?? 0;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(icon, color: color, size: 22),
+                if (unreadCount > 0)
+                  Positioned(
+                    top: -4,
+                    right: -6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: AppColors.danger,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                      child: Text(
+                        unreadCount > 99 ? '99+' : '$unreadCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      }
+      return Icon(icon, color: color, size: 22);
+    }
 
     if (isCompact) {
       return Padding(
@@ -193,7 +239,7 @@ class ResponsiveSidebar extends StatelessWidget {
                     ? Border.all(color: activeColor.withValues(alpha: 0.3), width: 1)
                     : null,
               ),
-              child: Icon(icon, color: color, size: 22),
+              child: Center(child: buildIcon()),
             ),
           ),
         ),
@@ -213,7 +259,7 @@ class ResponsiveSidebar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              Icon(icon, color: color, size: 22),
+              buildIcon(),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -226,6 +272,29 @@ class ResponsiveSidebar extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (index == 2)
+                StreamBuilder<int>(
+                  stream: FirestoreNotificationService.streamUnreadCount(),
+                  builder: (context, snapshot) {
+                    final unreadCount = snapshot.data ?? 0;
+                    if (unreadCount == 0) return const SizedBox.shrink();
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '$unreadCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    );
+                  },
+                ),
             ],
           ),
         ),

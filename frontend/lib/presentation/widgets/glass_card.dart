@@ -12,6 +12,7 @@ class GlassCard extends StatefulWidget {
   final VoidCallback? onTap;
   final bool enableBlur; // backdrop blur can be expensive, allow disabling
   final double blurSigma;
+  final BoxBorder? border;
 
   const GlassCard({
     super.key,
@@ -21,6 +22,7 @@ class GlassCard extends StatefulWidget {
     this.onTap,
     this.enableBlur = true,
     this.blurSigma = 10,
+    this.border,
   });
 
   @override
@@ -70,10 +72,11 @@ class _GlassCardState extends State<GlassCard> with SingleTickerProviderStateMix
       decoration: BoxDecoration(
         color: const Color(0x0DFFFFFF),
         borderRadius: BorderRadius.circular(widget.borderRadius),
-        border: Border.all(
-          color: const Color(0x14FFFFFF),
-          width: 1,
-        ),
+        border: widget.border ??
+            Border.all(
+              color: const Color(0x14FFFFFF),
+              width: 1,
+            ),
       ),
       padding: widget.padding,
       child: widget.child,

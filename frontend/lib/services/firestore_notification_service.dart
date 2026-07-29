@@ -9,6 +9,7 @@ class FirestoreNotificationService {
   static StreamSubscription<QuerySnapshot>? _userNotificationSubscription;
   static FirebaseAuth _auth = FirebaseAuth.instance;
   static FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static final Set<String> _seenNotificationIds = {};
 
   static void initializeForTest(FirebaseAuth auth, FirebaseFirestore firestore) {
     _auth = auth;
@@ -27,18 +28,32 @@ class FirestoreNotificationService {
   static void listenToUserNotifications() async {
     _notificationSubscription?.cancel();
     _userNotificationSubscription?.cancel();
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return;
 
+    bool isInitialLoad = true;
+
     void handleSnapshot(QuerySnapshot snapshot) {
+      if (isInitialLoad) {
+        for (final doc in snapshot.docs) {
+          _seenNotificationIds.add(doc.id);
+        }
+        isInitialLoad = false;
+        return;
+      }
+
       for (final change in snapshot.docChanges) {
         if (change.type == DocumentChangeType.added) {
+          final docId = change.doc.id;
+          if (_seenNotificationIds.contains(docId)) continue;
+          _seenNotificationIds.add(docId);
+
           final data = change.doc.data() as Map<String, dynamic>?;
           if (data != null) {
             final title = data['title'] as String? ?? 'Nova Notificação';
             final body = data['body'] as String? ?? '';
             LocalNotificationService.show(
-              id: change.doc.id.hashCode,
+              id: docId.hashCode,
               title: title,
               body: body,
             );
@@ -47,20 +62,7 @@ class FirestoreNotificationService {
       }
     }
 
-    // 1. Escuta notificações da empresa
-    try {
-      final compCol = await _getCompanyNotificationsCollection();
-      if (compCol != null) {
-        _notificationSubscription = compCol
-            .where('userId', isEqualTo: user.uid)
-            .where('read', isEqualTo: false)
-            .snapshots()
-            .listen(handleSnapshot, onError: (_) {});
-      }
-    } catch (_) {}
-
-    // 2. Escuta notificações do próprio usuário (cross-company)
-    _userNotificationSubscription = FirebaseFirestore.instance
+    _userNotificationSubscription = _firestore
         .collection('users')
         .doc(user.uid)
         .collection('notifications')
@@ -74,6 +76,7 @@ class FirestoreNotificationService {
     _notificationSubscription = null;
     _userNotificationSubscription?.cancel();
     _userNotificationSubscription = null;
+    _seenNotificationIds.clear();
   }
 
   static Future<void> sendNotification({
@@ -96,7 +99,7 @@ class FirestoreNotificationService {
       'createdAt': FieldValue.serverTimestamp(),
     };
 
-    // 1. Salva em users/{targetUserId}/notifications (funciona para qualquer empresa)
+    // 1. Salva em users/{targetUserId}/notifications
     try {
       await _firestore
           .collection('users')
@@ -115,66 +118,32 @@ class FirestoreNotificationService {
         await compCol.doc().set(payload);
       }
     } catch (_) {}
-
-    final currentUser = _auth.currentUser;
-    if (currentUser != null && currentUser.uid == targetUserId) {
-      try {
-        await LocalNotificationService.show(
-          id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-          title: title,
-          body: body,
-        );
-      } catch (_) {}
-    }
   }
 
   static Stream<int> streamUnreadCount() async* {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) {
       yield 0;
       return;
     }
 
-    final compCol = await _getCompanyNotificationsCollection();
-    if (compCol != null) {
-      yield* compCol
-          .where('userId', isEqualTo: user.uid)
-          .where('read', isEqualTo: false)
-          .snapshots()
-          .map((snapshot) => snapshot.docs.length);
-      return;
-    }
-
-    yield* FirebaseFirestore.instance
+    yield* _firestore
+        .collection('users')
+        .doc(user.uid)
         .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
         .where('read', isEqualTo: false)
         .snapshots()
         .map((snapshot) => snapshot.docs.length);
   }
 
   static Future<List<Map<String, dynamic>>> getNotifications() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return [];
 
-    try {
-      final compCol = await _getCompanyNotificationsCollection();
-      if (compCol != null) {
-        final snapshot = await compCol
-            .where('userId', isEqualTo: user.uid)
-            .orderBy('createdAt', descending: true)
-            .get();
-        return snapshot.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          data['id'] = doc.id;
-          return data;
-        }).toList();
-      }
-    } catch (_) {}
-
-    final snapshot = await FirebaseFirestore.instance
+    final snapshot = await _firestore
+        .collection('users')
+        .doc(user.uid)
         .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
         .orderBy('createdAt', descending: true)
         .get();
 
@@ -186,31 +155,16 @@ class FirestoreNotificationService {
   }
 
   static Stream<List<Map<String, dynamic>>> streamNotifications() async* {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) {
       yield [];
       return;
     }
 
-    final compCol = await _getCompanyNotificationsCollection();
-    if (compCol != null) {
-      yield* compCol
-          .where('userId', isEqualTo: user.uid)
-          .orderBy('createdAt', descending: true)
-          .snapshots()
-          .map((snapshot) {
-        return snapshot.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          data['id'] = doc.id;
-          return data;
-        }).toList();
-      });
-      return;
-    }
-
-    yield* FirebaseFirestore.instance
+    yield* _firestore
+        .collection('users')
+        .doc(user.uid)
         .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) {
@@ -223,83 +177,77 @@ class FirestoreNotificationService {
   }
 
   static Future<void> markAsRead(String notificationId) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    try {
+      await _firestore
+          .collection('users')
+          .doc(user.uid)
+          .collection('notifications')
+          .doc(notificationId)
+          .update({'read': true});
+    } catch (_) {}
+
     try {
       final compCol = await _getCompanyNotificationsCollection();
       if (compCol != null) {
         await compCol.doc(notificationId).update({'read': true});
-        return;
       }
     } catch (_) {}
-
-    await FirebaseFirestore.instance
-        .collection('notifications')
-        .doc(notificationId)
-        .update({'read': true});
   }
 
   static Future<void> markAllAsRead() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return;
 
     try {
-      final compCol = await _getCompanyNotificationsCollection();
-      if (compCol != null) {
-        final snapshot = await compCol
-            .where('userId', isEqualTo: user.uid)
-            .where('read', isEqualTo: false)
-            .get();
-        final batch = FirebaseFirestore.instance.batch();
-        for (final doc in snapshot.docs) {
-          batch.update(doc.reference, {'read': true});
-        }
-        await batch.commit();
-        return;
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(user.uid)
+          .collection('notifications')
+          .where('read', isEqualTo: false)
+          .get();
+
+      final batch = _firestore.batch();
+      for (final doc in snapshot.docs) {
+        batch.update(doc.reference, {'read': true});
       }
+      await batch.commit();
     } catch (_) {}
+  }
 
-    final snapshot = await FirebaseFirestore.instance
-        .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
-        .where('read', isEqualTo: false)
-        .get();
+  static Future<void> deleteNotification(String notificationId) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
 
-    final batch = FirebaseFirestore.instance.batch();
-    for (final doc in snapshot.docs) {
-      batch.update(doc.reference, {'read': true});
-    }
-    await batch.commit();
+    try {
+      await _firestore
+          .collection('users')
+          .doc(user.uid)
+          .collection('notifications')
+          .doc(notificationId)
+          .delete();
+    } catch (_) {}
   }
 
   static Future<void> clearReadNotifications() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return;
 
     try {
-      final compCol = await _getCompanyNotificationsCollection();
-      if (compCol != null) {
-        final snapshot = await compCol
-            .where('userId', isEqualTo: user.uid)
-            .where('read', isEqualTo: true)
-            .get();
-        final batch = FirebaseFirestore.instance.batch();
-        for (final doc in snapshot.docs) {
-          batch.delete(doc.reference);
-        }
-        await batch.commit();
-        return;
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(user.uid)
+          .collection('notifications')
+          .where('read', isEqualTo: true)
+          .get();
+
+      final batch = _firestore.batch();
+      for (final doc in snapshot.docs) {
+        batch.delete(doc.reference);
       }
+      await batch.commit();
     } catch (_) {}
-
-    final snapshot = await FirebaseFirestore.instance
-        .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
-        .where('read', isEqualTo: true)
-        .get();
-
-    final batch = FirebaseFirestore.instance.batch();
-    for (final doc in snapshot.docs) {
-      batch.delete(doc.reference);
-    }
-    await batch.commit();
   }
 }
