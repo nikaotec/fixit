@@ -1,25 +1,26 @@
 import 'package:flutter/material.dart';
 
-/// Hume Smart Home Dark Premium Design System - Color Palette
-/// Primary: Vibrant Orange (#FF6D00), Background: True Black (#0D0D0D)
+/// Fixit Smart Design System - Color Palette
+/// Primary: Lime Yellow (#DBF262), Background: Dark Navy (#0A131F)
 class AppColors {
   AppColors._();
 
-  // Brand & Primary Colors — Vibrant Orange
-  static const Color primary = Color(0xFFFF6D00);
-  static const Color primaryLight = Color(0xFFFF9100);
-  static const Color primaryDark = Color(0xFFE65100);
+  // Brand & Primary Colors — Lime Yellow
+  static const Color primary = Color(0xFFDBF262);
+  static const Color primaryLight = Color(0xFFEBFA8C);
+  static const Color primaryDark = Color(0xFFB3C73B);
 
   // Dark theme primary
-  static const Color primaryDarkTheme = Color(0xFFFF6D00);
+  static const Color primaryDarkTheme = Color(0xFFDBF262);
 
-  // Secondary/Accent — Warm Coral
-  static const Color secondary = Color(0xFFFF8A65);
-  static const Color secondaryLight = Color(0xFFFFAB91);
-  static const Color secondaryDark = Color(0xFFE64A19);
+  // Secondary/Accent — Muted Seafoam
+  static const Color secondary = Color(0xFF7AA5A7);
+  static const Color secondaryLight = Color(0xFF98C2C4);
+  static const Color secondaryDark = Color(0xFF5E8B8D);
 
-  // Accent
-  static const Color accent = Color(0xFFFF6D00);
+  // Accent — Bright Royal Blue
+  static const Color accent = Color(0xFF1B61EB);
+  static const Color accentLight = Color(0xFF86B0FF);
 
   // Semantic Colors
   static const Color success = Color(0xFF4CAF50); // Material Green
@@ -34,54 +35,52 @@ class AppColors {
   static const Color dangerLight = Color(0xFFE57373);
   static const Color dangerDark = Color(0xFFD32F2F);
 
-  static const Color info = Color(0xFF42A5F5); // Blue
-  static const Color infoLight = Color(0xFF90CAF9);
-  static const Color infoDark = Color(0xFF1E88E5);
+  static const Color info = Color(0xFF1B61EB); // Royal Blue
+  static const Color infoLight = Color(0xFF86B0FF);
+  static const Color infoDark = Color(0xFF0F40A6);
 
   static const Color error = Color(0xFFF44336);
   static const Color errorLight = Color(0xFFE57373);
   static const Color errorDark = Color(0xFFD32F2F);
 
-  // Backgrounds - True Black
-  static const Color backgroundLight = Color(0xFF0D0D0D); // Forcing dark aesthetic
-  static const Color backgroundDark = Color(0xFF0D0D0D);
+  // Backgrounds - Dark Navy (80% from image 1)
+  static const Color backgroundLight = Color(0xFF0A131F); 
+  static const Color backgroundDark = Color(0xFF0A131F);
 
-  static const Color surfaceLight = Color(0xFF1A1A1A); // Charcoal
-  static const Color surfaceDark = Color(0xFF1A1A1A);
+  // Surfaces (70% from image 1)
+  static const Color surfaceLight = Color(0xFF132235); 
+  static const Color surfaceDark = Color(0xFF132235);
 
-  // Glassmorphism
+  // Glassmorphism & Tints
   static const Color glassBackground = Color(0x0DFFFFFF); // 5% white
   static const Color glassBorder = Color(0x14FFFFFF); // 8% white
   static const Color glassHighlight = Color(0x1AFFFFFF); // 10% white
-  static const Color cardElevated = Color(0xFF242424); // Elevated charcoal
-  static const Color surfaceContainer = Color(0xFF1F1F1F);
+  static const Color cardElevated = Color(0xFF1C2D42); 
+  static const Color surfaceContainer = Color(0xFF17283C);
 
-  // Text Colors
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFF9E9E9E); // Neutral Gray
-  static const Color textTertiary = Color(0xFF616161); // Muted Gray
-  static const Color textDisabled = Color(0xFF424242);
+  // Text Colors (Soft Sky 0% is #F2FAFF)
+  static const Color textPrimary = Color(0xFFF2FAFF);
+  static const Color textSecondary = Color(0xFFB0C4DE); // 20% slate
+  static const Color textTertiary = Color(0xFF637D94); // 50%
+  static const Color textDisabled = Color(0xFF3D5266); // 60%
 
-  // Slate Palette Aliases
-  static const Color slate50 = Color(0xFFF8FAFC);
-  static const Color slate100 = Color(0xFFF1F5F9);
-  static const Color slate200 = Color(0xFFE2E8F0);
-  static const Color slate300 = Color(0xFFCBD5E1);
-  static const Color slate400 = Color(0xFF94A3B8);
-  static const Color slate500 = Color(0xFF64748B);
-  static const Color slate600 = Color(0xFF475569);
-  static const Color slate700 = Color(0xFF334155);
-  static const Color slate800 = Color(0xFF1E293B);
-  static const Color slate900 = Color(0xFF0F172A);
+  // Grayscale Shades from Image 1
+  static const Color gray80 = Color(0xFF0A131F);
+  static const Color gray70 = Color(0xFF132235);
+  static const Color gray60 = Color(0xFF3D5266);
+  static const Color gray50 = Color(0xFF637D94);
+  static const Color gray20 = Color(0xFFB0C4DE);
+  static const Color gray10 = Color(0xFFE1E8F0);
+  static const Color gray0 = Color(0xFFF2FAFF);
 
   // Border Colors
-  static const Color borderLight = Color(0xFF2A2A2A);
-  static const Color borderDefault = Color(0xFF2A2A2A);
-  static const Color borderDark = Color(0xFF333333);
-  static const Color borderActive = Color(0xFFFF6D00);
+  static const Color borderLight = Color(0xFF263C52); // 60%
+  static const Color borderDefault = Color(0xFF263C52);
+  static const Color borderDark = Color(0xFF132235);
+  static const Color borderActive = Color(0xFFDBF262); // Lime Yellow for active state
 
   // Divider Colors
-  static const Color divider = Color(0xFF2A2A2A);
+  static const Color divider = Color(0xFF263C52);
 
   // Status Badge Colors (Using 15% opacities for backgrounds, 100% for text)
   static const Color statusCompletedBg = Color(0x264CAF50); // 15% Opacity
@@ -91,32 +90,32 @@ class AppColors {
   static const Color statusPendingText = Color(0xFFFFC107);
   static const Color statusPendingBorder = Color(0xFFFFC107);
 
-  static const Color statusInProgressBg = Color(0x26FF6D00); // 15% Opacity
-  static const Color statusInProgressText = Color(0xFFFF6D00);
+  static const Color statusInProgressBg = Color(0x26DBF262); // 15% Opacity Lime Yellow
+  static const Color statusInProgressText = Color(0xFFDBF262);
 
   static const Color statusFailedBg = Color(0x26F44336); // 15% Opacity
   static const Color statusFailedText = Color(0xFFF44336);
 
   // Overlay Colors
-  static const Color overlay = Color(0x800D0D0D);
-  static const Color overlayDark = Color(0xB30D0D0D);
+  static const Color overlay = Color(0x800A131F);
+  static const Color overlayDark = Color(0xB30A131F);
 
-  // Shadow Colors (Using orange tints)
-  static const Color shadow = Color(0x20FF6D00);
-  static const Color shadowMedium = Color(0x40FF6D00);
-  static const Color shadowStrong = Color(0x60FF6D00);
+  // Shadow Colors (Using blue-gray shadows)
+  static const Color shadow = Color(0x100A131F);
+  static const Color shadowMedium = Color(0x200A131F);
+  static const Color shadowStrong = Color(0x300A131F);
 
   // Input Field Colors
-  static const Color inputBackground = Color(0xFF141414);
-  static const Color inputBorder = Color(0xFF2A2A2A);
+  static const Color inputBackground = Color(0xFF0C1826);
+  static const Color inputBorder = Color(0xFF263C52);
   static const Color inputBorderFocused = primary;
-  static const Color inputText = Color(0xFFFFFFFF);
+  static const Color inputText = Color(0xFFF2FAFF);
 
   // Button Colors
   static const Color buttonPrimaryBg = primary;
-  static const Color buttonPrimaryText = Color(0xFF0D0D0D); // Dark text on orange
-  static const Color buttonSecondaryBg = Color(0x26FF6D00); // 15% orange
-  static const Color buttonSecondaryText = Color(0xFFFF6D00);
+  static const Color buttonPrimaryText = Color(0xFF0A131F); // Dark navy text on Lime Yellow primary button
+  static const Color buttonSecondaryBg = Color(0x26DBF262); // 15% lime yellow
+  static const Color buttonSecondaryText = Color(0xFFDBF262);
 
   // ============================================
   // DARK THEME COLORS (Mirrors Light because of strict dark aesthetic)
@@ -128,25 +127,25 @@ class AppColors {
   static const Color dangerDarkTheme = Color(0xFFF44336); 
 
   // Dark Theme Backgrounds
-  static const Color backgroundDarkTheme = Color(0xFF0D0D0D);
-  static const Color surfaceDarkTheme = Color(0xFF1A1A1A);
-  static const Color surfaceVariantDark = Color(0xFF1F1F1F);
+  static const Color backgroundDarkTheme = Color(0xFF0A131F);
+  static const Color surfaceDarkTheme = Color(0xFF132235);
+  static const Color surfaceVariantDark = Color(0xFF1C2D42);
 
   // Dark Theme Text Colors
-  static const Color textPrimaryDark = Color(0xFFFFFFFF);
-  static const Color textSecondaryDark = Color(0xFF9E9E9E);
-  static const Color textTertiaryDark = Color(0xFF616161);
-  static const Color textDisabledDark = Color(0xFF424242);
+  static const Color textPrimaryDark = Color(0xFFF2FAFF);
+  static const Color textSecondaryDark = Color(0xFFB0C4DE);
+  static const Color textTertiaryDark = Color(0xFF637D94);
+  static const Color textDisabledDark = Color(0xFF3D5266);
 
   // Dark Theme Border Colors
-  static const Color borderLightDark = Color(0xFF2A2A2A);
-  static const Color borderDefaultDark = Color(0xFF2A2A2A);
-  static const Color dividerDark = Color(0xFF2A2A2A);
+  static const Color borderLightDark = Color(0xFF263C52);
+  static const Color borderDefaultDark = Color(0xFF263C52);
+  static const Color dividerDark = Color(0xFF263C52);
 
   // Dark Theme Status Badge Colors
-  static const Color statusInProgressBgDark = Color(0x26FF6D00);
-  static const Color statusInProgressTextDark = Color(0xFFFF6D00);
-  static const Color statusInProgressBorderDark = Color(0x40FF6D00);
+  static const Color statusInProgressBgDark = Color(0x26DBF262);
+  static const Color statusInProgressTextDark = Color(0xFFDBF262);
+  static const Color statusInProgressBorderDark = Color(0x40DBF262);
 
   static const Color statusCompletedBgDark = Color(0x264CAF50);
   static const Color statusCompletedTextDark = Color(0xFF4CAF50);
@@ -161,20 +160,20 @@ class AppColors {
   static const Color statusPendingBorderDark = Color(0xFFFFC107);
 
   // Dark Theme Input Colors
-  static const Color inputBackgroundDark = Color(0xFF141414);
-  static const Color inputBorderDark = Color(0xFF2A2A2A);
+  static const Color inputBackgroundDark = Color(0xFF0C1826);
+  static const Color inputBorderDark = Color(0xFF263C52);
   static const Color inputBorderFocusedDark = secondary;
-  static const Color inputTextDark = Color(0xFFFFFFFF);
+  static const Color inputTextDark = Color(0xFFF2FAFF);
 
   // Dark Theme Button Colors
   static const Color buttonPrimaryBgDark = primary; 
-  static const Color buttonPrimaryTextDark = Color(0xFF0D0D0D);
+  static const Color buttonPrimaryTextDark = Color(0xFF0A131F);
   static const Color buttonSecondaryBgDark = Color(0x00000000);
-  static const Color buttonSecondaryBorderDark = Color(0xFFFF6D00);
-  static const Color buttonSecondaryTextDark = Color(0xFFFF6D00);
+  static const Color buttonSecondaryBorderDark = Color(0xFFDBF262);
+  static const Color buttonSecondaryTextDark = Color(0xFFDBF262);
 
   // Dark Theme Overlay Colors
-  static const Color overlayDarkTheme = Color(0x800D0D0D);
-  static const Color scrimDark = Color(0xB30D0D0D);
+  static const Color overlayDarkTheme = Color(0x800A131F);
+  static const Color scrimDark = Color(0xB30A131F);
 }
 

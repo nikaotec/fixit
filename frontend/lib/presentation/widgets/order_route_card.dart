@@ -33,7 +33,7 @@ class OrderRouteCard extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   child: Icon(
                     Icons.drag_handle,
-                    color: AppColors.slate400,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -71,7 +71,7 @@ Text(
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: AppColors.slate600,
+                          color: AppColors.textDisabled,
                           fontSize: 12,
                         ),
                       ),
@@ -80,7 +80,7 @@ Text(
                         Icon(
                           Icons.schedule,
                           size: 14,
-                          color: AppColors.slate500,
+                          color: AppColors.textTertiary,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -94,13 +94,13 @@ Text(
                           Icon(
                             Icons.build,
                             size: 14,
-                            color: AppColors.slate500,
+                            color: AppColors.textTertiary,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             order.orderType.displayName,
                             style: TextStyle(
-                              color: AppColors.slate500,
+                              color: AppColors.textTertiary,
                               fontSize: 12,
                             ),
                           ),
@@ -147,7 +147,7 @@ Text(
       case OrderStatus.cancelada:
         return AppColors.danger;
       default:
-        return AppColors.slate600;
+        return AppColors.textDisabled;
     }
   }
 }

@@ -130,7 +130,7 @@ extension TechnicianStatusX on TechnicianStatus {
       case TechnicianStatus.busy:
         return AppColors.warning;
       case TechnicianStatus.offline:
-        return AppColors.slate500;
+        return AppColors.textTertiary;
     }
   }
 }

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
-/// Fixit Neo-Fintech / Cyberpunk Design System
+/// Fixit Smart Design System
 /// Enforces a dark, premium aesthetic across both themes
 class AppTheme {
   AppTheme._();
@@ -18,6 +19,50 @@ class AppTheme {
   }
 
   static ThemeData _buildTheme(Brightness brightness) {
+    final baseTextTheme = TextTheme(
+      displayLarge: AppTypography.headline1.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      displayMedium: AppTypography.headline2.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      displaySmall: AppTypography.headline3.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      headlineLarge: AppTypography.headline1.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      headlineMedium: AppTypography.headline2.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      headlineSmall: AppTypography.headline3.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      titleLarge: AppTypography.subtitle1.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      titleMedium: AppTypography.subtitle2.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      titleSmall: AppTypography.label.copyWith(color: AppColors.textPrimary),
+      bodyLarge: AppTypography.bodyText.copyWith(
+        color: AppColors.textSecondary,
+      ),
+      bodyMedium: AppTypography.bodyTextSmall.copyWith(
+        color: AppColors.textSecondary,
+      ),
+      bodySmall: AppTypography.caption.copyWith(
+        color: AppColors.textTertiary,
+      ),
+      labelLarge: AppTypography.button.copyWith(color: AppColors.textPrimary),
+      labelMedium: AppTypography.buttonSmall.copyWith(
+        color: AppColors.textPrimary,
+      ),
+      labelSmall: AppTypography.captionSmall.copyWith(
+        color: AppColors.textTertiary,
+      ),
+    );
+
     // Both light and dark use the dark aesthetic, but we provide the correct Brightness enum
     return ThemeData(
       useMaterial3: true,
@@ -26,9 +71,9 @@ class AppTheme {
       // Color Scheme
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
-        onPrimary: Color(0xFF081017),
+        onPrimary: Color(0xFF0A131F),
         primaryContainer: AppColors.primaryLight,
-        onPrimaryContainer: Color(0xFF081017),
+        onPrimaryContainer: Color(0xFF0A131F),
 
         secondary: AppColors.secondary,
         onSecondary: Colors.white,
@@ -70,54 +115,8 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
       ),
 
-      // Text Theme
-      textTheme: TextTheme(
-        displayLarge: AppTypography.headline1.copyWith(
-          color: AppColors.textPrimary,
-        ),
-        displayMedium: AppTypography.headline2.copyWith(
-          color: AppColors.textPrimary,
-        ),
-        displaySmall: AppTypography.headline3.copyWith(
-          color: AppColors.textPrimary,
-        ),
-
-        headlineLarge: AppTypography.headline1.copyWith(
-          color: AppColors.textPrimary,
-        ),
-        headlineMedium: AppTypography.headline2.copyWith(
-          color: AppColors.textPrimary,
-        ),
-        headlineSmall: AppTypography.headline3.copyWith(
-          color: AppColors.textPrimary,
-        ),
-
-        titleLarge: AppTypography.subtitle1.copyWith(
-          color: AppColors.textPrimary,
-        ),
-        titleMedium: AppTypography.subtitle2.copyWith(
-          color: AppColors.textPrimary,
-        ),
-        titleSmall: AppTypography.label.copyWith(color: AppColors.textPrimary),
-
-        bodyLarge: AppTypography.bodyText.copyWith(
-          color: AppColors.textSecondary,
-        ),
-        bodyMedium: AppTypography.bodyTextSmall.copyWith(
-          color: AppColors.textSecondary,
-        ),
-        bodySmall: AppTypography.caption.copyWith(
-          color: AppColors.textTertiary,
-        ),
-
-        labelLarge: AppTypography.button.copyWith(color: AppColors.textPrimary),
-        labelMedium: AppTypography.buttonSmall.copyWith(
-          color: AppColors.textPrimary,
-        ),
-        labelSmall: AppTypography.captionSmall.copyWith(
-          color: AppColors.textTertiary,
-        ),
-      ),
+      // Text Theme using GoogleFonts Space Grotesk
+      textTheme: GoogleFonts.spaceGroteskTextTheme(baseTextTheme),
 
       // Icon Theme
       iconTheme: const IconThemeData(color: AppColors.primary, size: 24),
