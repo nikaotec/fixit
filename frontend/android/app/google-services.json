@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "39134475239",
+    "project_id": "fixit-67ca0",
+    "storage_bucket": "fixit-67ca0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39134475239:android:8e77de78d67ff20f9e0342",
+        "android_client_info": {
+          "package_name": "avs.com.fixit"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39134475239-qvs1i457v0p1iqfiplnv3dcmpesite79.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "avs.com.fixit",
+            "certificate_hash": "c5d256be6e63ae820313026345bb4fc4da570329"
+          }
+        },
+        {
+          "client_id": "39134475239-bido0j15qnjppu5o4hidtibe9skp90jh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAY6lhRIVvk2qeX1JZJMKni5YiPecM56ss"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39134475239-bido0j15qnjppu5o4hidtibe9skp90jh.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "39134475239-urmj772f47qg89bq13ses2qr0h5cpthd.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "avs.com.fixit"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
